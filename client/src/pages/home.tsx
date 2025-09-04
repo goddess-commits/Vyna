@@ -52,28 +52,20 @@ export default function Home() {
             >
               <Bell className="h-4 w-4 text-muted-foreground" />
             </Button>
+            <Button
+              onClick={handleAddCard}
+              size="icon"
+              className="w-10 h-10 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all duration-300 shadow-lg"
+              data-testid="button-add-card"
+            >
+              <Plus className="h-5 w-5" />
+            </Button>
           </div>
         </div>
       </header>
 
       <main className="pt-20 pb-6 safe-area">
         <div className="max-w-4xl mx-auto px-4">
-          {/* Add Card Button */}
-          <motion.div
-            className="mb-6"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-          >
-            <Button
-              onClick={handleAddCard}
-              className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-lg p-4 hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-3 group h-auto"
-              data-testid="button-add-card"
-            >
-              <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
-              <span className="font-medium">Add New Card</span>
-            </Button>
-          </motion.div>
 
           {/* Feed Grid */}
           {isLoading ? (

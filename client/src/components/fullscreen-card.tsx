@@ -66,7 +66,7 @@ export default function FullscreenCard({ card, onClose }: FullscreenCardProps) {
       
       {/* Card */}
       <motion.div
-        className="relative w-[90vw] max-w-4xl max-h-[90vh] bg-card rounded-xl shadow-2xl overflow-hidden z-10"
+        className="relative w-[98vw] max-w-none max-h-[98vh] bg-card rounded-lg shadow-2xl overflow-hidden z-10 m-2"
         variants={cardVariants}
         onClick={(e) => e.stopPropagation()}
         data-testid={`fullscreen-card-${card.id}`}
@@ -106,7 +106,7 @@ export default function FullscreenCard({ card, onClose }: FullscreenCardProps) {
         </div>
 
         {/* Content */}
-        <div className="overflow-y-auto max-h-[calc(90vh-80px)]">
+        <div className="overflow-y-auto max-h-[calc(98vh-80px)]">
           <div className="p-6">
             {/* Image */}
             <div className="aspect-video rounded-xl overflow-hidden mb-6 shadow-lg">
