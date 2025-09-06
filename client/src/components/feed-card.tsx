@@ -137,7 +137,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       </div>
 
       {/* Content Section - Right 2/5 */}
-      <div className="w-2/5 p-5 flex flex-col justify-between relative bg-white/50 dark:bg-black/20">
+      <div className="w-2/5 p-5 flex flex-col justify-between relative bg-gradient-to-br from-white/70 via-white/50 to-white/30 dark:from-black/40 dark:via-black/20 dark:to-transparent backdrop-blur-sm">
         <div className="space-y-4">
           {/* Brand and Title */}
           <div className="space-y-3">
