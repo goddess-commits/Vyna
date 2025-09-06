@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
-import { Expand, Trophy, Users, Calendar, DollarSign, Play } from "lucide-react";
+import { Expand, Trophy, Users, Calendar, DollarSign, Play, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Bounty } from "@shared/schema";
 
@@ -111,7 +111,8 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
             </div>
           </motion.div>
         )}
-        <div className="absolute top-2 left-2 bg-black/50 text-white px-2 py-1 rounded-md text-xs font-medium">
+        <div className="absolute top-2 left-2 bg-black/50 text-white px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1">
+          <Clock className="h-3 w-3" />
           {timeLeft(bounty.expiryDate)}
         </div>
         
