@@ -70,6 +70,26 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
       return;
     }
 
+    const prizePoolNumber = parseFloat(prizePool.trim());
+    if (isNaN(prizePoolNumber) || prizePoolNumber <= 0) {
+      toast({
+        title: "Validation Error",
+        description: "Prize pool must be a valid positive number",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const pointsNumber = parseInt(pointsPerAction);
+    if (isNaN(pointsNumber) || pointsNumber <= 0) {
+      toast({
+        title: "Validation Error",
+        description: "Points per action must be a valid positive number",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const expiry = new Date(expiryDate);
     if (expiry <= new Date()) {
       toast({
@@ -85,8 +105,8 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
         title: title.trim(),
         description: description.trim(),
         videoUrl: videoUrl.trim() || null,
-        prizePool: prizePool.trim(),
-        pointsPerAction: parseInt(pointsPerAction),
+        prizePool: prizePoolNumber.toString(),
+        pointsPerAction: pointsNumber,
         expiryDate: expiry,
         maxParticipants: maxParticipants ? parseInt(maxParticipants) : null,
         brandName: brandName.trim(),
@@ -201,10 +221,12 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                 </Label>
                 <Input
                   id="prizePool"
-                  type="text"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
                   value={prizePool}
                   onChange={(e) => setPrizePool(e.target.value)}
-                  placeholder="e.g., 1000, 5K, 10,000"
+                  placeholder="1000.00"
                   className="w-full"
                   data-testid="input-prize-pool"
                 />
