@@ -114,6 +114,13 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         <div className="absolute top-2 left-2 bg-black/50 text-white px-2 py-1 rounded-md text-xs font-medium">
           {timeLeft(bounty.expiryDate)}
         </div>
+        
+        <div className="absolute bottom-2 left-2 bg-black/50 text-white px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1">
+          <Users className="h-3 w-3" />
+          <span data-testid={`text-participants-${bounty.id}`}>
+            {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
+          </span>
+        </div>
       </div>
 
       {/* Content Section - Right 2/5 */}
@@ -162,25 +169,12 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
           </div>
           
           {/* Other Stats */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <Users className="h-3 w-3" />
-                <span data-testid={`text-participants-${bounty.id}`}>
-                  {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
-                </span>
-              </div>
-              <span className="text-xs text-muted-foreground">participants</span>
-            </div>
-            
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <Calendar className="h-3 w-3" />
-                <span className="font-mono text-xs" data-testid={`text-expiry-${bounty.id}`}>
-                  {timeLeft(bounty.expiryDate)}
-                </span>
-              </div>
-              <span className="text-xs text-muted-foreground">remaining</span>
+          <div className="flex items-center justify-center text-sm text-muted-foreground">
+            <div className="flex items-center gap-1">
+              <Calendar className="h-3 w-3" />
+              <span className="font-mono text-xs" data-testid={`text-expiry-${bounty.id}`}>
+                {timeLeft(bounty.expiryDate)}
+              </span>
             </div>
           </div>
         </div>
