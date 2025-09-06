@@ -42,8 +42,8 @@ export default function Home() {
                   key={i}
                   className="bg-card rounded-xl border border-border overflow-hidden animate-pulse flex h-48"
                 >
-                  <div className="w-2/3 bg-muted rounded-l-xl" />
-                  <div className="w-1/3 p-4 space-y-3">
+                  <div className="w-3/5 bg-muted rounded-l-xl" />
+                  <div className="w-2/5 p-4 space-y-3">
                     <div className="flex items-start gap-2">
                       <div className="w-6 h-6 bg-muted rounded-full" />
                       <div className="flex-1 space-y-2">

@@ -63,8 +63,8 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       }}
       data-testid={`bounty-${bounty.id}`}
     >
-      {/* Video Section - Left 2/3 */}
-      <div className="w-2/3 bg-gradient-to-br from-primary to-accent rounded-l-xl overflow-hidden relative">
+      {/* Video Section - Left 3/5 */}
+      <div className="w-3/5 bg-gradient-to-br from-primary to-accent rounded-l-xl overflow-hidden relative">
         {bounty.videoUrl ? (
           <div className="w-full h-full relative">
             {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') ? (
@@ -116,8 +116,8 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         </div>
       </div>
 
-      {/* Content Section - Right 1/3 */}
-      <div className="w-1/3 p-5 flex flex-col justify-between relative bg-white/50 dark:bg-black/20">
+      {/* Content Section - Right 2/5 */}
+      <div className="w-2/5 p-5 flex flex-col justify-between relative bg-white/50 dark:bg-black/20">
         <div className="space-y-4">
           {/* Brand and Title */}
           <div className="space-y-3">
