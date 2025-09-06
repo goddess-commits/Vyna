@@ -137,23 +137,6 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
           </span>
         </div>
 
-        {/* Prize Pool - Bottom Center */}
-        <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 bg-green-600/80 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1">
-          <DollarSign className="h-4 w-4" />
-          <span data-testid={`text-prize-${bounty.id}`}>${bounty.prizePool}</span>
-        </div>
-
-        {/* Start Bounty Button - Bottom Right */}
-        <div className="absolute bottom-2 right-2">
-          <Button
-            onClick={handleExpand}
-            size="sm"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 text-xs font-medium px-3 py-1"
-            data-testid={`button-expand-${bounty.id}`}
-          >
-            Start Bounty
-          </Button>
-        </div>
 
         </div>
       </div>
@@ -163,9 +146,28 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         <h3 className="font-bold text-foreground text-base leading-tight line-clamp-2 mb-2" data-testid={`text-title-${bounty.id}`}>
           {bounty.title}
         </h3>
-        <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2" data-testid={`text-description-${bounty.id}`}>
+        <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2 mb-3" data-testid={`text-description-${bounty.id}`}>
           {bounty.description}
         </p>
+        
+        {/* Prize Pool */}
+        <div className="mb-3">
+          <div className="bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 px-3 py-2 rounded-lg text-sm font-bold flex items-center gap-2 w-fit">
+            <DollarSign className="h-4 w-4" />
+            <span data-testid={`text-prize-${bounty.id}`}>${bounty.prizePool} Prize Pool</span>
+          </div>
+        </div>
+
+        {/* Start Bounty Button */}
+        <div>
+          <Button
+            onClick={handleExpand}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 text-sm font-medium"
+            data-testid={`button-expand-${bounty.id}`}
+          >
+            Start Bounty
+          </Button>
+        </div>
       </div>
     </motion.div>
   );
