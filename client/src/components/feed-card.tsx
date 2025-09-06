@@ -117,52 +117,65 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       </div>
 
       {/* Content Section - Right 1/3 */}
-      <div className="w-1/3 p-4 flex flex-col justify-between relative">
-        <div className="space-y-3">
+      <div className="w-1/3 p-5 flex flex-col justify-between relative bg-white/50 dark:bg-black/20">
+        <div className="space-y-4">
           {/* Brand and Title */}
-          <div className="flex items-start gap-2">
-            <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
-              {bounty.brandLogo ? (
-                <img src={bounty.brandLogo} alt={bounty.brandName} className="w-full h-full rounded-full object-cover" />
-              ) : (
-                <Trophy className="h-3 w-3 text-primary-foreground" />
-              )}
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0 shadow-sm">
+                {bounty.brandLogo ? (
+                  <img src={bounty.brandLogo} alt={bounty.brandName} className="w-full h-full rounded-full object-cover" />
+                ) : (
+                  <Trophy className="h-4 w-4 text-primary-foreground" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-muted-foreground text-xs font-medium mb-1" data-testid={`text-brand-${bounty.id}`}>
+                  {bounty.brandName}
+                </p>
+              </div>
             </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-foreground text-sm mb-1 line-clamp-2" data-testid={`text-title-${bounty.id}`}>
+            
+            <div>
+              <h3 className="font-bold text-foreground text-base leading-tight line-clamp-2 mb-2" data-testid={`text-title-${bounty.id}`}>
                 {bounty.title}
               </h3>
-              <p className="text-muted-foreground text-xs" data-testid={`text-brand-${bounty.id}`}>
-                {bounty.brandName}
+              
+              {/* Description */}
+              <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2" data-testid={`text-description-${bounty.id}`}>
+                {bounty.description}
               </p>
             </div>
           </div>
-
-          {/* Description */}
-          <p className="text-foreground text-xs leading-relaxed line-clamp-2" data-testid={`text-description-${bounty.id}`}>
-            {bounty.description}
-          </p>
         </div>
 
-        {/* Stats */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <DollarSign className="h-3 w-3 text-green-500" />
-              <span data-testid={`text-prize-${bounty.id}`}>${bounty.prizePool}</span>
-            </span>
-            <span className="flex items-center gap-1">
-              <Users className="h-3 w-3" />
+        {/* Stats Section */}
+        <div className="space-y-3 mt-4">
+          {/* Prize Pool - Highlighted */}
+          <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3">
+            <div className="flex items-center justify-center gap-2">
+              <DollarSign className="h-4 w-4 text-green-600 dark:text-green-400" />
+              <span className="font-bold text-green-700 dark:text-green-300 text-lg" data-testid={`text-prize-${bounty.id}`}>
+                ${bounty.prizePool}
+              </span>
+            </div>
+            <p className="text-green-600 dark:text-green-400 text-xs text-center mt-1">Prize Pool</p>
+          </div>
+          
+          {/* Other Stats */}
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <div className="flex items-center gap-1">
+              <Users className="h-4 w-4" />
               <span data-testid={`text-participants-${bounty.id}`}>
                 {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
               </span>
-            </span>
-          </div>
-          <div className="text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Calendar className="h-3 w-3" />
-              <span data-testid={`text-expiry-${bounty.id}`}>{timeLeft(bounty.expiryDate)}</span>
-            </span>
+            </div>
+            <div className="flex items-center gap-1">
+              <Calendar className="h-4 w-4" />
+              <span className="font-mono text-xs" data-testid={`text-expiry-${bounty.id}`}>
+                {timeLeft(bounty.expiryDate)}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -170,7 +183,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         <Button
           onClick={handleExpand}
           size="icon"
-          className="absolute bottom-2 right-2 w-8 h-8 bg-primary text-primary-foreground rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300"
+          className="absolute top-3 right-3 w-8 h-8 bg-white/80 dark:bg-black/40 text-foreground border border-border/20 rounded-full shadow-sm hover:shadow-md hover:scale-105 transition-all duration-200 backdrop-blur-sm"
           data-testid={`button-expand-${bounty.id}`}
         >
           <Expand className="h-3 w-3" />
