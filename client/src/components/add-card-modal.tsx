@@ -120,7 +120,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
         videoUrl: videoUrl.trim() || null,
         prizePool: prizePoolNumber.toString(),
         pointsPerAction: pointsNumber,
-        expiryDate: expiry,
+        expiryDate: expiryDate, // Send the string directly, schema will transform it
         maxParticipants: maxParticipants ? parseInt(maxParticipants) : null,
         brandName: brandName.trim(),
         brandLogo: brandLogo.trim() || null,

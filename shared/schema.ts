@@ -82,6 +82,8 @@ export const insertBountySchema = createInsertSchema(bounties).pick({
   maxParticipants: true,
   brandName: true,
   brandLogo: true,
+}).extend({
+  expiryDate: z.union([z.date(), z.string().transform((str) => new Date(str))]),
 });
 
 export const insertParticipantSchema = createInsertSchema(participants).pick({
