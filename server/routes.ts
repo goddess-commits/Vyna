@@ -37,15 +37,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Received bounty data:", JSON.stringify(req.body, null, 2));
       const validatedData = insertBountySchema.parse(req.body);
       console.log("Validated bounty data:", JSON.stringify(validatedData, null, 2));
-      const bounty = await storage.createBounty(validatedData);
+      const bounty = await storage.createBounty(validatedData as any);
       res.status(201).json(bounty);
     } catch (error) {
       console.error("Bounty creation error:", error);
       if (error instanceof z.ZodError) {
-        console.error("Zod validation errors:", error.errors);
+        console.error("Detailed Zod validation errors:", JSON.stringify(error.errors, null, 2));
         return res.status(400).json({ 
           message: "Invalid bounty data", 
-          errors: error.errors 
+          errors: error.errors.map(err => ({
+            field: err.path.join('.'),
+            message: err.message,
+            code: err.code
+          }))
         });
       }
       res.status(500).json({ message: "Failed to create bounty" });
@@ -56,7 +60,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/bounties/:id", async (req, res) => {
     try {
       const validatedData = insertBountySchema.partial().parse(req.body);
-      const bounty = await storage.updateBounty(req.params.id, validatedData);
+      const bounty = await storage.updateBounty(req.params.id, validatedData as any);
       if (!bounty) {
         return res.status(404).json({ message: "Bounty not found" });
       }

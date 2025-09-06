@@ -78,12 +78,11 @@ export const insertBountySchema = createInsertSchema(bounties).pick({
   videoUrl: true,
   prizePool: true,
   pointsPerAction: true,
-  expiryDate: true,
   maxParticipants: true,
   brandName: true,
   brandLogo: true,
 }).extend({
-  expiryDate: z.union([z.date(), z.string().transform((str) => new Date(str))]),
+  expiryDate: z.string().transform((str) => new Date(str)),
 });
 
 export const insertParticipantSchema = createInsertSchema(participants).pick({
@@ -100,7 +99,17 @@ export const insertLeaderboardSchema = createInsertSchema(leaderboard).pick({
 });
 
 // Types
-export type InsertBounty = z.infer<typeof insertBountySchema>;
+export type InsertBounty = {
+  title: string;
+  description: string;
+  videoUrl?: string | null;
+  prizePool: string;
+  pointsPerAction: number;
+  expiryDate: string; // Accept string, transform to Date
+  maxParticipants?: number | null;
+  brandName: string;
+  brandLogo?: string | null;
+};
 export type Bounty = typeof bounties.$inferSelect;
 export type InsertParticipant = z.infer<typeof insertParticipantSchema>;
 export type Participant = typeof participants.$inferSelect;

@@ -114,7 +114,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
     }
 
     try {
-      await createBounty.mutateAsync({
+      const bountyData = {
         title: title.trim(),
         description: description.trim(),
         videoUrl: videoUrl.trim() || null,
@@ -124,7 +124,9 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
         maxParticipants: maxParticipants ? parseInt(maxParticipants) : null,
         brandName: brandName.trim(),
         brandLogo: brandLogo.trim() || null,
-      });
+      };
+      
+      await createBounty.mutateAsync(bountyData as any);
 
       toast({
         title: "Success",
