@@ -114,7 +114,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         )}
         <div className="absolute top-1 left-1 sm:top-2 sm:left-2 bg-black/50 text-white px-1.5 py-0.5 sm:px-2 sm:py-1 rounded text-xs font-medium flex items-center gap-1">
           <Clock className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-          <span className="hidden xs:inline">{timeLeft(bounty.expiryDate)}</span>
+          <span className="hidden sm:inline">{timeLeft(bounty.expiryDate)}</span>
         </div>
         
         {/* Brand Name and Logo - Top Right */}
