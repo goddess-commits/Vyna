@@ -31,40 +31,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 bg-card/80 backdrop-blur-xl border-b border-border z-50">
-        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-foreground">Feed</h1>
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="w-8 h-8 rounded-full bg-secondary hover:bg-muted"
-              data-testid="button-search"
-            >
-              <Search className="h-4 w-4 text-muted-foreground" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="w-8 h-8 rounded-full bg-secondary hover:bg-muted"
-              data-testid="button-notifications"
-            >
-              <Bell className="h-4 w-4 text-muted-foreground" />
-            </Button>
-            <Button
-              onClick={handleAddBounty}
-              size="icon"
-              className="w-10 h-10 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all duration-300 shadow-lg"
-              data-testid="button-add-bounty"
-            >
-              <Plus className="h-5 w-5" />
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="pt-20 pb-6 safe-area">
+      <main className="pt-6 pb-24 safe-area">
         <div className="max-w-4xl mx-auto px-4">
 
           {/* Feed Grid */}
@@ -125,6 +92,38 @@ export default function Home() {
           <FullscreenCard bounty={selectedBounty} onClose={handleCloseFullscreen} />
         )}
       </AnimatePresence>
+
+      {/* Bottom Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-card/80 backdrop-blur-xl border-t border-border z-50">
+        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-10 h-10 rounded-full bg-secondary hover:bg-muted"
+            data-testid="button-search"
+          >
+            <Search className="h-5 w-5 text-muted-foreground" />
+          </Button>
+          
+          <Button
+            onClick={handleAddBounty}
+            size="icon"
+            className="w-14 h-14 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all duration-300 shadow-lg"
+            data-testid="button-add-bounty"
+          >
+            <Plus className="h-6 w-6" />
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-10 h-10 rounded-full bg-secondary hover:bg-muted"
+            data-testid="button-notifications"
+          >
+            <Bell className="h-5 w-5 text-muted-foreground" />
+          </Button>
+        </div>
+      </nav>
 
       {/* Add Bounty Modal */}
       <AnimatePresence>
