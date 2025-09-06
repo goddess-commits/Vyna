@@ -70,13 +70,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
             {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') ? (
               <iframe
                 src={`https://www.youtube.com/embed/${getYouTubeVideoId(bounty.videoUrl)}`}
-                className="absolute inset-0"
-                style={{ 
-                  width: '130%', 
-                  height: '130%',
-                  left: '-15%',
-                  top: '-15%'
-                }}
+                className="w-full h-full"
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
@@ -85,13 +79,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
             ) : bounty.videoUrl.includes('vimeo.com/') ? (
               <iframe
                 src={`https://player.vimeo.com/video/${getVimeoVideoId(bounty.videoUrl)}`}
-                className="absolute inset-0"
-                style={{ 
-                  width: '130%', 
-                  height: '130%',
-                  left: '-15%',
-                  top: '-15%'
-                }}
+                className="w-full h-full"
                 frameBorder="0"
                 allow="autoplay; fullscreen; picture-in-picture"
                 allowFullScreen
