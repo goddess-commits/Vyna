@@ -48,16 +48,13 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
               <iframe
                 src={`https://www.youtube.com/embed/${
                   bounty.videoUrl.includes('youtu.be/') 
-                    ? bounty.videoUrl.split('youtu.be/')[1] 
+                    ? bounty.videoUrl.split('youtu.be/')[1].split('?')[0]
                     : bounty.videoUrl.split('v=')[1]?.split('&')[0]
-                }?autoplay=1&mute=1&loop=1&playlist=${
-                  bounty.videoUrl.includes('youtu.be/') 
-                    ? bounty.videoUrl.split('youtu.be/')[1] 
-                    : bounty.videoUrl.split('v=')[1]?.split('&')[0]
-                }&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1`}
+                }?autoplay=1&mute=1&loop=1&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&disablekb=1`}
                 className="w-full h-full"
-                style={{ border: 'none', pointerEvents: 'none' }}
-                allow="autoplay; encrypted-media"
+                style={{ border: 'none' }}
+                allow="autoplay; encrypted-media; fullscreen"
+                allowFullScreen
                 title={bounty.title}
               />
             ) : (
@@ -68,15 +65,27 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
                 muted
                 loop
                 playsInline
+                controls={false}
+                onLoadedData={(e) => {
+                  const video = e.target as HTMLVideoElement;
+                  video.play().catch(() => {
+                    // Autoplay failed, that's ok - user can tap to play
+                  });
+                }}
               />
             )}
           </div>
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-            <div className="text-center text-white">
+            <motion.div 
+              className="text-center text-white"
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.3 }}
+            >
               <Play className="h-20 w-20 mx-auto mb-4" />
-              <p className="text-xl font-bold">No Video</p>
-            </div>
+              <p className="text-xl font-bold">Video Preview</p>
+              <p className="text-sm opacity-80 mt-2">Tap to view details</p>
+            </motion.div>
           </div>
         )}
       </div>
