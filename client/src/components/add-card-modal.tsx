@@ -12,6 +12,19 @@ interface AddCardModalProps {
   onClose: () => void;
 }
 
+// Helper functions for video URL parsing
+const getYouTubeVideoId = (url: string): string => {
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+  return (match && match[2].length === 11) ? match[2] : '';
+};
+
+const getVimeoVideoId = (url: string): string => {
+  const regExp = /(?:vimeo)\.com.*(?:videos|video|channels|)\/([\d]+)/i;
+  const match = url.match(regExp);
+  return match ? match[1] : '';
+};
+
 export default function AddCardModal({ onClose }: AddCardModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -167,6 +180,56 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4 max-h-[60vh] overflow-y-auto">
+            {/* Video URL - First Input */}
+            <div>
+              <Label htmlFor="videoUrl" className="block text-sm font-medium text-foreground mb-2">
+                Video URL
+              </Label>
+              <Input
+                id="videoUrl"
+                type="url"
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
+                placeholder="Paste your video URL here (YouTube, Vimeo, etc.)"
+                className="w-full"
+                data-testid="input-video-url"
+              />
+            </div>
+
+            {/* Video Preview */}
+            {videoUrl && (
+              <div className="mb-4">
+                <div className="aspect-video rounded-lg overflow-hidden bg-secondary/20 border border-border">
+                  {videoUrl.includes('youtube.com/watch') || videoUrl.includes('youtu.be/') ? (
+                    <iframe
+                      src={`https://www.youtube.com/embed/${getYouTubeVideoId(videoUrl)}`}
+                      className="w-full h-full"
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      title="Video Preview"
+                    />
+                  ) : videoUrl.includes('vimeo.com/') ? (
+                    <iframe
+                      src={`https://player.vimeo.com/video/${getVimeoVideoId(videoUrl)}`}
+                      className="w-full h-full"
+                      frameBorder="0"
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      allowFullScreen
+                      title="Video Preview"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-secondary/50">
+                      <div className="text-center text-muted-foreground">
+                        <div className="text-sm font-medium mb-1">Video Preview</div>
+                        <div className="text-xs">{videoUrl}</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="title" className="block text-sm font-medium text-foreground mb-2">
@@ -281,36 +344,19 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="videoUrl" className="block text-sm font-medium text-foreground mb-2">
-                  Video URL (Optional)
-                </Label>
-                <Input
-                  id="videoUrl"
-                  type="url"
-                  value={videoUrl}
-                  onChange={(e) => setVideoUrl(e.target.value)}
-                  placeholder="Enter video URL"
-                  className="w-full"
-                  data-testid="input-video-url"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="brandLogo" className="block text-sm font-medium text-foreground mb-2">
-                  Brand Logo URL (Optional)
-                </Label>
-                <Input
-                  id="brandLogo"
-                  type="url"
-                  value={brandLogo}
-                  onChange={(e) => setBrandLogo(e.target.value)}
-                  placeholder="Enter logo URL"
-                  className="w-full"
-                  data-testid="input-brand-logo"
-                />
-              </div>
+            <div>
+              <Label htmlFor="brandLogo" className="block text-sm font-medium text-foreground mb-2">
+                Brand Logo URL (Optional)
+              </Label>
+              <Input
+                id="brandLogo"
+                type="url"
+                value={brandLogo}
+                onChange={(e) => setBrandLogo(e.target.value)}
+                placeholder="Enter logo URL"
+                className="w-full"
+                data-testid="input-brand-logo"
+              />
             </div>
 
             <div className="flex gap-3 pt-6 border-t border-border">
