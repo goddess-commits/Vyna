@@ -52,7 +52,8 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
 
   return (
     <motion.div
-      className="bg-card rounded-xl shadow-sm border border-border relative overflow-hidden group cursor-pointer flex aspect-[5/4]"
+      className="bg-card rounded-xl shadow-sm border border-border relative overflow-hidden group cursor-pointer flex w-full"
+      style={{ aspectRatio: '5/4' }}
       whileHover={{
         y: -2,
         boxShadow: "0 8px 25px rgba(0, 122, 255, 0.15)",
