@@ -158,7 +158,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         </div>
 
         {/* Stats Section */}
-        <div className="space-y-3 mt-4">
+        <div className="space-y-3">
           {/* Prize Pool - Compact */}
           <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-2 text-center">
             <div className="flex items-center justify-center gap-1">
@@ -168,18 +168,18 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
               </span>
             </div>
           </div>
-          
         </div>
 
-        {/* Expand Button */}
-        <Button
-          onClick={handleExpand}
-          size="icon"
-          className="absolute top-3 right-3 w-8 h-8 bg-white/80 dark:bg-black/40 text-foreground border border-border/20 rounded-full shadow-sm hover:shadow-md hover:scale-105 transition-all duration-200 backdrop-blur-sm"
-          data-testid={`button-expand-${bounty.id}`}
-        >
-          <Expand className="h-3 w-3" />
-        </Button>
+        {/* Separator and Action Button */}
+        <div className="mt-4 pt-3 border-t border-border/30">
+          <Button
+            onClick={handleExpand}
+            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 text-sm font-medium"
+            data-testid={`button-expand-${bounty.id}`}
+          >
+            Start Bounty
+          </Button>
+        </div>
       </div>
     </motion.div>
   );
