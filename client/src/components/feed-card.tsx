@@ -116,8 +116,9 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
           {timeLeft(bounty.expiryDate)}
         </div>
         
-        {/* Brand Logo and Name - Top Right */}
+        {/* Brand Name and Logo - Top Right */}
         <div className="absolute top-2 right-2 bg-black/50 text-white px-2 py-1 rounded-md text-xs font-medium flex items-center gap-2">
+          <span data-testid={`text-brand-${bounty.id}`}>{bounty.brandName}</span>
           <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
             {bounty.brandLogo ? (
               <img src={bounty.brandLogo} alt={bounty.brandName} className="w-full h-full rounded-full object-cover" />
@@ -125,7 +126,6 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
               <Trophy className="h-3 w-3 text-primary-foreground" />
             )}
           </div>
-          <span data-testid={`text-brand-${bounty.id}`}>{bounty.brandName}</span>
         </div>
 
         {/* Participants Count - Bottom Left */}
