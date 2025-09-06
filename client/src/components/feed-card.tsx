@@ -52,7 +52,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
 
   return (
     <motion.div
-      className="bg-card rounded-xl shadow-sm border border-border relative overflow-hidden group cursor-pointer aspect-video"
+      className="bg-card rounded-xl shadow-sm border border-border relative overflow-hidden group cursor-pointer"
       whileHover={{
         y: -2,
         boxShadow: "0 8px 25px rgba(0, 122, 255, 0.15)",
@@ -63,8 +63,9 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       }}
       data-testid={`bounty-${bounty.id}`}
     >
-      {/* Video Section - Full Width */}
-      <div className="w-full h-full bg-gradient-to-br from-primary to-accent rounded-xl overflow-hidden relative">
+      {/* Video Section - With Padding */}
+      <div className="p-3 pt-3">
+        <div className="aspect-video bg-gradient-to-br from-primary to-accent rounded-lg overflow-hidden relative">
         {bounty.videoUrl ? (
           <div className="w-full h-full relative">
             {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') ? (
@@ -154,15 +155,17 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
           </Button>
         </div>
 
-        {/* Title and Description - Above Bottom Overlays */}
-        <div className="absolute bottom-12 left-2 right-2 bg-gradient-to-t from-black/60 to-transparent p-3 rounded-lg">
-          <h3 className="font-bold text-white text-base leading-tight line-clamp-2 mb-2" data-testid={`text-title-${bounty.id}`}>
-            {bounty.title}
-          </h3>
-          <p className="text-white/80 text-sm leading-relaxed line-clamp-2" data-testid={`text-description-${bounty.id}`}>
-            {bounty.description}
-          </p>
         </div>
+      </div>
+
+      {/* Content Section Below Video */}
+      <div className="p-4 pt-3">
+        <h3 className="font-bold text-foreground text-base leading-tight line-clamp-2 mb-2" data-testid={`text-title-${bounty.id}`}>
+          {bounty.title}
+        </h3>
+        <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2" data-testid={`text-description-${bounty.id}`}>
+          {bounty.description}
+        </p>
       </div>
     </motion.div>
   );

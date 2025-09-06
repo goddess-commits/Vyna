@@ -40,14 +40,22 @@ export default function Home() {
               {[...Array(6)].map((_, i) => (
                 <div
                   key={i}
-                  className="bg-card rounded-xl border border-border overflow-hidden animate-pulse aspect-video relative"
+                  className="bg-card rounded-xl border border-border overflow-hidden animate-pulse"
                 >
-                  <div className="w-full h-full bg-muted rounded-xl" />
-                  <div className="absolute top-2 left-2 w-16 h-4 bg-muted rounded" />
-                  <div className="absolute top-2 right-2 w-20 h-4 bg-muted rounded" />
-                  <div className="absolute bottom-2 left-2 w-12 h-4 bg-muted rounded" />
-                  <div className="absolute bottom-2 right-2 w-20 h-6 bg-muted rounded" />
-                  <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-16 h-6 bg-muted rounded-full" />
+                  <div className="p-3 pt-3">
+                    <div className="aspect-video bg-muted rounded-lg relative">
+                      <div className="absolute top-2 left-2 w-16 h-4 bg-muted-foreground/20 rounded" />
+                      <div className="absolute top-2 right-2 w-20 h-4 bg-muted-foreground/20 rounded" />
+                      <div className="absolute bottom-2 left-2 w-12 h-4 bg-muted-foreground/20 rounded" />
+                      <div className="absolute bottom-2 right-2 w-20 h-6 bg-muted-foreground/20 rounded" />
+                      <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-16 h-6 bg-muted-foreground/20 rounded-full" />
+                    </div>
+                  </div>
+                  <div className="p-4 pt-3 space-y-2">
+                    <div className="h-4 bg-muted rounded w-3/4" />
+                    <div className="h-3 bg-muted rounded w-full" />
+                    <div className="h-3 bg-muted rounded w-2/3" />
+                  </div>
                 </div>
               ))}
             </div>
