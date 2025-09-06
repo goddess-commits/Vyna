@@ -24,7 +24,7 @@ interface FullscreenCardProps {
 
 export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps) {
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [activeTab, setActiveTab] = useState<'join' | 'leaderboard'>('join');
+  const [activeTab, setActiveTab] = useState<'join' | 'studio' | 'leaderboard'>('join');
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -145,6 +145,17 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
               data-testid="tab-join-bounty"
             >
               Join Bounty
+            </button>
+            <button
+              onClick={() => setActiveTab('studio')}
+              className={`flex-1 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+                activeTab === 'studio'
+                  ? 'border-primary text-primary bg-primary/5'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'
+              }`}
+              data-testid="tab-studio"
+            >
+              Studio
             </button>
             <button
               onClick={() => setActiveTab('leaderboard')}
@@ -299,6 +310,19 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                       <p>Climb the leaderboard to win a share of the ${bounty.prizePool} prize pool</p>
                     </div>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'studio' && (
+              <div>
+                {/* Studio Content */}
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Play className="h-8 w-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">Studio</h3>
+                  <p className="text-muted-foreground">Studio content coming soon...</p>
                 </div>
               </div>
             )}
