@@ -171,7 +171,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         </div>
 
         {/* Separator and Action Button */}
-        <div className="mt-4 pt-3 pb-2 border-t border-border/30">
+        <div className="mt-4 pt-3 pb-4 border-t border-border/30">
           <Button
             onClick={handleExpand}
             className="w-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 text-sm font-medium"
