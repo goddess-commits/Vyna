@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { X } from "lucide-react";
+import { X, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { useCreateCard } from "@/hooks/use-cards";
+import { useCreateBounty } from "@/hooks/use-bounties";
 import { useToast } from "@/hooks/use-toast";
 
 interface AddCardModalProps {
@@ -14,11 +14,16 @@ interface AddCardModalProps {
 
 export default function AddCardModal({ onClose }: AddCardModalProps) {
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [author, setAuthor] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [description, setDescription] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [prizePool, setPrizePool] = useState("");
+  const [pointsPerAction, setPointsPerAction] = useState("1");
+  const [expiryDate, setExpiryDate] = useState("");
+  const [maxParticipants, setMaxParticipants] = useState("");
+  const [brandName, setBrandName] = useState("");
+  const [brandLogo, setBrandLogo] = useState("");
   
-  const createCard = useCreateCard();
+  const createBounty = useCreateBounty();
   const { toast } = useToast();
 
   const overlayVariants = {
@@ -56,33 +61,48 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!title.trim() || !content.trim() || !author.trim() || !imageUrl.trim()) {
+    if (!title.trim() || !description.trim() || !prizePool.trim() || !expiryDate || !brandName.trim()) {
       toast({
         title: "Validation Error",
-        description: "Please fill in all fields",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const expiry = new Date(expiryDate);
+    if (expiry <= new Date()) {
+      toast({
+        title: "Validation Error",
+        description: "Expiry date must be in the future",
         variant: "destructive",
       });
       return;
     }
 
     try {
-      await createCard.mutateAsync({
+      await createBounty.mutateAsync({
         title: title.trim(),
-        content: content.trim(),
-        author: author.trim(),
-        imageUrl: imageUrl.trim(),
+        description: description.trim(),
+        videoUrl: videoUrl.trim() || null,
+        prizePool: prizePool.trim(),
+        pointsPerAction: parseInt(pointsPerAction),
+        expiryDate: expiry,
+        maxParticipants: maxParticipants ? parseInt(maxParticipants) : null,
+        brandName: brandName.trim(),
+        brandLogo: brandLogo.trim() || null,
       });
 
       toast({
         title: "Success",
-        description: "Card created successfully!",
+        description: "Bounty created successfully!",
       });
 
       onClose();
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to create card. Please try again.",
+        description: "Failed to create bounty. Please try again.",
         variant: "destructive",
       });
     }
@@ -96,7 +116,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
       animate="visible"
       exit="exit"
       onClick={onClose}
-      data-testid="add-card-modal"
+      data-testid="add-bounty-modal"
     >
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40 backdrop-blur-xl" />
@@ -109,7 +129,12 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
       >
         <div className="p-6">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-semibold text-foreground">Create New Card</h2>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                <Trophy className="h-4 w-4 text-primary-foreground" />
+              </div>
+              <h2 className="text-2xl font-semibold text-foreground">Create New Bounty</h2>
+            </div>
             <Button
               variant="ghost"
               size="icon"
@@ -121,68 +146,152 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
             </Button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="title" className="block text-sm font-medium text-foreground mb-2">
-                Title
-              </Label>
-              <Input
-                id="title"
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Enter card title"
-                className="w-full"
-                data-testid="input-title"
-              />
+          <form onSubmit={handleSubmit} className="space-y-4 max-h-[60vh] overflow-y-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="title" className="block text-sm font-medium text-foreground mb-2">
+                  Bounty Title *
+                </Label>
+                <Input
+                  id="title"
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Enter bounty title"
+                  className="w-full"
+                  data-testid="input-title"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="brandName" className="block text-sm font-medium text-foreground mb-2">
+                  Brand Name *
+                </Label>
+                <Input
+                  id="brandName"
+                  type="text"
+                  value={brandName}
+                  onChange={(e) => setBrandName(e.target.value)}
+                  placeholder="Enter brand name"
+                  className="w-full"
+                  data-testid="input-brand-name"
+                />
+              </div>
             </div>
 
             <div>
-              <Label htmlFor="author" className="block text-sm font-medium text-foreground mb-2">
-                Author
-              </Label>
-              <Input
-                id="author"
-                type="text"
-                value={author}
-                onChange={(e) => setAuthor(e.target.value)}
-                placeholder="Enter author name (e.g., @username)"
-                className="w-full"
-                data-testid="input-author"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="content" className="block text-sm font-medium text-foreground mb-2">
-                Content
+              <Label htmlFor="description" className="block text-sm font-medium text-foreground mb-2">
+                Description *
               </Label>
               <Textarea
-                id="content"
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Enter card content"
-                rows={4}
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Describe what participants need to do"
+                rows={3}
                 className="w-full resize-none"
-                data-testid="input-content"
+                data-testid="input-description"
               />
             </div>
 
-            <div>
-              <Label htmlFor="imageUrl" className="block text-sm font-medium text-foreground mb-2">
-                Image URL
-              </Label>
-              <Input
-                id="imageUrl"
-                type="url"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="Enter image URL"
-                className="w-full"
-                data-testid="input-image-url"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="prizePool" className="block text-sm font-medium text-foreground mb-2">
+                  Prize Pool *
+                </Label>
+                <Input
+                  id="prizePool"
+                  type="text"
+                  value={prizePool}
+                  onChange={(e) => setPrizePool(e.target.value)}
+                  placeholder="e.g., 1000, 5K, 10,000"
+                  className="w-full"
+                  data-testid="input-prize-pool"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="pointsPerAction" className="block text-sm font-medium text-foreground mb-2">
+                  Points per Action
+                </Label>
+                <Input
+                  id="pointsPerAction"
+                  type="number"
+                  min="1"
+                  value={pointsPerAction}
+                  onChange={(e) => setPointsPerAction(e.target.value)}
+                  placeholder="1"
+                  className="w-full"
+                  data-testid="input-points-per-action"
+                />
+              </div>
             </div>
 
-            <div className="flex gap-3 pt-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="expiryDate" className="block text-sm font-medium text-foreground mb-2">
+                  Expiry Date *
+                </Label>
+                <Input
+                  id="expiryDate"
+                  type="datetime-local"
+                  value={expiryDate}
+                  onChange={(e) => setExpiryDate(e.target.value)}
+                  className="w-full"
+                  data-testid="input-expiry-date"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="maxParticipants" className="block text-sm font-medium text-foreground mb-2">
+                  Max Participants
+                </Label>
+                <Input
+                  id="maxParticipants"
+                  type="number"
+                  min="1"
+                  value={maxParticipants}
+                  onChange={(e) => setMaxParticipants(e.target.value)}
+                  placeholder="Unlimited"
+                  className="w-full"
+                  data-testid="input-max-participants"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="videoUrl" className="block text-sm font-medium text-foreground mb-2">
+                  Video URL (Optional)
+                </Label>
+                <Input
+                  id="videoUrl"
+                  type="url"
+                  value={videoUrl}
+                  onChange={(e) => setVideoUrl(e.target.value)}
+                  placeholder="Enter video URL"
+                  className="w-full"
+                  data-testid="input-video-url"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="brandLogo" className="block text-sm font-medium text-foreground mb-2">
+                  Brand Logo URL (Optional)
+                </Label>
+                <Input
+                  id="brandLogo"
+                  type="url"
+                  value={brandLogo}
+                  onChange={(e) => setBrandLogo(e.target.value)}
+                  placeholder="Enter logo URL"
+                  className="w-full"
+                  data-testid="input-brand-logo"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-6 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
@@ -194,11 +303,11 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
               </Button>
               <Button
                 type="submit"
-                disabled={createCard.isPending}
+                disabled={createBounty.isPending}
                 className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                 data-testid="button-create"
               >
-                {createCard.isPending ? "Creating..." : "Create Card"}
+                {createBounty.isPending ? "Creating..." : "Create Bounty"}
               </Button>
             </div>
           </form>
