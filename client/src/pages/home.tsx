@@ -40,7 +40,7 @@ export default function Home() {
               {[...Array(6)].map((_, i) => (
                 <div
                   key={i}
-                  className="bg-card rounded-xl border border-border overflow-hidden animate-pulse flex h-48"
+                  className="bg-card rounded-xl border border-border overflow-hidden animate-pulse flex h-56"
                 >
                   <div className="w-3/5 bg-muted rounded-l-xl" />
                   <div className="w-2/5 p-4 space-y-3">
