@@ -9,7 +9,7 @@ interface VerticalCardProps {
   onExpand: (bounty: Bounty) => void;
 }
 
-const timeLeft = (expiryDate: string) => {
+const timeLeft = (expiryDate: Date) => {
   const now = new Date();
   const expiry = new Date(expiryDate);
   const diff = expiry.getTime() - now.getTime();

@@ -3,6 +3,7 @@ import { Search, Bell, Plus, Grid3X3, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBounties } from "@/hooks/use-bounties";
 import FeedCard from "@/components/feed-card";
+import VerticalCard from "@/components/vertical-card";
 import FullscreenCard from "@/components/fullscreen-card";
 import AddCardModal from "@/components/add-card-modal";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,6 +15,7 @@ export default function Home() {
   const [selectedBounty, setSelectedBounty] = useState<Bounty | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('landscape');
+  const [currentVerticalIndex, setCurrentVerticalIndex] = useState(0);
   const { data: bounties, isLoading } = useBounties();
 
   const handleExpandBounty = (bounty: Bounty) => {
@@ -34,64 +36,121 @@ export default function Home() {
 
   const handleToggleViewMode = () => {
     setViewMode(viewMode === 'landscape' ? 'vertical' : 'landscape');
+    setCurrentVerticalIndex(0); // Reset to first card when switching modes
+  };
+
+  const handleSwipeUp = () => {
+    if (bounties && currentVerticalIndex < bounties.length - 1) {
+      setCurrentVerticalIndex(currentVerticalIndex + 1);
+    }
+  };
+
+  const handleSwipeDown = () => {
+    if (currentVerticalIndex > 0) {
+      setCurrentVerticalIndex(currentVerticalIndex - 1);
+    }
   };
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="pt-6 pb-24 safe-area">
-        <div className="max-w-4xl mx-auto px-4">
-
-          {/* Feed Grid */}
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {[...Array(6)].map((_, i) => (
-                <div
-                  key={i}
-                  className="bg-card rounded-xl border border-border overflow-hidden animate-pulse"
-                >
-                  <div className="p-3 pt-3">
-                    <div className="aspect-video bg-muted rounded-lg relative">
-                      <div className="absolute top-2 left-2 w-16 h-4 bg-muted-foreground/20 rounded" />
-                      <div className="absolute top-2 right-2 w-20 h-4 bg-muted-foreground/20 rounded" />
-                      <div className="absolute bottom-2 left-2 w-12 h-4 bg-muted-foreground/20 rounded" />
-                      <div className="absolute bottom-2 right-2 w-20 h-6 bg-muted-foreground/20 rounded" />
-                      <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-16 h-6 bg-muted-foreground/20 rounded-full" />
-                    </div>
-                  </div>
-                  <div className="p-4 pt-3 space-y-2">
-                    <div className="h-4 bg-muted rounded w-3/4" />
-                    <div className="h-3 bg-muted rounded w-full" />
-                    <div className="h-3 bg-muted rounded w-2/3" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
+      {viewMode === 'vertical' ? (
+        /* Vertical TikTok-style View */
+        <div className="relative">
+          {!isLoading && bounties && bounties.length > 0 && (
             <motion.div
-              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
-              data-testid="feed-grid"
+              key={currentVerticalIndex}
+              initial={{ y: 50, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -50, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              onPanEnd={(_, info) => {
+                if (info.offset.y < -100) {
+                  handleSwipeUp();
+                } else if (info.offset.y > 100) {
+                  handleSwipeDown();
+                }
+              }}
             >
-              <AnimatePresence>
-                {bounties?.map((bounty, index) => (
-                  <motion.div
-                    key={bounty.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{
-                      duration: 0.5,
-                      delay: index * 0.1,
-                      ease: [0.25, 0.46, 0.45, 0.94],
-                    }}
-                  >
-                    <FeedCard bounty={bounty} onExpand={handleExpandBounty} />
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+              <VerticalCard 
+                bounty={bounties[currentVerticalIndex]} 
+                onExpand={handleExpandBounty} 
+              />
             </motion.div>
           )}
+          
+          {/* Vertical Navigation Indicators */}
+          {bounties && bounties.length > 1 && (
+            <div className="fixed right-6 top-1/2 transform -translate-y-1/2 flex flex-col gap-2 z-40">
+              {bounties.map((_, index) => (
+                <div
+                  key={index}
+                  className={`w-1 h-8 rounded-full transition-all duration-300 ${
+                    index === currentVerticalIndex 
+                      ? 'bg-white' 
+                      : 'bg-white/40'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      </main>
+      ) : (
+        /* Landscape Grid View */
+        <main className="pt-6 pb-24 safe-area">
+          <div className="max-w-4xl mx-auto px-4">
+
+            {/* Feed Grid */}
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {[...Array(6)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="bg-card rounded-xl border border-border overflow-hidden animate-pulse"
+                  >
+                    <div className="p-3 pt-3">
+                      <div className="aspect-video bg-muted rounded-lg relative">
+                        <div className="absolute top-2 left-2 w-16 h-4 bg-muted-foreground/20 rounded" />
+                        <div className="absolute top-2 right-2 w-20 h-4 bg-muted-foreground/20 rounded" />
+                        <div className="absolute bottom-2 left-2 w-12 h-4 bg-muted-foreground/20 rounded" />
+                        <div className="absolute bottom-2 right-2 w-20 h-6 bg-muted-foreground/20 rounded" />
+                        <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-16 h-6 bg-muted-foreground/20 rounded-full" />
+                      </div>
+                    </div>
+                    <div className="p-4 pt-3 space-y-2">
+                      <div className="h-4 bg-muted rounded w-3/4" />
+                      <div className="h-3 bg-muted rounded w-full" />
+                      <div className="h-3 bg-muted rounded w-2/3" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <motion.div
+                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+                data-testid="feed-grid"
+              >
+                <AnimatePresence>
+                  {bounties?.map((bounty, index) => (
+                    <motion.div
+                      key={bounty.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      transition={{
+                        duration: 0.5,
+                        delay: index * 0.1,
+                        ease: [0.25, 0.46, 0.45, 0.94],
+                      }}
+                    >
+                      <FeedCard bounty={bounty} onExpand={handleExpandBounty} />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            )}
+          </div>
+        </main>
+      )}
 
       {/* Fullscreen Bounty */}
       <AnimatePresence>
