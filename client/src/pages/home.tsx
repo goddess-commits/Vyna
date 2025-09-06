@@ -1,27 +1,27 @@
 import { useState } from "react";
 import { Search, Bell, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useCards } from "@/hooks/use-cards";
+import { useBounties } from "@/hooks/use-bounties";
 import FeedCard from "@/components/feed-card";
 import FullscreenCard from "@/components/fullscreen-card";
 import AddCardModal from "@/components/add-card-modal";
 import { motion, AnimatePresence } from "framer-motion";
-import type { Card } from "@shared/schema";
+import type { Bounty } from "@shared/schema";
 
 export default function Home() {
-  const [selectedCard, setSelectedCard] = useState<Card | null>(null);
+  const [selectedBounty, setSelectedBounty] = useState<Bounty | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const { data: cards, isLoading } = useCards();
+  const { data: bounties, isLoading } = useBounties();
 
-  const handleExpandCard = (card: Card) => {
-    setSelectedCard(card);
+  const handleExpandBounty = (bounty: Bounty) => {
+    setSelectedBounty(bounty);
   };
 
   const handleCloseFullscreen = () => {
-    setSelectedCard(null);
+    setSelectedBounty(null);
   };
 
-  const handleAddCard = () => {
+  const handleAddBounty = () => {
     setIsAddModalOpen(true);
   };
 
@@ -53,10 +53,10 @@ export default function Home() {
               <Bell className="h-4 w-4 text-muted-foreground" />
             </Button>
             <Button
-              onClick={handleAddCard}
+              onClick={handleAddBounty}
               size="icon"
               className="w-10 h-10 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all duration-300 shadow-lg"
-              data-testid="button-add-card"
+              data-testid="button-add-bounty"
             >
               <Plus className="h-5 w-5" />
             </Button>
@@ -98,9 +98,9 @@ export default function Home() {
               data-testid="feed-grid"
             >
               <AnimatePresence>
-                {cards?.map((card, index) => (
+                {bounties?.map((bounty, index) => (
                   <motion.div
-                    key={card.id}
+                    key={bounty.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -20 }}
@@ -110,7 +110,7 @@ export default function Home() {
                       ease: [0.25, 0.46, 0.45, 0.94],
                     }}
                   >
-                    <FeedCard card={card} onExpand={handleExpandCard} />
+                    <FeedCard bounty={bounty} onExpand={handleExpandBounty} />
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -119,14 +119,14 @@ export default function Home() {
         </div>
       </main>
 
-      {/* Fullscreen Card */}
+      {/* Fullscreen Bounty */}
       <AnimatePresence>
-        {selectedCard && (
-          <FullscreenCard card={selectedCard} onClose={handleCloseFullscreen} />
+        {selectedBounty && (
+          <FullscreenCard bounty={selectedBounty} onClose={handleCloseFullscreen} />
         )}
       </AnimatePresence>
 
-      {/* Add Card Modal */}
+      {/* Add Bounty Modal */}
       <AnimatePresence>
         {isAddModalOpen && <AddCardModal onClose={handleCloseAddModal} />}
       </AnimatePresence>
