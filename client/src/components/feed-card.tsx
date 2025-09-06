@@ -52,7 +52,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
 
   return (
     <motion.div
-      className="bg-card rounded-xl shadow-sm border border-border relative overflow-hidden group cursor-pointer"
+      className="bg-card rounded-xl shadow-sm border border-border relative overflow-hidden group cursor-pointer flex h-48"
       whileHover={{
         y: -2,
         boxShadow: "0 8px 25px rgba(0, 122, 255, 0.15)",
@@ -63,8 +63,8 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       }}
       data-testid={`bounty-${bounty.id}`}
     >
-      {/* Bounty Header */}
-      <div className="aspect-video bg-gradient-to-br from-primary to-accent rounded-t-xl overflow-hidden relative">
+      {/* Video Section - Left 2/3 */}
+      <div className="w-2/3 bg-gradient-to-br from-primary to-accent rounded-l-xl overflow-hidden relative">
         {bounty.videoUrl ? (
           <div className="w-full h-full relative">
             {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') ? (
@@ -116,57 +116,66 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         </div>
       </div>
 
-      {/* Bounty Content */}
-      <div className="p-4">
-        <div className="flex items-start gap-3 mb-3">
-          <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
-            {bounty.brandLogo ? (
-              <img src={bounty.brandLogo} alt={bounty.brandName} className="w-full h-full rounded-full object-cover" />
-            ) : (
-              <Trophy className="h-4 w-4 text-primary-foreground" />
-            )}
+      {/* Content Section - Right 1/3 */}
+      <div className="w-1/3 p-4 flex flex-col justify-between relative">
+        <div className="space-y-3">
+          {/* Brand and Title */}
+          <div className="flex items-start gap-2">
+            <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+              {bounty.brandLogo ? (
+                <img src={bounty.brandLogo} alt={bounty.brandName} className="w-full h-full rounded-full object-cover" />
+              ) : (
+                <Trophy className="h-3 w-3 text-primary-foreground" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-foreground text-sm mb-1 line-clamp-2" data-testid={`text-title-${bounty.id}`}>
+                {bounty.title}
+              </h3>
+              <p className="text-muted-foreground text-xs" data-testid={`text-brand-${bounty.id}`}>
+                {bounty.brandName}
+              </p>
+            </div>
           </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-foreground text-sm mb-1 line-clamp-1" data-testid={`text-title-${bounty.id}`}>
-              {bounty.title}
-            </h3>
-            <p className="text-muted-foreground text-xs" data-testid={`text-brand-${bounty.id}`}>
-              {bounty.brandName} · {bounty.pointsPerAction} pts/action
-            </p>
-          </div>
+
+          {/* Description */}
+          <p className="text-foreground text-xs leading-relaxed line-clamp-2" data-testid={`text-description-${bounty.id}`}>
+            {bounty.description}
+          </p>
         </div>
 
-        <p className="text-foreground text-sm leading-relaxed mb-4 line-clamp-3" data-testid={`text-description-${bounty.id}`}>
-          {bounty.description}
-        </p>
-
-        <div className="flex items-center justify-between text-xs text-muted-foreground mb-3">
-          <span className="flex items-center gap-1">
-            <DollarSign className="h-3 w-3 text-green-500" />
-            <span data-testid={`text-prize-${bounty.id}`}>${bounty.prizePool}</span>
-          </span>
-          <span className="flex items-center gap-1">
-            <Users className="h-3 w-3" />
-            <span data-testid={`text-participants-${bounty.id}`}>
-              {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
+        {/* Stats */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <DollarSign className="h-3 w-3 text-green-500" />
+              <span data-testid={`text-prize-${bounty.id}`}>${bounty.prizePool}</span>
             </span>
-          </span>
-          <span className="flex items-center gap-1">
-            <Calendar className="h-3 w-3" />
-            <span data-testid={`text-expiry-${bounty.id}`}>{timeLeft(bounty.expiryDate)}</span>
-          </span>
+            <span className="flex items-center gap-1">
+              <Users className="h-3 w-3" />
+              <span data-testid={`text-participants-${bounty.id}`}>
+                {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
+              </span>
+            </span>
+          </div>
+          <div className="text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <Calendar className="h-3 w-3" />
+              <span data-testid={`text-expiry-${bounty.id}`}>{timeLeft(bounty.expiryDate)}</span>
+            </span>
+          </div>
         </div>
-      </div>
 
-      {/* Fixed Expand Button */}
-      <Button
-        onClick={handleExpand}
-        size="icon"
-        className="absolute bottom-4 right-4 w-10 h-10 bg-primary text-primary-foreground rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300"
-        data-testid={`button-expand-${bounty.id}`}
-      >
-        <Expand className="h-4 w-4" />
-      </Button>
+        {/* Expand Button */}
+        <Button
+          onClick={handleExpand}
+          size="icon"
+          className="absolute bottom-2 right-2 w-8 h-8 bg-primary text-primary-foreground rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300"
+          data-testid={`button-expand-${bounty.id}`}
+        >
+          <Expand className="h-3 w-3" />
+        </Button>
+      </div>
     </motion.div>
   );
 }
