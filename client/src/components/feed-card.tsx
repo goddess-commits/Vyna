@@ -169,15 +169,6 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
             </div>
           </div>
           
-          {/* Other Stats */}
-          <div className="flex items-center justify-center text-sm text-muted-foreground">
-            <div className="flex items-center gap-1">
-              <Calendar className="h-3 w-3" />
-              <span className="font-mono text-xs" data-testid={`text-expiry-${bounty.id}`}>
-                {timeLeft(bounty.expiryDate)}
-              </span>
-            </div>
-          </div>
         </div>
 
         {/* Expand Button */}
