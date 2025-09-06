@@ -4,6 +4,19 @@ import { ArrowLeft, Bookmark, Share2, Trophy, Users, Calendar, DollarSign, Play 
 import { Button } from "@/components/ui/button";
 import type { Bounty } from "@shared/schema";
 
+// Helper functions for video URL parsing
+const getYouTubeVideoId = (url: string): string => {
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+  return (match && match[2].length === 11) ? match[2] : '';
+};
+
+const getVimeoVideoId = (url: string): string => {
+  const regExp = /(?:vimeo)\.com.*(?:videos|video|channels|)\/([\d]+)/i;
+  const match = url.match(regExp);
+  return match ? match[1] : '';
+};
+
 interface FullscreenCardProps {
   bounty: Bounty;
   onClose: () => void;
@@ -123,12 +136,41 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
           <div className="p-6">
             {/* Video Section */}
             {bounty.videoUrl && (
-              <div className="aspect-video rounded-xl overflow-hidden mb-6 shadow-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                <div className="text-center text-white">
-                  <Play className="h-16 w-16 mx-auto mb-4" />
-                  <p className="text-lg font-medium">Click to watch bounty instructions</p>
-                  <p className="text-sm opacity-80 mt-1">{bounty.videoUrl}</p>
-                </div>
+              <div className="aspect-video rounded-xl overflow-hidden mb-6 shadow-lg">
+                {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') ? (
+                  <iframe
+                    src={`https://www.youtube.com/embed/${getYouTubeVideoId(bounty.videoUrl)}`}
+                    className="w-full h-full"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    title="Bounty Instructions Video"
+                  />
+                ) : bounty.videoUrl.includes('vimeo.com/') ? (
+                  <iframe
+                    src={`https://player.vimeo.com/video/${getVimeoVideoId(bounty.videoUrl)}`}
+                    className="w-full h-full"
+                    frameBorder="0"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowFullScreen
+                    title="Bounty Instructions Video"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+                    <div className="text-center text-white">
+                      <Play className="h-16 w-16 mx-auto mb-4" />
+                      <p className="text-lg font-medium">Bounty Instructions Video</p>
+                      <a 
+                        href={bounty.videoUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-sm opacity-80 mt-2 block hover:opacity-100 underline"
+                      >
+                        {bounty.videoUrl}
+                      </a>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

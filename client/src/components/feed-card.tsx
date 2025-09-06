@@ -1,8 +1,21 @@
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
-import { Expand, Trophy, Users, Calendar, DollarSign } from "lucide-react";
+import { Expand, Trophy, Users, Calendar, DollarSign, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Bounty } from "@shared/schema";
+
+// Helper functions for video URL parsing
+const getYouTubeVideoId = (url: string): string => {
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+  return (match && match[2].length === 11) ? match[2] : '';
+};
+
+const getVimeoVideoId = (url: string): string => {
+  const regExp = /(?:vimeo)\.com.*(?:videos|video|channels|)\/([\d]+)/i;
+  const match = url.match(regExp);
+  return match ? match[1] : '';
+};
 
 interface FeedCardProps {
   bounty: Bounty;
@@ -53,16 +66,39 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       {/* Bounty Header */}
       <div className="aspect-video bg-gradient-to-br from-primary to-accent rounded-t-xl overflow-hidden relative">
         {bounty.videoUrl ? (
-          <motion.div
-            className="w-full h-full bg-primary/20 flex items-center justify-center"
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-          >
-            <div className="text-center text-white">
-              <Trophy className="h-12 w-12 mx-auto mb-2" />
-              <p className="text-sm font-medium">Video Available</p>
-            </div>
-          </motion.div>
+          <div className="w-full h-full relative">
+            {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${getYouTubeVideoId(bounty.videoUrl)}`}
+                className="w-full h-full"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                title="Bounty Video"
+              />
+            ) : bounty.videoUrl.includes('vimeo.com/') ? (
+              <iframe
+                src={`https://player.vimeo.com/video/${getVimeoVideoId(bounty.videoUrl)}`}
+                className="w-full h-full"
+                frameBorder="0"
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+                title="Bounty Video"
+              />
+            ) : (
+              <motion.div
+                className="w-full h-full bg-primary/20 flex items-center justify-center"
+                whileHover={{ scale: 1.05 }}
+                transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+              >
+                <div className="text-center text-white">
+                  <Play className="h-12 w-12 mx-auto mb-2" />
+                  <p className="text-sm font-medium">Video Link</p>
+                  <p className="text-xs opacity-80 mt-1 px-2 truncate max-w-[200px]">{bounty.videoUrl}</p>
+                </div>
+              </motion.div>
+            )}
+          </div>
         ) : (
           <motion.div
             className="w-full h-full bg-primary/20 flex items-center justify-center"
