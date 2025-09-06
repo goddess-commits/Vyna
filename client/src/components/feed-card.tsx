@@ -145,7 +145,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       <div className="p-4 pt-1 flex gap-4">
         {/* Left: Title and Description (3/4) */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-bold text-foreground text-base leading-tight line-clamp-1 mb-2 h-6" data-testid={`text-title-${bounty.id}`}>
+          <h3 className="font-semibold text-foreground text-lg leading-tight line-clamp-1 mb-2 h-7 tracking-tight" data-testid={`text-title-${bounty.id}`}>
             {bounty.title}
           </h3>
           <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2 h-10" data-testid={`text-description-${bounty.id}`}>
