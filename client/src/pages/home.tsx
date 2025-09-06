@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Bell, Plus } from "lucide-react";
+import { Search, Bell, Plus, Grid3X3, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBounties } from "@/hooks/use-bounties";
 import FeedCard from "@/components/feed-card";
@@ -8,9 +8,12 @@ import AddCardModal from "@/components/add-card-modal";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Bounty } from "@shared/schema";
 
+type ViewMode = 'landscape' | 'vertical';
+
 export default function Home() {
   const [selectedBounty, setSelectedBounty] = useState<Bounty | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('landscape');
   const { data: bounties, isLoading } = useBounties();
 
   const handleExpandBounty = (bounty: Bounty) => {
@@ -27,6 +30,10 @@ export default function Home() {
 
   const handleCloseAddModal = () => {
     setIsAddModalOpen(false);
+  };
+
+  const handleToggleViewMode = () => {
+    setViewMode(viewMode === 'landscape' ? 'vertical' : 'landscape');
   };
 
   return (
@@ -96,14 +103,35 @@ export default function Home() {
       {/* Bottom Navigation */}
       <nav className="fixed bottom-0 left-0 right-0 bg-card/80 backdrop-blur-xl border-t border-border z-50">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="w-10 h-10 rounded-full bg-secondary hover:bg-muted"
-            data-testid="button-search"
-          >
-            <Search className="h-5 w-5 text-muted-foreground" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="w-10 h-10 rounded-full bg-secondary hover:bg-muted"
+              data-testid="button-search"
+            >
+              <Search className="h-5 w-5 text-muted-foreground" />
+            </Button>
+            
+            {/* View Mode Toggle */}
+            <Button
+              onClick={handleToggleViewMode}
+              variant="ghost"
+              size="icon"
+              className={`w-10 h-10 rounded-full transition-all duration-300 ${
+                viewMode === 'vertical' 
+                  ? 'bg-primary text-primary-foreground' 
+                  : 'bg-secondary hover:bg-muted text-muted-foreground'
+              }`}
+              data-testid="button-view-toggle"
+            >
+              {viewMode === 'landscape' ? (
+                <Grid3X3 className="h-5 w-5" />
+              ) : (
+                <Smartphone className="h-5 w-5" />
+              )}
+            </Button>
+          </div>
           
           <Button
             onClick={handleAddBounty}
