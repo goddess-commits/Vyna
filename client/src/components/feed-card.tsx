@@ -151,30 +151,36 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
 
         {/* Stats Section */}
         <div className="space-y-3 mt-4">
-          {/* Prize Pool - Highlighted */}
-          <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3">
-            <div className="flex items-center justify-center gap-2">
+          {/* Prize Pool - Compact */}
+          <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-2 text-center">
+            <div className="flex items-center justify-center gap-1">
               <DollarSign className="h-4 w-4 text-green-600 dark:text-green-400" />
-              <span className="font-bold text-green-700 dark:text-green-300 text-lg" data-testid={`text-prize-${bounty.id}`}>
+              <span className="font-bold text-green-700 dark:text-green-300 text-base" data-testid={`text-prize-${bounty.id}`}>
                 ${bounty.prizePool}
               </span>
             </div>
-            <p className="text-green-600 dark:text-green-400 text-xs text-center mt-1">Prize Pool</p>
           </div>
           
           {/* Other Stats */}
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <div className="flex items-center gap-1">
-              <Users className="h-4 w-4" />
-              <span data-testid={`text-participants-${bounty.id}`}>
-                {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
-              </span>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <Users className="h-3 w-3" />
+                <span data-testid={`text-participants-${bounty.id}`}>
+                  {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
+                </span>
+              </div>
+              <span className="text-xs text-muted-foreground">participants</span>
             </div>
-            <div className="flex items-center gap-1">
-              <Calendar className="h-4 w-4" />
-              <span className="font-mono text-xs" data-testid={`text-expiry-${bounty.id}`}>
-                {timeLeft(bounty.expiryDate)}
-              </span>
+            
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <Calendar className="h-3 w-3" />
+                <span className="font-mono text-xs" data-testid={`text-expiry-${bounty.id}`}>
+                  {timeLeft(bounty.expiryDate)}
+                </span>
+              </div>
+              <span className="text-xs text-muted-foreground">remaining</span>
             </div>
           </div>
         </div>
