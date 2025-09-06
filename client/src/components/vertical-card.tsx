@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock, Users, DollarSign, Trophy, Heart, MessageCircle, Share, Play } from "lucide-react";
+import { Clock, Users, DollarSign, Trophy, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import type { Bounty } from "@shared/schema";
@@ -25,7 +25,6 @@ const timeLeft = (expiryDate: Date) => {
 };
 
 export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
-  const [isLiked, setIsLiked] = useState(false);
 
   const handleExpand = () => {
     onExpand(bounty);
@@ -95,42 +94,29 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
         </div>
       </div>
 
-      {/* Right Side Actions - TikTok Style */}
+      {/* Right Side Actions - Bounty Focused */}
       <div className="absolute right-4 bottom-32 flex flex-col items-center gap-6">
-        {/* Like Button */}
+        {/* Start Bounty Button */}
         <motion.button
           className="flex flex-col items-center"
           whileTap={{ scale: 0.9 }}
-          onClick={() => setIsLiked(!isLiked)}
+          onClick={handleExpand}
         >
-          <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
-            isLiked ? 'bg-red-500' : 'bg-black/60'
-          }`}>
-            <Heart className={`h-6 w-6 ${isLiked ? 'text-white fill-white' : 'text-white'}`} />
+          <div className="w-14 h-14 bg-primary rounded-full flex items-center justify-center shadow-lg">
+            <Play className="h-7 w-7 text-primary-foreground" />
           </div>
-          <span className="text-white text-xs mt-1 font-medium">128</span>
+          <span className="text-white text-xs mt-1 font-bold">Start</span>
         </motion.button>
 
-        {/* Comment Button */}
+        {/* Prize Pool */}
         <motion.button
           className="flex flex-col items-center"
           whileTap={{ scale: 0.9 }}
         >
-          <div className="w-12 h-12 bg-black/60 rounded-full flex items-center justify-center">
-            <MessageCircle className="h-6 w-6 text-white" />
+          <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+            <DollarSign className="h-6 w-6 text-white" />
           </div>
-          <span className="text-white text-xs mt-1 font-medium">42</span>
-        </motion.button>
-
-        {/* Share Button */}
-        <motion.button
-          className="flex flex-col items-center"
-          whileTap={{ scale: 0.9 }}
-        >
-          <div className="w-12 h-12 bg-black/60 rounded-full flex items-center justify-center">
-            <Share className="h-6 w-6 text-white" />
-          </div>
-          <span className="text-white text-xs mt-1 font-medium">15</span>
+          <span className="text-white text-xs mt-1 font-medium">${bounty.prizePool}</span>
         </motion.button>
 
         {/* Participants */}
@@ -138,11 +124,24 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
           className="flex flex-col items-center"
           whileTap={{ scale: 0.9 }}
         >
-          <div className="w-12 h-12 bg-black/60 rounded-full flex items-center justify-center">
+          <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
             <Users className="h-6 w-6 text-white" />
           </div>
           <span className="text-white text-xs mt-1 font-medium">
             {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
+          </span>
+        </motion.button>
+
+        {/* Timer */}
+        <motion.button
+          className="flex flex-col items-center"
+          whileTap={{ scale: 0.9 }}
+        >
+          <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center">
+            <Clock className="h-6 w-6 text-white" />
+          </div>
+          <span className="text-white text-xs mt-1 font-medium text-center leading-tight">
+            {timeLeft(bounty.expiryDate).split(':')[0]}d
           </span>
         </motion.button>
       </div>
@@ -159,22 +158,16 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
           {bounty.description}
         </p>
 
-        {/* Prize Pool and Action */}
-        <div className="flex items-center justify-between">
-          <div className="bg-green-500/20 text-green-300 px-3 py-2 rounded-full flex items-center gap-2">
-            <DollarSign className="h-4 w-4" />
-            <span className="font-bold" data-testid={`vertical-prize-${bounty.id}`}>
-              ${bounty.prizePool}
-            </span>
+        {/* Additional Info */}
+        <div className="flex items-center gap-4 text-sm opacity-80">
+          <div className="flex items-center gap-1">
+            <Clock className="h-4 w-4" />
+            <span>Expires {timeLeft(bounty.expiryDate)}</span>
           </div>
-          
-          <Button
-            onClick={handleExpand}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 px-6 py-2 rounded-full font-medium transition-all duration-200"
-            data-testid={`vertical-start-${bounty.id}`}
-          >
-            Start Bounty
-          </Button>
+          <div className="flex items-center gap-1">
+            <Trophy className="h-4 w-4" />
+            <span>{bounty.brandName}</span>
+          </div>
         </div>
       </div>
     </div>
