@@ -132,10 +132,20 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
       });
 
       onClose();
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Bounty creation error:", error);
+      let errorMessage = "Failed to create bounty. Please try again.";
+      
+      if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+        if (error.response.data.errors) {
+          console.error("Validation errors:", error.response.data.errors);
+        }
+      }
+      
       toast({
         title: "Error",
-        description: "Failed to create bounty. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     }

@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
 import { Expand, Trophy, Users, Calendar, DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Bounty } from "@shared/schema";
@@ -9,18 +10,31 @@ interface FeedCardProps {
 }
 
 export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   const handleExpand = () => {
     onExpand(bounty);
   };
 
   const timeLeft = (expiryDate: Date) => {
-    const now = new Date();
-    const diffInHours = Math.floor((new Date(expiryDate).getTime() - now.getTime()) / (1000 * 60 * 60));
+    const timeDiff = new Date(expiryDate).getTime() - currentTime.getTime();
     
-    if (diffInHours < 0) return "Expired";
-    if (diffInHours < 24) return `${diffInHours}h left`;
-    const diffInDays = Math.floor(diffInHours / 24);
-    return `${diffInDays}d left`;
+    if (timeDiff <= 0) return "EXPIRED";
+    
+    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+    
+    return `${days.toString().padStart(2, '0')}:${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
   };
 
   return (

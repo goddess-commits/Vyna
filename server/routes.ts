@@ -34,11 +34,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new bounty
   app.post("/api/bounties", async (req, res) => {
     try {
+      console.log("Received bounty data:", JSON.stringify(req.body, null, 2));
       const validatedData = insertBountySchema.parse(req.body);
+      console.log("Validated bounty data:", JSON.stringify(validatedData, null, 2));
       const bounty = await storage.createBounty(validatedData);
       res.status(201).json(bounty);
     } catch (error) {
+      console.error("Bounty creation error:", error);
       if (error instanceof z.ZodError) {
+        console.error("Zod validation errors:", error.errors);
         return res.status(400).json({ 
           message: "Invalid bounty data", 
           errors: error.errors 
