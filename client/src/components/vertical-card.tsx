@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Clock, Users, DollarSign, Trophy, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
@@ -9,10 +9,9 @@ interface VerticalCardProps {
   onExpand: (bounty: Bounty) => void;
 }
 
-const timeLeft = (expiryDate: Date) => {
-  const now = new Date();
+const timeLeft = (expiryDate: Date, currentTime: Date) => {
   const expiry = new Date(expiryDate);
-  const diff = expiry.getTime() - now.getTime();
+  const diff = expiry.getTime() - currentTime.getTime();
 
   if (diff <= 0) return "Expired";
 
@@ -25,13 +24,22 @@ const timeLeft = (expiryDate: Date) => {
 };
 
 export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
 
   const handleExpand = () => {
     onExpand(bounty);
   };
 
   return (
-    <div className="relative w-full h-screen bg-black overflow-hidden">
+    <div className="relative w-full h-screen bg-black overflow-hidden select-none">
       {/* Video Background */}
       <div className="absolute inset-0">
         {bounty.videoUrl ? (
@@ -46,10 +54,10 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
                   bounty.videoUrl.includes('youtu.be/') 
                     ? bounty.videoUrl.split('youtu.be/')[1] 
                     : bounty.videoUrl.split('v=')[1]?.split('&')[0]
-                }&controls=0&showinfo=0&rel=0&modestbranding=1`}
-                className="w-full h-full object-cover"
+                }&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1`}
+                className="w-full h-full"
+                style={{ border: 'none', pointerEvents: 'none' }}
                 allow="autoplay; encrypted-media"
-                allowFullScreen
                 title={bounty.title}
               />
             ) : (
@@ -79,7 +87,7 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
       {/* Top Overlay - Timer */}
       <div className="absolute top-6 left-4 bg-black/60 text-white px-3 py-2 rounded-full flex items-center gap-2">
         <Clock className="h-4 w-4" />
-        <span className="text-sm font-mono">{timeLeft(bounty.expiryDate)}</span>
+        <span className="text-sm font-mono">{timeLeft(bounty.expiryDate, currentTime)}</span>
       </div>
 
       {/* Top Right - Brand */}
@@ -141,7 +149,7 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
             <Clock className="h-6 w-6 text-white" />
           </div>
           <span className="text-white text-xs mt-1 font-medium text-center leading-tight">
-            {timeLeft(bounty.expiryDate).split(':')[0]}d
+            {timeLeft(bounty.expiryDate, currentTime).split(':')[0]}d
           </span>
         </motion.button>
       </div>
@@ -162,7 +170,7 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
         <div className="flex items-center gap-4 text-sm opacity-80">
           <div className="flex items-center gap-1">
             <Clock className="h-4 w-4" />
-            <span>Expires {timeLeft(bounty.expiryDate)}</span>
+            <span>Expires {timeLeft(bounty.expiryDate, currentTime)}</span>
           </div>
           <div className="flex items-center gap-1">
             <Trophy className="h-4 w-4" />

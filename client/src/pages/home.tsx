@@ -52,39 +52,46 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className={`min-h-screen bg-background ${viewMode === 'vertical' ? 'overflow-hidden' : ''}`}>
       {viewMode === 'vertical' ? (
         /* Vertical TikTok-style View */
-        <div className="relative">
+        <div className="relative h-screen w-full overflow-hidden">
           {!isLoading && bounties && bounties.length > 0 && (
-            <motion.div
-              key={currentVerticalIndex}
-              initial={{ y: 50, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -50, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              onPanEnd={(_, info) => {
-                if (info.offset.y < -100) {
-                  handleSwipeUp();
-                } else if (info.offset.y > 100) {
-                  handleSwipeDown();
-                }
-              }}
-            >
-              <VerticalCard 
-                bounty={bounties[currentVerticalIndex]} 
-                onExpand={handleExpandBounty} 
-              />
-            </motion.div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentVerticalIndex}
+                initial={{ y: window.innerHeight }}
+                animate={{ y: 0 }}
+                exit={{ y: -window.innerHeight }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+                drag="y"
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={0.1}
+                onDragEnd={(_, info) => {
+                  if (info.offset.y < -50 && info.velocity.y < -500) {
+                    handleSwipeUp();
+                  } else if (info.offset.y > 50 && info.velocity.y > 500) {
+                    handleSwipeDown();
+                  }
+                }}
+                className="absolute inset-0"
+              >
+                <VerticalCard 
+                  bounty={bounties[currentVerticalIndex]} 
+                  onExpand={handleExpandBounty} 
+                />
+              </motion.div>
+            </AnimatePresence>
           )}
           
           {/* Vertical Navigation Indicators */}
           {bounties && bounties.length > 1 && (
             <div className="fixed right-6 top-1/2 transform -translate-y-1/2 flex flex-col gap-2 z-40">
               {bounties.map((_, index) => (
-                <div
+                <button
                   key={index}
-                  className={`w-1 h-8 rounded-full transition-all duration-300 ${
+                  onClick={() => setCurrentVerticalIndex(index)}
+                  className={`w-1 h-8 rounded-full transition-all duration-300 ${ 
                     index === currentVerticalIndex 
                       ? 'bg-white' 
                       : 'bg-white/40'
