@@ -142,27 +142,30 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       </div>
 
       {/* Content Section Below Video */}
-      <div className="p-4 pt-3">
-        <h3 className="font-bold text-foreground text-base leading-tight line-clamp-2 mb-2" data-testid={`text-title-${bounty.id}`}>
-          {bounty.title}
-        </h3>
-        <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2 mb-3" data-testid={`text-description-${bounty.id}`}>
-          {bounty.description}
-        </p>
-        
-        {/* Prize Pool */}
-        <div className="mb-3">
-          <div className="bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 px-3 py-2 rounded-lg text-sm font-bold flex items-center gap-2 w-fit">
-            <DollarSign className="h-4 w-4" />
-            <span data-testid={`text-prize-${bounty.id}`}>${bounty.prizePool} Prize Pool</span>
-          </div>
+      <div className="p-4 pt-3 flex gap-4">
+        {/* Left: Title and Description (3/4) */}
+        <div className="flex-1 min-w-0">
+          <h3 className="font-bold text-foreground text-base leading-tight line-clamp-2 mb-2" data-testid={`text-title-${bounty.id}`}>
+            {bounty.title}
+          </h3>
+          <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2" data-testid={`text-description-${bounty.id}`}>
+            {bounty.description}
+          </p>
         </div>
 
-        {/* Start Bounty Button */}
-        <div>
+        {/* Right: Prize Pool and Button (1/4) */}
+        <div className="w-1/4 flex flex-col gap-2 items-end">
+          {/* Prize Pool */}
+          <div className="bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
+            <DollarSign className="h-3 w-3" />
+            <span data-testid={`text-prize-${bounty.id}`}>${bounty.prizePool}</span>
+          </div>
+
+          {/* Start Bounty Button */}
           <Button
             onClick={handleExpand}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 text-sm font-medium"
+            size="sm"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 text-xs font-medium w-full"
             data-testid={`button-expand-${bounty.id}`}
           >
             Start Bounty
