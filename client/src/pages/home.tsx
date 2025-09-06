@@ -36,33 +36,24 @@ export default function Home() {
 
           {/* Feed Grid */}
           {isLoading ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {[...Array(6)].map((_, i) => (
                 <div
                   key={i}
-                  className="bg-card rounded-xl border border-border overflow-hidden animate-pulse flex w-full"
-                  style={{ aspectRatio: '5/4' }}
+                  className="bg-card rounded-xl border border-border overflow-hidden animate-pulse aspect-video relative"
                 >
-                  <div className="w-3/5 bg-muted rounded-l-xl" />
-                  <div className="w-2/5 p-4 space-y-3">
-                    <div className="flex items-start gap-2">
-                      <div className="w-6 h-6 bg-muted rounded-full" />
-                      <div className="flex-1 space-y-2">
-                        <div className="h-3 bg-muted rounded w-3/4" />
-                        <div className="h-2 bg-muted rounded w-1/2" />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="h-2 bg-muted rounded" />
-                      <div className="h-2 bg-muted rounded w-5/6" />
-                    </div>
-                  </div>
+                  <div className="w-full h-full bg-muted rounded-xl" />
+                  <div className="absolute top-2 left-2 w-16 h-4 bg-muted rounded" />
+                  <div className="absolute top-2 right-2 w-20 h-4 bg-muted rounded" />
+                  <div className="absolute bottom-2 left-2 w-12 h-4 bg-muted rounded" />
+                  <div className="absolute bottom-2 right-2 w-20 h-6 bg-muted rounded" />
+                  <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-16 h-6 bg-muted rounded-full" />
                 </div>
               ))}
             </div>
           ) : (
             <motion.div
-              className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
               data-testid="feed-grid"
             >
               <AnimatePresence>
