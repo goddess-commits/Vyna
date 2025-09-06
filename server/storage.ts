@@ -10,7 +10,7 @@ import {
   leaderboard
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and } from "drizzle-orm";
 
 export interface IStorage {
   // Bounty operations
@@ -112,7 +112,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteBounty(id: string): Promise<boolean> {
     const result = await db.delete(bounties).where(eq(bounties.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Participant operations
@@ -131,8 +131,10 @@ export class DatabaseStorage implements IStorage {
       const existingParticipant = await db
         .select()
         .from(participants)
-        .where(eq(participants.bountyId, participantData.bountyId))
-        .where(eq(participants.email, participantData.email))
+        .where(and(
+          eq(participants.bountyId, participantData.bountyId),
+          eq(participants.email, participantData.email)
+        ))
         .limit(1);
 
       if (existingParticipant.length > 0) {
@@ -171,10 +173,12 @@ export class DatabaseStorage implements IStorage {
       // Remove participant
       const result = await db
         .delete(participants)
-        .where(eq(participants.id, participantId))
-        .where(eq(participants.bountyId, bountyId));
+        .where(and(
+          eq(participants.id, participantId),
+          eq(participants.bountyId, bountyId)
+        ));
 
-      if (result.rowCount > 0) {
+      if ((result.rowCount ?? 0) > 0) {
         // Update participant count
         await db
           .update(bounties)
@@ -219,8 +223,10 @@ export class DatabaseStorage implements IStorage {
           actionsCompleted: sql`${leaderboard.actionsCompleted} + 1`,
           lastActionAt: new Date(),
         })
-        .where(eq(leaderboard.bountyId, bountyId))
-        .where(eq(leaderboard.participantId, participantId))
+        .where(and(
+          eq(leaderboard.bountyId, bountyId),
+          eq(leaderboard.participantId, participantId)
+        ))
         .returning();
       return entry || undefined;
     } catch (error) {
@@ -233,8 +239,10 @@ export class DatabaseStorage implements IStorage {
     const [entry] = await db
       .select()
       .from(leaderboard)
-      .where(eq(leaderboard.bountyId, bountyId))
-      .where(eq(leaderboard.participantId, participantId));
+      .where(and(
+        eq(leaderboard.bountyId, bountyId),
+        eq(leaderboard.participantId, participantId)
+      ));
     return entry || undefined;
   }
 }
