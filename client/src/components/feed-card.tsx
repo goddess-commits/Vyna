@@ -1,26 +1,26 @@
 import { motion } from "framer-motion";
-import { Expand, Heart, MessageCircle, Share2, User } from "lucide-react";
+import { Expand, Trophy, Users, Calendar, DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Card } from "@shared/schema";
+import type { Bounty } from "@shared/schema";
 
 interface FeedCardProps {
-  card: Card;
-  onExpand: (card: Card) => void;
+  bounty: Bounty;
+  onExpand: (bounty: Bounty) => void;
 }
 
-export default function FeedCard({ card, onExpand }: FeedCardProps) {
+export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
   const handleExpand = () => {
-    onExpand(card);
+    onExpand(bounty);
   };
 
-  const timeAgo = (date: Date) => {
+  const timeLeft = (expiryDate: Date) => {
     const now = new Date();
-    const diffInHours = Math.floor((now.getTime() - new Date(date).getTime()) / (1000 * 60 * 60));
+    const diffInHours = Math.floor((new Date(expiryDate).getTime() - now.getTime()) / (1000 * 60 * 60));
     
-    if (diffInHours < 1) return "just now";
-    if (diffInHours < 24) return `${diffInHours}h ago`;
+    if (diffInHours < 0) return "Expired";
+    if (diffInHours < 24) return `${diffInHours}h left`;
     const diffInDays = Math.floor(diffInHours / 24);
-    return `${diffInDays}d ago`;
+    return `${diffInDays}d left`;
   };
 
   return (
@@ -34,52 +34,76 @@ export default function FeedCard({ card, onExpand }: FeedCardProps) {
         duration: 0.3,
         ease: [0.25, 0.46, 0.45, 0.94],
       }}
-      data-testid={`card-${card.id}`}
+      data-testid={`bounty-${bounty.id}`}
     >
-      {/* Card Image */}
-      <div className="aspect-video bg-secondary rounded-t-xl overflow-hidden">
-        <motion.img
-          src={card.imageUrl}
-          alt={card.title}
-          className="w-full h-full object-cover"
-          whileHover={{ scale: 1.05 }}
-          transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-          data-testid={`img-card-${card.id}`}
-        />
+      {/* Bounty Header */}
+      <div className="aspect-video bg-gradient-to-br from-primary to-accent rounded-t-xl overflow-hidden relative">
+        {bounty.videoUrl ? (
+          <motion.div
+            className="w-full h-full bg-primary/20 flex items-center justify-center"
+            whileHover={{ scale: 1.05 }}
+            transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+          >
+            <div className="text-center text-white">
+              <Trophy className="h-12 w-12 mx-auto mb-2" />
+              <p className="text-sm font-medium">Video Available</p>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            className="w-full h-full bg-primary/20 flex items-center justify-center"
+            whileHover={{ scale: 1.05 }}
+            transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+          >
+            <div className="text-center text-white">
+              <Trophy className="h-12 w-12 mx-auto mb-2" />
+              <p className="text-sm font-medium">${bounty.prizePool}</p>
+            </div>
+          </motion.div>
+        )}
+        <div className="absolute top-2 left-2 bg-black/50 text-white px-2 py-1 rounded-md text-xs font-medium">
+          {timeLeft(bounty.expiryDate)}
+        </div>
       </div>
 
-      {/* Card Content */}
+      {/* Bounty Content */}
       <div className="p-4">
         <div className="flex items-start gap-3 mb-3">
           <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
-            <User className="h-4 w-4 text-primary-foreground" />
+            {bounty.brandLogo ? (
+              <img src={bounty.brandLogo} alt={bounty.brandName} className="w-full h-full rounded-full object-cover" />
+            ) : (
+              <Trophy className="h-4 w-4 text-primary-foreground" />
+            )}
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-foreground text-sm mb-1 line-clamp-1" data-testid={`text-title-${card.id}`}>
-              {card.title}
+            <h3 className="font-semibold text-foreground text-sm mb-1 line-clamp-1" data-testid={`text-title-${bounty.id}`}>
+              {bounty.title}
             </h3>
-            <p className="text-muted-foreground text-xs" data-testid={`text-author-${card.id}`}>
-              {card.author} · {timeAgo(card.createdAt)}
+            <p className="text-muted-foreground text-xs" data-testid={`text-brand-${bounty.id}`}>
+              {bounty.brandName} · {bounty.pointsPerAction} pts/action
             </p>
           </div>
         </div>
 
-        <p className="text-foreground text-sm leading-relaxed mb-4 line-clamp-3" data-testid={`text-content-${card.id}`}>
-          {card.content}
+        <p className="text-foreground text-sm leading-relaxed mb-4 line-clamp-3" data-testid={`text-description-${bounty.id}`}>
+          {bounty.description}
         </p>
 
         <div className="flex items-center justify-between text-xs text-muted-foreground mb-3">
           <span className="flex items-center gap-1">
-            <Heart className="h-3 w-3 text-accent" />
-            <span data-testid={`text-likes-${card.id}`}>{card.likes}</span>
+            <DollarSign className="h-3 w-3 text-green-500" />
+            <span data-testid={`text-prize-${bounty.id}`}>${bounty.prizePool}</span>
           </span>
           <span className="flex items-center gap-1">
-            <MessageCircle className="h-3 w-3" />
-            <span data-testid={`text-comments-${card.id}`}>{card.comments}</span>
+            <Users className="h-3 w-3" />
+            <span data-testid={`text-participants-${bounty.id}`}>
+              {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
+            </span>
           </span>
           <span className="flex items-center gap-1">
-            <Share2 className="h-3 w-3" />
-            <span data-testid={`text-shares-${card.id}`}>{card.shares}</span>
+            <Calendar className="h-3 w-3" />
+            <span data-testid={`text-expiry-${bounty.id}`}>{timeLeft(bounty.expiryDate)}</span>
           </span>
         </div>
       </div>
@@ -89,7 +113,7 @@ export default function FeedCard({ card, onExpand }: FeedCardProps) {
         onClick={handleExpand}
         size="icon"
         className="absolute bottom-4 right-4 w-10 h-10 bg-primary text-primary-foreground rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300"
-        data-testid={`button-expand-${card.id}`}
+        data-testid={`button-expand-${bounty.id}`}
       >
         <Expand className="h-4 w-4" />
       </Button>
