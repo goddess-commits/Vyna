@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { X, Trophy, Upload, Video, Settings, User, DollarSign, Calendar, Users } from "lucide-react";
+import { X, Trophy, Upload, Video, Settings, User, DollarSign, Calendar, Users, ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,6 +26,7 @@ const getVimeoVideoId = (url: string): string => {
 };
 
 export default function AddCardModal({ onClose }: AddCardModalProps) {
+  const [currentStep, setCurrentStep] = useState(1);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
@@ -38,6 +39,13 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
   
   const createBounty = useCreateBounty();
   const { toast } = useToast();
+
+  const steps = [
+    { number: 1, title: "Video Content", icon: Video, color: "blue" },
+    { number: 2, title: "Brand Information", icon: User, color: "purple" },
+    { number: 3, title: "Bounty Details", icon: Trophy, color: "green" },
+    { number: 4, title: "Reward & Checkout", icon: DollarSign, color: "orange" }
+  ];
 
   const overlayVariants = {
     hidden: { opacity: 0 },
@@ -71,27 +79,77 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!title.trim() || !description.trim() || !prizePool.trim() || !expiryDate || !brandName.trim()) {
-      toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields",
-        variant: "destructive",
-      });
-      return;
-    }
+  const validateCurrentStep = () => {
+    switch (currentStep) {
+      case 1: // Video Content - optional
+        return true;
+      case 2: // Brand Information
+        if (!brandName.trim()) {
+          toast({
+            title: "Required Field",
+            description: "Please enter your brand name",
+            variant: "destructive",
+          });
+          return false;
+        }
+        return true;
+      case 3: // Bounty Details
+        if (!title.trim() || !description.trim()) {
+          toast({
+            title: "Required Fields",
+            description: "Please fill in bounty title and description",
+            variant: "destructive",
+          });
+          return false;
+        }
+        return true;
+      case 4: // Reward & Checkout
+        if (!prizePool.trim() || !expiryDate) {
+          toast({
+            title: "Required Fields",
+            description: "Please fill in prize pool and expiry date",
+            variant: "destructive",
+          });
+          return false;
+        }
+        
+        const prizePoolNumber = parseFloat(prizePool.trim());
+        if (isNaN(prizePoolNumber) || prizePoolNumber <= 0) {
+          toast({
+            title: "Invalid Prize Pool",
+            description: "Prize pool must be a valid positive number",
+            variant: "destructive",
+          });
+          return false;
+        }
 
-    const prizePoolNumber = parseFloat(prizePool.trim());
-    if (isNaN(prizePoolNumber) || prizePoolNumber <= 0) {
-      toast({
-        title: "Validation Error",
-        description: "Prize pool must be a valid positive number",
-        variant: "destructive",
-      });
-      return;
+        const expiry = new Date(expiryDate);
+        if (expiry <= new Date()) {
+          toast({
+            title: "Invalid Date",
+            description: "Expiry date must be in the future",
+            variant: "destructive",
+          });
+          return false;
+        }
+        return true;
+      default:
+        return true;
     }
+  };
+
+  const handleNext = () => {
+    if (validateCurrentStep()) {
+      setCurrentStep(prev => Math.min(prev + 1, steps.length));
+    }
+  };
+
+  const handlePrevious = () => {
+    setCurrentStep(prev => Math.max(prev - 1, 1));
+  };
+
+  const handleSubmit = async () => {
+    if (!validateCurrentStep()) return;
 
     const pointsNumber = parseInt(pointsPerAction);
     if (isNaN(pointsNumber) || pointsNumber <= 0) {
@@ -103,24 +161,14 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
       return;
     }
 
-    const expiry = new Date(expiryDate);
-    if (expiry <= new Date()) {
-      toast({
-        title: "Validation Error",
-        description: "Expiry date must be in the future",
-        variant: "destructive",
-      });
-      return;
-    }
-
     try {
       const bountyData = {
         title: title.trim(),
         description: description.trim(),
         videoUrl: videoUrl.trim() || null,
-        prizePool: prizePoolNumber.toString(),
+        prizePool: parseFloat(prizePool.trim()).toString(),
         pointsPerAction: pointsNumber,
-        expiryDate: expiryDate, // Send the string directly, schema will transform it
+        expiryDate: expiryDate,
         maxParticipants: maxParticipants ? parseInt(maxParticipants) : null,
         brandName: brandName.trim(),
         brandLogo: brandLogo.trim() || null,
@@ -173,6 +221,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6">
+          {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
@@ -191,22 +240,73 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
             </Button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6 max-h-[70vh] overflow-y-auto">
-            
-            {/* Video Upload Section */}
-            <div className="bg-card border border-border rounded-lg p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 bg-blue-500/10 rounded-lg flex items-center justify-center">
-                  <Video className="h-4 w-4 text-blue-600" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">Video Content</h3>
+          {/* Progress Stepper */}
+          <div className="mb-8">
+            <div className="flex items-center justify-between relative">
+              {/* Progress Line */}
+              <div className="absolute top-5 left-0 right-0 h-0.5 bg-border">
+                <div 
+                  className="h-full bg-primary transition-all duration-500 ease-out"
+                  style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
+                />
               </div>
               
-              <div className="space-y-4">
-                {/* Upload Zone with Video Preview */}
+              {/* Steps */}
+              {steps.map((step, index) => {
+                const isCompleted = currentStep > step.number;
+                const isCurrent = currentStep === step.number;
+                const IconComponent = step.icon;
+                
+                return (
+                  <div key={step.number} className="flex flex-col items-center relative z-10">
+                    <motion.div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
+                        isCompleted
+                          ? 'bg-primary border-primary text-primary-foreground'
+                          : isCurrent
+                          ? 'bg-background border-primary text-primary'
+                          : 'bg-background border-border text-muted-foreground'
+                      }`}
+                      animate={{
+                        scale: isCurrent ? 1.1 : 1,
+                      }}
+                    >
+                      {isCompleted ? (
+                        <Check className="h-4 w-4" />
+                      ) : (
+                        <IconComponent className="h-4 w-4" />
+                      )}
+                    </motion.div>
+                    <span className={`text-xs mt-2 font-medium transition-colors ${
+                      isCurrent ? 'text-foreground' : 'text-muted-foreground'
+                    }`}>
+                      {step.title}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Form Content */}
+          <div className="min-h-[400px] max-h-[50vh] overflow-y-auto">
+            {/* Step 1: Video Content */}
+            {currentStep === 1 && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-6"
+              >
+                <div>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">Video Content</h3>
+                  <p className="text-sm text-muted-foreground mb-6">
+                    Add a video to showcase your bounty challenge (optional)
+                  </p>
+                </div>
+
                 <div className="border-2 border-dashed border-border rounded-lg transition-colors hover:border-primary/50 overflow-hidden">
                   {videoUrl ? (
-                    /* Video Preview Inside Upload Zone */
                     <div className="aspect-video bg-secondary/20">
                       {videoUrl.includes('youtube.com/watch') || videoUrl.includes('youtu.be/') ? (
                         <iframe
@@ -236,17 +336,16 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                       )}
                     </div>
                   ) : (
-                    /* Empty Upload State */
-                    <div className="p-8 bg-muted/20">
+                    <div className="p-12 bg-muted/20">
                       <div className="text-center">
-                        <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                          <Upload className="h-6 w-6 text-primary" />
+                        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                          <Upload className="h-8 w-8 text-primary" />
                         </div>
-                        <div className="space-y-2">
-                          <div className="text-sm font-medium text-foreground">
-                            Drop your video URL here or paste below
+                        <div className="space-y-3">
+                          <div className="text-lg font-medium text-foreground">
+                            Drop your video URL here
                           </div>
-                          <div className="text-xs text-muted-foreground">
+                          <div className="text-sm text-muted-foreground">
                             Supports YouTube, Vimeo, and direct video links
                           </div>
                         </div>
@@ -264,203 +363,296 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                     type="url"
                     value={videoUrl}
                     onChange={(e) => setVideoUrl(e.target.value)}
-                    placeholder="https://youtube.com/watch?v=..."
+                    placeholder="https://youtube.com/watch?v=... (optional)"
                     className="mt-2"
                     data-testid="input-video-url"
                   />
                 </div>
-              </div>
-            </div>
+              </motion.div>
+            )}
 
-            {/* Bounty Details Section */}
-            <div className="bg-card border border-border rounded-lg p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 bg-green-500/10 rounded-lg flex items-center justify-center">
-                  <Trophy className="h-4 w-4 text-green-600" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">Bounty Details</h3>
-              </div>
-              
-              <div className="space-y-4">
+            {/* Step 2: Brand Information */}
+            {currentStep === 2 && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-6"
+              >
                 <div>
-                  <Label htmlFor="title" className="text-sm font-medium text-foreground">
-                    Bounty Title *
-                  </Label>
-                  <Input
-                    id="title"
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g., Create engaging social media content"
-                    className="mt-2"
-                    data-testid="input-title"
-                  />
+                  <h3 className="text-xl font-semibold text-foreground mb-2">Brand Information</h3>
+                  <p className="text-sm text-muted-foreground mb-6">
+                    Tell participants about your brand and company
+                  </p>
                 </div>
 
-                <div>
-                  <Label htmlFor="description" className="text-sm font-medium text-foreground">
-                    Description *
-                  </Label>
-                  <Textarea
-                    id="description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Describe what participants need to do to earn points and win prizes..."
-                    rows={3}
-                    className="mt-2 resize-none"
-                    data-testid="input-description"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Reward & Settings Section */}
-            <div className="bg-card border border-border rounded-lg p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 bg-orange-500/10 rounded-lg flex items-center justify-center">
-                  <Settings className="h-4 w-4 text-orange-600" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">Reward & Settings</h3>
-              </div>
-              
-              <div className="space-y-4">
-                {/* Prize Pool and Points per Action */}
-                <div className="flex gap-4">
-                  <div className="flex-1">
-                    <Label htmlFor="prizePool" className="text-sm font-medium text-foreground flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-green-600" />
-                      Prize Pool *
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="brandName" className="text-sm font-medium text-foreground">
+                      Brand Name *
                     </Label>
                     <Input
-                      id="prizePool"
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      value={prizePool}
-                      onChange={(e) => setPrizePool(e.target.value)}
-                      placeholder="1000.00"
+                      id="brandName"
+                      type="text"
+                      value={brandName}
+                      onChange={(e) => setBrandName(e.target.value)}
+                      placeholder="Your Company Name"
                       className="mt-2"
-                      data-testid="input-prize-pool"
+                      data-testid="input-brand-name"
                     />
                   </div>
 
-                  <div className="flex-1">
-                    <Label htmlFor="pointsPerAction" className="text-sm font-medium text-foreground">
-                      Points per Action
+                  <div>
+                    <Label htmlFor="brandLogo" className="text-sm font-medium text-foreground">
+                      Brand Logo URL
                     </Label>
                     <Input
-                      id="pointsPerAction"
-                      type="number"
-                      min="1"
-                      value={pointsPerAction}
-                      onChange={(e) => setPointsPerAction(e.target.value)}
-                      placeholder="10"
+                      id="brandLogo"
+                      type="url"
+                      value={brandLogo}
+                      onChange={(e) => setBrandLogo(e.target.value)}
+                      placeholder="https://example.com/logo.png (optional)"
                       className="mt-2"
-                      data-testid="input-points-per-action"
-                    />
-                  </div>
-                </div>
-
-                {/* Expiry Date and Max Participants */}
-                <div className="flex gap-4">
-                  <div className="flex-1">
-                    <Label htmlFor="expiryDate" className="text-sm font-medium text-foreground flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-blue-600" />
-                      Expiry Date *
-                    </Label>
-                    <Input
-                      id="expiryDate"
-                      type="datetime-local"
-                      value={expiryDate}
-                      onChange={(e) => setExpiryDate(e.target.value)}
-                      className="mt-2"
-                      data-testid="input-expiry-date"
+                      data-testid="input-brand-logo"
                     />
                   </div>
 
-                  <div className="flex-1">
-                    <Label htmlFor="maxParticipants" className="text-sm font-medium text-foreground flex items-center gap-2">
-                      <Users className="h-4 w-4 text-purple-600" />
-                      Max Participants
-                    </Label>
-                    <Input
-                      id="maxParticipants"
-                      type="number"
-                      min="1"
-                      value={maxParticipants}
-                      onChange={(e) => setMaxParticipants(e.target.value)}
-                      placeholder="Leave empty for unlimited"
-                      className="mt-2"
-                      data-testid="input-max-participants"
-                    />
-                  </div>
+                  {brandLogo && (
+                    <div className="mt-4 p-4 border border-border rounded-lg">
+                      <div className="text-sm font-medium text-foreground mb-2">Logo Preview</div>
+                      <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
+                        <img
+                          src={brandLogo}
+                          alt="Brand Logo"
+                          className="w-full h-full object-contain"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            </div>
+              </motion.div>
+            )}
 
-            {/* Brand Information Section */}
-            <div className="bg-card border border-border rounded-lg p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 bg-purple-500/10 rounded-lg flex items-center justify-center">
-                  <User className="h-4 w-4 text-purple-600" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">Brand Information</h3>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Step 3: Bounty Details */}
+            {currentStep === 3 && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-6"
+              >
                 <div>
-                  <Label htmlFor="brandName" className="text-sm font-medium text-foreground">
-                    Brand Name *
-                  </Label>
-                  <Input
-                    id="brandName"
-                    type="text"
-                    value={brandName}
-                    onChange={(e) => setBrandName(e.target.value)}
-                    placeholder="Your Company Name"
-                    className="mt-2"
-                    data-testid="input-brand-name"
-                  />
+                  <h3 className="text-xl font-semibold text-foreground mb-2">Bounty Details</h3>
+                  <p className="text-sm text-muted-foreground mb-6">
+                    Define what participants need to do to complete your bounty
+                  </p>
                 </div>
 
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="title" className="text-sm font-medium text-foreground">
+                      Bounty Title *
+                    </Label>
+                    <Input
+                      id="title"
+                      type="text"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="e.g., Create engaging social media content"
+                      className="mt-2"
+                      data-testid="input-title"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="description" className="text-sm font-medium text-foreground">
+                      Description *
+                    </Label>
+                    <Textarea
+                      id="description"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="Describe what participants need to do to earn points and win prizes..."
+                      rows={4}
+                      className="mt-2 resize-none"
+                      data-testid="input-description"
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Step 4: Reward & Checkout */}
+            {currentStep === 4 && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-6"
+              >
                 <div>
-                  <Label htmlFor="brandLogo" className="text-sm font-medium text-foreground">
-                    Brand Logo URL
-                  </Label>
-                  <Input
-                    id="brandLogo"
-                    type="url"
-                    value={brandLogo}
-                    onChange={(e) => setBrandLogo(e.target.value)}
-                    placeholder="https://example.com/logo.png"
-                    className="mt-2"
-                    data-testid="input-brand-logo"
-                  />
+                  <h3 className="text-xl font-semibold text-foreground mb-2">Reward & Settings</h3>
+                  <p className="text-sm text-muted-foreground mb-6">
+                    Set up rewards, timing, and participation limits
+                  </p>
                 </div>
-              </div>
-            </div>
 
-            {/* Action Buttons */}
-            <div className="flex gap-3 pt-4">
+                <div className="space-y-6">
+                  {/* Prize Pool and Points per Action */}
+                  <div className="flex gap-4">
+                    <div className="flex-1">
+                      <Label htmlFor="prizePool" className="text-sm font-medium text-foreground flex items-center gap-2">
+                        <DollarSign className="h-4 w-4 text-green-600" />
+                        Prize Pool *
+                      </Label>
+                      <Input
+                        id="prizePool"
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        value={prizePool}
+                        onChange={(e) => setPrizePool(e.target.value)}
+                        placeholder="1000.00"
+                        className="mt-2"
+                        data-testid="input-prize-pool"
+                      />
+                    </div>
+
+                    <div className="flex-1">
+                      <Label htmlFor="pointsPerAction" className="text-sm font-medium text-foreground">
+                        Points per Action
+                      </Label>
+                      <Input
+                        id="pointsPerAction"
+                        type="number"
+                        min="1"
+                        value={pointsPerAction}
+                        onChange={(e) => setPointsPerAction(e.target.value)}
+                        placeholder="10"
+                        className="mt-2"
+                        data-testid="input-points-per-action"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Expiry Date and Max Participants */}
+                  <div className="flex gap-4">
+                    <div className="flex-1">
+                      <Label htmlFor="expiryDate" className="text-sm font-medium text-foreground flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-blue-600" />
+                        Expiry Date *
+                      </Label>
+                      <Input
+                        id="expiryDate"
+                        type="datetime-local"
+                        value={expiryDate}
+                        onChange={(e) => setExpiryDate(e.target.value)}
+                        className="mt-2"
+                        data-testid="input-expiry-date"
+                      />
+                    </div>
+
+                    <div className="flex-1">
+                      <Label htmlFor="maxParticipants" className="text-sm font-medium text-foreground flex items-center gap-2">
+                        <Users className="h-4 w-4 text-purple-600" />
+                        Max Participants
+                      </Label>
+                      <Input
+                        id="maxParticipants"
+                        type="number"
+                        min="1"
+                        value={maxParticipants}
+                        onChange={(e) => setMaxParticipants(e.target.value)}
+                        placeholder="Leave empty for unlimited"
+                        className="mt-2"
+                        data-testid="input-max-participants"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Summary */}
+                  <div className="mt-6 p-4 bg-muted/30 rounded-lg">
+                    <h4 className="font-medium text-foreground mb-3">Bounty Summary</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Title:</span>
+                        <span className="text-foreground">{title || 'Not set'}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Brand:</span>
+                        <span className="text-foreground">{brandName || 'Not set'}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Prize Pool:</span>
+                        <span className="text-foreground font-medium">
+                          {prizePool ? `$${prizePool}` : 'Not set'}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Expires:</span>
+                        <span className="text-foreground">
+                          {expiryDate ? new Date(expiryDate).toLocaleDateString() : 'Not set'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </div>
+
+          {/* Navigation Buttons */}
+          <div className="flex gap-3 pt-6 border-t border-border">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              className="px-6"
+              data-testid="button-cancel"
+            >
+              Cancel
+            </Button>
+            
+            <div className="flex-1" />
+            
+            {currentStep > 1 && (
               <Button
                 type="button"
                 variant="outline"
-                onClick={onClose}
-                className="flex-1"
-                data-testid="button-cancel"
+                onClick={handlePrevious}
+                className="px-6"
+                data-testid="button-previous"
               >
-                Cancel
+                <ChevronLeft className="h-4 w-4 mr-2" />
+                Previous
               </Button>
+            )}
+            
+            {currentStep < steps.length ? (
               <Button
-                type="submit"
+                type="button"
+                onClick={handleNext}
+                className="px-6 bg-primary text-primary-foreground hover:bg-primary/90"
+                data-testid="button-next"
+              >
+                Next
+                <ChevronRight className="h-4 w-4 ml-2" />
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={handleSubmit}
                 disabled={createBounty.isPending}
-                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+                className="px-6 bg-primary text-primary-foreground hover:bg-primary/90"
                 data-testid="button-create"
               >
                 {createBounty.isPending ? "Creating..." : "Create Bounty"}
               </Button>
-            </div>
-          </form>
+            )}
+          </div>
         </div>
       </motion.div>
     </motion.div>
