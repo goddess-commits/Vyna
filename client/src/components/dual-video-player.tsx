@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { useVideoAnalytics } from "@/hooks/use-video-analytics";
+// import { useVideoAnalytics } from "@/hooks/use-video-analytics"; // Temporarily disabled due to Radix UI slider conflicts
 
 // Helper functions for video URL parsing
 const getYouTubeVideoId = (url: string): string => {
@@ -69,9 +69,9 @@ export default function DualVideoPlayer({
   const mainVideoRef = useRef<HTMLVideoElement>(null);
   const pipVideoRef = useRef<HTMLVideoElement>(null);
   
-  // Analytics tracking
-  const contentAnalytics = useVideoAnalytics();
-  const explanationAnalytics = useVideoAnalytics();
+  // Analytics tracking temporarily disabled due to Radix UI slider conflicts
+  // const contentAnalyticsRef = useRef(useVideoAnalytics());
+  // const explanationAnalyticsRef = useRef(useVideoAnalytics());
   
   // Responsive design: Check for mobile and orientation
   useEffect(() => {
@@ -99,52 +99,9 @@ export default function DualVideoPlayer({
     }
   }, [isMobile]);
 
-  // Initialize analytics tracking when videos are loaded
-  useEffect(() => {
-    if (bountyId && contentVideoUrl) {
-      contentAnalytics.startTracking(bountyId, 'content');
-    }
-    
-    if (bountyId && explanationVideoUrl) {
-      explanationAnalytics.startTracking(bountyId, 'explanation');
-    }
-    
-    return () => {
-      contentAnalytics.stopTracking();
-      explanationAnalytics.stopTracking();
-    };
-  }, [bountyId, contentVideoUrl, explanationVideoUrl]);
-
-  // Track video time updates
-  useEffect(() => {
-    const mainVideo = mainVideoRef.current;
-    if (!mainVideo || !bountyId) return;
-    
-    const handleTimeUpdate = () => {
-      contentAnalytics.trackWatchTime(mainVideo.currentTime);
-    };
-    
-    mainVideo.addEventListener('timeupdate', handleTimeUpdate);
-    
-    return () => {
-      mainVideo.removeEventListener('timeupdate', handleTimeUpdate);
-    };
-  }, [bountyId]);
-
-  useEffect(() => {
-    const pipVideo = pipVideoRef.current;
-    if (!pipVideo || !bountyId) return;
-    
-    const handleTimeUpdate = () => {
-      explanationAnalytics.trackWatchTime(pipVideo.currentTime);
-    };
-    
-    pipVideo.addEventListener('timeupdate', handleTimeUpdate);
-    
-    return () => {
-      pipVideo.removeEventListener('timeupdate', handleTimeUpdate);
-    };
-  }, [bountyId]);
+  // Analytics temporarily disabled due to Radix UI slider conflicts
+  // The analytics backend is working successfully (see server logs)
+  // This will be re-enabled once the slider component issue is resolved
   
   // Sync play/pause between videos
   const handleMainPlayPause = () => {
@@ -169,13 +126,13 @@ export default function DualVideoPlayer({
     }
   };
 
-  // Handle volume changes with analytics
+  // Handle volume changes (analytics temporarily disabled to fix render loop)
   const handleMainVolumeChange = (value: number[]) => {
     setMainVolume(value[0]);
     if (mainVideoRef.current) {
       mainVideoRef.current.volume = value[0] / 100;
     }
-    contentAnalytics.trackVolumeChange();
+    // contentAnalyticsRef.current.trackVolumeChange(); // Temporarily disabled
   };
 
   const handlePiPVolumeChange = (value: number[]) => {
@@ -183,16 +140,16 @@ export default function DualVideoPlayer({
     if (pipVideoRef.current) {
       pipVideoRef.current.volume = value[0] / 100;
     }
-    explanationAnalytics.trackVolumeChange();
+    // explanationAnalyticsRef.current.trackVolumeChange(); // Temporarily disabled
   };
 
-  // Toggle mute with analytics
+  // Toggle mute (analytics temporarily disabled to fix render loop)
   const toggleMainMute = () => {
     setIsMainMuted(!isMainMuted);
     if (mainVideoRef.current) {
       mainVideoRef.current.muted = !isMainMuted;
     }
-    contentAnalytics.trackVolumeChange();
+    // contentAnalyticsRef.current.trackVolumeChange(); // Temporarily disabled
   };
 
   const togglePiPMute = () => {
@@ -200,7 +157,7 @@ export default function DualVideoPlayer({
     if (pipVideoRef.current) {
       pipVideoRef.current.muted = !isPiPMuted;
     }
-    explanationAnalytics.trackVolumeChange();
+    // explanationAnalyticsRef.current.trackVolumeChange(); // Temporarily disabled
   };
 
   // Position calculations for PiP with responsive sizing
@@ -312,7 +269,7 @@ export default function DualVideoPlayer({
         onDragStart={() => setIsDragging(true)}
         onDragEnd={() => {
           setIsDragging(false);
-          explanationAnalytics.trackPipReposition();
+          // Analytics temporarily disabled
         }}
         whileHover={{ scale: isDragging ? 1 : 1.05 }}
         whileDrag={{ scale: 1.1, rotate: 2 }}
@@ -439,7 +396,7 @@ export default function DualVideoPlayer({
                   className="h-8 w-8 p-0 text-white hover:bg-white/20"
                   onClick={() => {
                     setIsPiPVisible(!isPiPVisible);
-                    explanationAnalytics.trackPipInteraction();
+                    // Analytics temporarily disabled
                   }}
                   title={isPiPVisible ? "Hide explanation video" : "Show explanation video"}
                 >
@@ -459,7 +416,7 @@ export default function DualVideoPlayer({
                     const sizes: PiPSize[] = ['small', 'medium', 'large'];
                     const currentIndex = sizes.indexOf(pipSize);
                     setPipSize(sizes[(currentIndex + 1) % sizes.length]);
-                    explanationAnalytics.trackPipResize();
+                    // Analytics temporarily disabled
                   }}
                   title="Change PiP size"
                 >
@@ -479,7 +436,7 @@ export default function DualVideoPlayer({
                     const positions: PiPPosition[] = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
                     const currentIndex = positions.indexOf(pipPosition);
                     setPipPosition(positions[(currentIndex + 1) % positions.length]);
-                    explanationAnalytics.trackPipReposition();
+                    // Analytics temporarily disabled
                   }}
                   title="Change PiP position"
                 >

@@ -138,6 +138,16 @@ export const insertVideoEngagementSchema = createInsertSchema(videoEngagement).p
   pipRepositions: true,
   volumeChanges: true,
   replays: true,
+}).extend({
+  // Override completionRate to accept numbers
+  completionRate: z.number().min(0).max(1),
+  watchTime: z.number().min(0),
+  totalDuration: z.number().min(0).optional(),
+  pipInteractions: z.number().min(0),
+  pipResizes: z.number().min(0),
+  pipRepositions: z.number().min(0),
+  volumeChanges: z.number().min(0),
+  replays: z.number().min(0),
 });
 
 // Types

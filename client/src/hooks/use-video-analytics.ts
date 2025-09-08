@@ -67,18 +67,25 @@ export const useVideoAnalytics = (): VideoAnalyticsHook => {
   const startTracking = useCallback((bountyId: string, videoType: 'content' | 'explanation', duration?: number) => {
     const userId = getUserId();
     
-    setAnalytics({
-      bountyId,
-      userId,
-      videoType,
-      watchTime: 0,
-      totalDuration: duration,
-      completionRate: 0,
-      pipInteractions: 0,
-      pipResizes: 0,
-      pipRepositions: 0,
-      volumeChanges: 0,
-      replays: 0,
+    setAnalytics(prev => {
+      // Only update if bountyId or videoType changed
+      if (prev && prev.bountyId === bountyId && prev.videoType === videoType) {
+        return prev;
+      }
+      
+      return {
+        bountyId,
+        userId,
+        videoType,
+        watchTime: 0,
+        totalDuration: duration,
+        completionRate: 0,
+        pipInteractions: 0,
+        pipResizes: 0,
+        pipRepositions: 0,
+        volumeChanges: 0,
+        replays: 0,
+      };
     });
     
     setWatchStartTime(Date.now());
@@ -86,20 +93,25 @@ export const useVideoAnalytics = (): VideoAnalyticsHook => {
   }, []);
 
   const trackWatchTime = useCallback((currentTime: number) => {
-    if (!analytics) return;
-    
     setAnalytics(prev => {
       if (!prev) return null;
       
+      const watchTime = Math.floor(currentTime);
       const completionRate = prev.totalDuration ? Math.min(currentTime / prev.totalDuration, 1) : 0;
+      const roundedCompletionRate = Math.round(completionRate * 10000) / 10000;
+      
+      // Only update if values changed significantly
+      if (prev.watchTime === watchTime && Math.abs(prev.completionRate - roundedCompletionRate) < 0.0001) {
+        return prev;
+      }
       
       return {
         ...prev,
-        watchTime: Math.floor(currentTime),
-        completionRate: Math.round(completionRate * 10000) / 10000, // 4 decimal places
+        watchTime,
+        completionRate: roundedCompletionRate,
       };
     });
-  }, [analytics]);
+  }, []);
 
   const trackPipInteraction = useCallback(() => {
     setAnalytics(prev => prev ? { ...prev, pipInteractions: prev.pipInteractions + 1 } : null);
