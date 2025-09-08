@@ -542,11 +542,20 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                       </Label>
                       <Input
                         id="expiryDate"
-                        type="datetime-local"
+                        type="text"
                         value={expiryDate}
                         onChange={(e) => setExpiryDate(e.target.value)}
-                        className="mt-1 text-sm w-full"
+                        placeholder="YYYY-MM-DD HH:MM"
+                        className="mt-1 text-sm w-full font-mono"
                         data-testid="input-expiry-date"
+                        onFocus={(e) => {
+                          e.target.type = 'datetime-local';
+                        }}
+                        onBlur={(e) => {
+                          if (!e.target.value) {
+                            e.target.type = 'text';
+                          }
+                        }}
                       />
                     </div>
 
