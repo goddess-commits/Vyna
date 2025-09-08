@@ -14,6 +14,7 @@ export const bounties = pgTable("bounties", {
   title: text("title").notNull(),
   description: text("description").notNull(),
   videoUrl: text("video_url"),
+  explanationVideoUrl: text("explanation_video_url"), // New field for picture-in-picture videos
   prizePool: decimal("prize_pool", { precision: 10, scale: 2 }).notNull(),
   pointsPerAction: integer("points_per_action").notNull(),
   expiryDate: timestamp("expiry_date").notNull(),
@@ -76,6 +77,7 @@ export const insertBountySchema = createInsertSchema(bounties).pick({
   title: true,
   description: true,
   videoUrl: true,
+  explanationVideoUrl: true,
   prizePool: true,
   pointsPerAction: true,
   maxParticipants: true,
@@ -103,6 +105,7 @@ export type InsertBounty = {
   title: string;
   description: string;
   videoUrl?: string | null;
+  explanationVideoUrl?: string | null;
   prizePool: string;
   pointsPerAction: number;
   expiryDate: string; // Accept string, transform to Date

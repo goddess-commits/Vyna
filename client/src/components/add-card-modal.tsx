@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { X, Trophy, Upload, Video, Settings, User, DollarSign, Calendar, Users, ChevronLeft, ChevronRight, Check } from "lucide-react";
+import VideoRecorder from "./video-recorder";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,6 +37,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
   const [maxParticipants, setMaxParticipants] = useState("");
   const [brandName, setBrandName] = useState("");
   const [brandLogo, setBrandLogo] = useState("");
+  const [explanationVideoUrl, setExplanationVideoUrl] = useState("");
   
   const createBounty = useCreateBounty();
   const { toast } = useToast();
@@ -166,6 +168,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
         title: title.trim(),
         description: description.trim(),
         videoUrl: videoUrl.trim() || null,
+        explanationVideoUrl: explanationVideoUrl.trim() || null,
         prizePool: parseFloat(prizePool.trim()).toString(),
         pointsPerAction: pointsNumber,
         expiryDate: expiryDate,
@@ -298,7 +301,50 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                 <div>
                   <h3 className="text-base font-medium text-foreground mb-1">Video Content</h3>
                   <p className="text-xs text-muted-foreground mb-4">
-                    Add a video to showcase your bounty challenge (optional)
+                    Add videos to showcase your bounty and explain the challenge
+                  </p>
+                </div>
+
+                {/* Explanation Video Recorder */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                    <h4 className="text-sm font-medium text-foreground">Explanation Video</h4>
+                    <span className="text-xs text-green-600 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-full">Revolutionary PiP Feature</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-3">
+                    Record a personal video explaining your bounty. This will appear as picture-in-picture overlay for participants.
+                  </p>
+                  <VideoRecorder 
+                    onVideoRecorded={(blob) => {
+                      console.log('Video recorded:', blob);
+                    }}
+                    onVideoUploaded={(url) => {
+                      setExplanationVideoUrl(url);
+                      toast({
+                        title: "Success!",
+                        description: "Explanation video uploaded successfully!",
+                      });
+                    }}
+                    maxDurationSeconds={120}
+                  />
+                </div>
+
+                {/* Divider */}
+                <div className="flex items-center gap-3 my-6">
+                  <div className="flex-1 h-px bg-border"></div>
+                  <span className="text-xs text-muted-foreground">OR</span>
+                  <div className="flex-1 h-px bg-border"></div>
+                </div>
+
+                {/* Content Video URL */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                    <h4 className="text-sm font-medium text-foreground">Content Video (Optional)</h4>
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-3">
+                    Add a main content video that participants will interact with (YouTube, Vimeo, etc.)
                   </p>
                 </div>
 
