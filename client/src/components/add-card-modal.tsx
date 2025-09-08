@@ -203,42 +203,11 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
               </div>
               
               <div className="space-y-4">
-                {/* Upload Zone */}
-                <div className="border-2 border-dashed border-border rounded-lg p-8 bg-muted/20 transition-colors hover:border-primary/50">
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Upload className="h-6 w-6 text-primary" />
-                    </div>
-                    <div className="space-y-2">
-                      <div className="text-sm font-medium text-foreground">
-                        Drop your video URL here or paste below
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        Supports YouTube, Vimeo, and direct video links
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                
-                <div>
-                  <Label htmlFor="videoUrl" className="text-sm font-medium text-foreground">
-                    Video URL
-                  </Label>
-                  <Input
-                    id="videoUrl"
-                    type="url"
-                    value={videoUrl}
-                    onChange={(e) => setVideoUrl(e.target.value)}
-                    placeholder="https://youtube.com/watch?v=..."
-                    className="mt-2"
-                    data-testid="input-video-url"
-                  />
-                </div>
-
-                {/* Video Preview */}
-                {videoUrl && (
-                  <div className="mt-4">
-                    <div className="aspect-video rounded-lg overflow-hidden bg-secondary/20 border border-border">
+                {/* Upload Zone with Video Preview */}
+                <div className="border-2 border-dashed border-border rounded-lg transition-colors hover:border-primary/50 overflow-hidden">
+                  {videoUrl ? (
+                    /* Video Preview Inside Upload Zone */
+                    <div className="aspect-video bg-secondary/20">
                       {videoUrl.includes('youtube.com/watch') || videoUrl.includes('youtu.be/') ? (
                         <iframe
                           src={`https://www.youtube.com/embed/${getYouTubeVideoId(videoUrl)}`}
@@ -266,8 +235,40 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                         </div>
                       )}
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    /* Empty Upload State */
+                    <div className="p-8 bg-muted/20">
+                      <div className="text-center">
+                        <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                          <Upload className="h-6 w-6 text-primary" />
+                        </div>
+                        <div className="space-y-2">
+                          <div className="text-sm font-medium text-foreground">
+                            Drop your video URL here or paste below
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            Supports YouTube, Vimeo, and direct video links
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                
+                <div>
+                  <Label htmlFor="videoUrl" className="text-sm font-medium text-foreground">
+                    Video URL
+                  </Label>
+                  <Input
+                    id="videoUrl"
+                    type="url"
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    placeholder="https://youtube.com/watch?v=..."
+                    className="mt-2"
+                    data-testid="input-video-url"
+                  />
+                </div>
               </div>
             </div>
 
