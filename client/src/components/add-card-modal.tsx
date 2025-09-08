@@ -490,10 +490,6 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                 exit={{ opacity: 0, x: -20 }}
                 className="space-y-4"
               >
-                <div>
-                  <h3 className="text-base font-medium text-foreground mb-4">Reward & Settings</h3>
-                </div>
-
                 <div className="space-y-3">
                   {/* Prize Pool and Points per Action */}
                   <div className="flex gap-3">
