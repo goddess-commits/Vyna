@@ -504,33 +504,39 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                       <Label htmlFor="prizePool" className="text-xs text-muted-foreground">
                         Prize Pool *
                       </Label>
-                      <Input
-                        id="prizePool"
-                        type="number"
-                        step="0.01"
-                        min="0.01"
-                        value={prizePool}
-                        onChange={(e) => setPrizePool(e.target.value)}
-                        placeholder="1000.00"
-                        className="mt-1 text-sm"
-                        data-testid="input-prize-pool"
-                      />
+                      <div className="relative mt-1">
+                        <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          id="prizePool"
+                          type="number"
+                          step="0.01"
+                          min="0.01"
+                          value={prizePool}
+                          onChange={(e) => setPrizePool(e.target.value)}
+                          placeholder="1000.00"
+                          className="pl-10 text-sm"
+                          data-testid="input-prize-pool"
+                        />
+                      </div>
                     </div>
 
                     <div className="flex-1">
                       <Label htmlFor="pointsPerAction" className="text-xs text-muted-foreground">
                         Points per Action
                       </Label>
-                      <Input
-                        id="pointsPerAction"
-                        type="number"
-                        min="1"
-                        value={pointsPerAction}
-                        onChange={(e) => setPointsPerAction(e.target.value)}
-                        placeholder="10"
-                        className="mt-1 text-sm"
-                        data-testid="input-points-per-action"
-                      />
+                      <div className="relative mt-1">
+                        <Trophy className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          id="pointsPerAction"
+                          type="number"
+                          min="1"
+                          value={pointsPerAction}
+                          onChange={(e) => setPointsPerAction(e.target.value)}
+                          placeholder="10"
+                          className="pl-10 text-sm"
+                          data-testid="input-points-per-action"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -540,31 +546,37 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                       <Label htmlFor="expiryDate" className="text-xs text-muted-foreground">
                         Expiry Date *
                       </Label>
-                      <Input
-                        id="expiryDate"
-                        type="datetime-local"
-                        value={expiryDate}
-                        onChange={(e) => setExpiryDate(e.target.value)}
-                        className="mt-1 text-sm w-full"
-                        style={{ width: '100%', minWidth: '0' }}
-                        data-testid="input-expiry-date"
-                      />
+                      <div className="relative mt-1">
+                        <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          id="expiryDate"
+                          type="datetime-local"
+                          value={expiryDate}
+                          onChange={(e) => setExpiryDate(e.target.value)}
+                          className="pl-10 text-sm w-full"
+                          style={{ width: '100%', minWidth: '0' }}
+                          data-testid="input-expiry-date"
+                        />
+                      </div>
                     </div>
 
                     <div className="flex-1">
                       <Label htmlFor="maxParticipants" className="text-xs text-muted-foreground">
                         Max Participants
                       </Label>
-                      <Input
-                        id="maxParticipants"
-                        type="number"
-                        min="1"
-                        value={maxParticipants}
-                        onChange={(e) => setMaxParticipants(e.target.value)}
-                        placeholder="Unlimited"
-                        className="mt-1 text-sm w-full"
-                        data-testid="input-max-participants"
-                      />
+                      <div className="relative mt-1">
+                        <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          id="maxParticipants"
+                          type="number"
+                          min="1"
+                          value={maxParticipants}
+                          onChange={(e) => setMaxParticipants(e.target.value)}
+                          placeholder="Unlimited"
+                          className="pl-10 text-sm w-full"
+                          data-testid="input-max-participants"
+                        />
+                      </div>
                     </div>
                   </div>
 
