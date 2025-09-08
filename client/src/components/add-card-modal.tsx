@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { X, Trophy } from "lucide-react";
+import { X, Trophy, Upload, Video, Settings, User, DollarSign, Calendar, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -191,187 +191,250 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
             </Button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4 max-h-[60vh] overflow-y-auto">
-            {/* Video URL - First Input */}
-            <div>
-              <Label htmlFor="videoUrl" className="block text-sm font-medium text-foreground mb-2">
-                Video URL
-              </Label>
-              <Input
-                id="videoUrl"
-                type="url"
-                value={videoUrl}
-                onChange={(e) => setVideoUrl(e.target.value)}
-                placeholder="Paste your video URL here (YouTube, Vimeo, etc.)"
-                className="w-full"
-                data-testid="input-video-url"
-              />
-            </div>
-
-            {/* Video Preview */}
-            {videoUrl && (
-              <div className="mb-4">
-                <div className="aspect-video rounded-lg overflow-hidden bg-secondary/20 border border-border">
-                  {videoUrl.includes('youtube.com/watch') || videoUrl.includes('youtu.be/') ? (
-                    <iframe
-                      src={`https://www.youtube.com/embed/${getYouTubeVideoId(videoUrl)}`}
-                      className="w-full h-full"
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      title="Video Preview"
-                    />
-                  ) : videoUrl.includes('vimeo.com/') ? (
-                    <iframe
-                      src={`https://player.vimeo.com/video/${getVimeoVideoId(videoUrl)}`}
-                      className="w-full h-full"
-                      frameBorder="0"
-                      allow="autoplay; fullscreen; picture-in-picture"
-                      allowFullScreen
-                      title="Video Preview"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-secondary/50">
-                      <div className="text-center text-muted-foreground">
-                        <div className="text-sm font-medium mb-1">Video Preview</div>
-                        <div className="text-xs">{videoUrl}</div>
+          <form onSubmit={handleSubmit} className="space-y-6 max-h-[70vh] overflow-y-auto">
+            
+            {/* Video Upload Section */}
+            <div className="bg-card border border-border rounded-lg p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 bg-blue-500/10 rounded-lg flex items-center justify-center">
+                  <Video className="h-4 w-4 text-blue-600" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">Video Content</h3>
+              </div>
+              
+              <div className="space-y-4">
+                {/* Upload Zone */}
+                <div className="border-2 border-dashed border-border rounded-lg p-8 bg-muted/20 transition-colors hover:border-primary/50">
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Upload className="h-6 w-6 text-primary" />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="text-sm font-medium text-foreground">
+                        Drop your video URL here or paste below
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Supports YouTube, Vimeo, and direct video links
                       </div>
                     </div>
-                  )}
+                  </div>
+                </div>
+                
+                <div>
+                  <Label htmlFor="videoUrl" className="text-sm font-medium text-foreground">
+                    Video URL
+                  </Label>
+                  <Input
+                    id="videoUrl"
+                    type="url"
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    placeholder="https://youtube.com/watch?v=..."
+                    className="mt-2"
+                    data-testid="input-video-url"
+                  />
+                </div>
+
+                {/* Video Preview */}
+                {videoUrl && (
+                  <div className="mt-4">
+                    <div className="aspect-video rounded-lg overflow-hidden bg-secondary/20 border border-border">
+                      {videoUrl.includes('youtube.com/watch') || videoUrl.includes('youtu.be/') ? (
+                        <iframe
+                          src={`https://www.youtube.com/embed/${getYouTubeVideoId(videoUrl)}`}
+                          className="w-full h-full"
+                          frameBorder="0"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          title="Video Preview"
+                        />
+                      ) : videoUrl.includes('vimeo.com/') ? (
+                        <iframe
+                          src={`https://player.vimeo.com/video/${getVimeoVideoId(videoUrl)}`}
+                          className="w-full h-full"
+                          frameBorder="0"
+                          allow="autoplay; fullscreen; picture-in-picture"
+                          allowFullScreen
+                          title="Video Preview"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-secondary/50">
+                          <div className="text-center text-muted-foreground">
+                            <div className="text-sm font-medium mb-1">Video Preview</div>
+                            <div className="text-xs">{videoUrl}</div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Bounty Details Section */}
+            <div className="bg-card border border-border rounded-lg p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 bg-green-500/10 rounded-lg flex items-center justify-center">
+                  <Trophy className="h-4 w-4 text-green-600" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">Bounty Details</h3>
+              </div>
+              
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="title" className="text-sm font-medium text-foreground">
+                    Bounty Title *
+                  </Label>
+                  <Input
+                    id="title"
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g., Create engaging social media content"
+                    className="mt-2"
+                    data-testid="input-title"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="description" className="text-sm font-medium text-foreground">
+                    Description *
+                  </Label>
+                  <Textarea
+                    id="description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Describe what participants need to do to earn points and win prizes..."
+                    rows={3}
+                    className="mt-2 resize-none"
+                    data-testid="input-description"
+                  />
                 </div>
               </div>
-            )}
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="title" className="block text-sm font-medium text-foreground mb-2">
-                  Bounty Title *
-                </Label>
-                <Input
-                  id="title"
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Enter bounty title"
-                  className="w-full"
-                  data-testid="input-title"
-                />
+            {/* Reward & Settings Section */}
+            <div className="bg-card border border-border rounded-lg p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 bg-orange-500/10 rounded-lg flex items-center justify-center">
+                  <Settings className="h-4 w-4 text-orange-600" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">Reward & Settings</h3>
               </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="prizePool" className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <DollarSign className="h-4 w-4 text-green-600" />
+                    Prize Pool *
+                  </Label>
+                  <Input
+                    id="prizePool"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    value={prizePool}
+                    onChange={(e) => setPrizePool(e.target.value)}
+                    placeholder="1000.00"
+                    className="mt-2"
+                    data-testid="input-prize-pool"
+                  />
+                </div>
 
-              <div>
-                <Label htmlFor="brandName" className="block text-sm font-medium text-foreground mb-2">
-                  Brand Name *
-                </Label>
-                <Input
-                  id="brandName"
-                  type="text"
-                  value={brandName}
-                  onChange={(e) => setBrandName(e.target.value)}
-                  placeholder="Enter brand name"
-                  className="w-full"
-                  data-testid="input-brand-name"
-                />
+                <div>
+                  <Label htmlFor="pointsPerAction" className="text-sm font-medium text-foreground">
+                    Points per Action
+                  </Label>
+                  <Input
+                    id="pointsPerAction"
+                    type="number"
+                    min="1"
+                    value={pointsPerAction}
+                    onChange={(e) => setPointsPerAction(e.target.value)}
+                    placeholder="10"
+                    className="mt-2"
+                    data-testid="input-points-per-action"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="expiryDate" className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-blue-600" />
+                    Expiry Date *
+                  </Label>
+                  <Input
+                    id="expiryDate"
+                    type="datetime-local"
+                    value={expiryDate}
+                    onChange={(e) => setExpiryDate(e.target.value)}
+                    className="mt-2"
+                    data-testid="input-expiry-date"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="maxParticipants" className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <Users className="h-4 w-4 text-purple-600" />
+                    Max Participants
+                  </Label>
+                  <Input
+                    id="maxParticipants"
+                    type="number"
+                    min="1"
+                    value={maxParticipants}
+                    onChange={(e) => setMaxParticipants(e.target.value)}
+                    placeholder="Leave empty for unlimited"
+                    className="mt-2"
+                    data-testid="input-max-participants"
+                  />
+                </div>
               </div>
             </div>
 
-            <div>
-              <Label htmlFor="description" className="block text-sm font-medium text-foreground mb-2">
-                Description *
-              </Label>
-              <Textarea
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe what participants need to do"
-                rows={3}
-                className="w-full resize-none"
-                data-testid="input-description"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="prizePool" className="block text-sm font-medium text-foreground mb-2">
-                  Prize Pool *
-                </Label>
-                <Input
-                  id="prizePool"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  value={prizePool}
-                  onChange={(e) => setPrizePool(e.target.value)}
-                  placeholder="1000.00"
-                  className="w-full"
-                  data-testid="input-prize-pool"
-                />
+            {/* Brand Information Section */}
+            <div className="bg-card border border-border rounded-lg p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 bg-purple-500/10 rounded-lg flex items-center justify-center">
+                  <User className="h-4 w-4 text-purple-600" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">Brand Information</h3>
               </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="brandName" className="text-sm font-medium text-foreground">
+                    Brand Name *
+                  </Label>
+                  <Input
+                    id="brandName"
+                    type="text"
+                    value={brandName}
+                    onChange={(e) => setBrandName(e.target.value)}
+                    placeholder="Your Company Name"
+                    className="mt-2"
+                    data-testid="input-brand-name"
+                  />
+                </div>
 
-              <div>
-                <Label htmlFor="pointsPerAction" className="block text-sm font-medium text-foreground mb-2">
-                  Points per Action
-                </Label>
-                <Input
-                  id="pointsPerAction"
-                  type="number"
-                  min="1"
-                  value={pointsPerAction}
-                  onChange={(e) => setPointsPerAction(e.target.value)}
-                  placeholder="1"
-                  className="w-full"
-                  data-testid="input-points-per-action"
-                />
+                <div>
+                  <Label htmlFor="brandLogo" className="text-sm font-medium text-foreground">
+                    Brand Logo URL
+                  </Label>
+                  <Input
+                    id="brandLogo"
+                    type="url"
+                    value={brandLogo}
+                    onChange={(e) => setBrandLogo(e.target.value)}
+                    placeholder="https://example.com/logo.png"
+                    className="mt-2"
+                    data-testid="input-brand-logo"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="expiryDate" className="block text-sm font-medium text-foreground mb-2">
-                  Expiry Date *
-                </Label>
-                <Input
-                  id="expiryDate"
-                  type="datetime-local"
-                  value={expiryDate}
-                  onChange={(e) => setExpiryDate(e.target.value)}
-                  className="w-full"
-                  data-testid="input-expiry-date"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="maxParticipants" className="block text-sm font-medium text-foreground mb-2">
-                  Max Participants
-                </Label>
-                <Input
-                  id="maxParticipants"
-                  type="number"
-                  min="1"
-                  value={maxParticipants}
-                  onChange={(e) => setMaxParticipants(e.target.value)}
-                  placeholder="Unlimited"
-                  className="w-full"
-                  data-testid="input-max-participants"
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="brandLogo" className="block text-sm font-medium text-foreground mb-2">
-                Brand Logo URL (Optional)
-              </Label>
-              <Input
-                id="brandLogo"
-                type="url"
-                value={brandLogo}
-                onChange={(e) => setBrandLogo(e.target.value)}
-                placeholder="Enter logo URL"
-                className="w-full"
-                data-testid="input-brand-logo"
-              />
-            </div>
-
-            <div className="flex gap-3 pt-6 border-t border-border">
+            {/* Action Buttons */}
+            <div className="flex gap-3 pt-4">
               <Button
                 type="button"
                 variant="outline"
