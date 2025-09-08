@@ -3,6 +3,7 @@ import { Clock, Users, DollarSign, Trophy, Play, Coins, Crown, Timer, Sparkles }
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import type { Bounty } from "@shared/schema";
+import DualVideoPlayer from "./dual-video-player";
 
 interface VerticalCardProps {
   bounty: Bounty;
@@ -40,41 +41,16 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
 
   return (
     <div className="relative w-full h-screen bg-black overflow-hidden select-none">
-      {/* Video Background */}
+      {/* Revolutionary Dual Video Background */}
       <div className="absolute inset-0">
         {bounty.videoUrl ? (
-          <div className="w-full h-full relative">
-            {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') ? (
-              <iframe
-                src={`https://www.youtube.com/embed/${
-                  bounty.videoUrl.includes('youtu.be/') 
-                    ? bounty.videoUrl.split('youtu.be/')[1].split('?')[0]
-                    : bounty.videoUrl.split('v=')[1]?.split('&')[0]
-                }?autoplay=1&mute=1&loop=1&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&disablekb=1`}
-                className="w-full h-full"
-                style={{ border: 'none' }}
-                allow="autoplay; encrypted-media; fullscreen"
-                allowFullScreen
-                title={bounty.title}
-              />
-            ) : (
-              <video
-                src={bounty.videoUrl}
-                className="w-full h-full object-cover"
-                autoPlay
-                muted
-                loop
-                playsInline
-                controls={false}
-                onLoadedData={(e) => {
-                  const video = e.target as HTMLVideoElement;
-                  video.play().catch(() => {
-                    // Autoplay failed, that's ok - user can tap to play
-                  });
-                }}
-              />
-            )}
-          </div>
+          <DualVideoPlayer
+            contentVideoUrl={bounty.videoUrl}
+            explanationVideoUrl={bounty.explanationVideoUrl || undefined}
+            className="w-full h-full"
+            autoPlay={true}
+            showPictureInPicture={!!bounty.explanationVideoUrl}
+          />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
             <motion.div 
