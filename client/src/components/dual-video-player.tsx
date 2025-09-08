@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { useVideoAnalytics } from "@/hooks/use-video-analytics";
 
 // Helper functions for video URL parsing
 const getYouTubeVideoId = (url: string): string => {
@@ -34,6 +35,7 @@ interface DualVideoPlayerProps {
   className?: string;
   autoPlay?: boolean;
   showPictureInPicture?: boolean;
+  bountyId?: string; // For analytics tracking
 }
 
 type PiPPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
@@ -44,7 +46,8 @@ export default function DualVideoPlayer({
   explanationVideoUrl,
   className = "",
   autoPlay = false,
-  showPictureInPicture = true
+  showPictureInPicture = true,
+  bountyId
 }: DualVideoPlayerProps) {
   // Main video states
   const [isMainPlaying, setIsMainPlaying] = useState(autoPlay);
@@ -65,6 +68,10 @@ export default function DualVideoPlayer({
   // Video refs
   const mainVideoRef = useRef<HTMLVideoElement>(null);
   const pipVideoRef = useRef<HTMLVideoElement>(null);
+  
+  // Analytics tracking
+  const contentAnalytics = useVideoAnalytics();
+  const explanationAnalytics = useVideoAnalytics();
   
   // Responsive design: Check for mobile and orientation
   useEffect(() => {
@@ -91,6 +98,53 @@ export default function DualVideoPlayer({
       setPipSize('medium');
     }
   }, [isMobile]);
+
+  // Initialize analytics tracking when videos are loaded
+  useEffect(() => {
+    if (bountyId && contentVideoUrl) {
+      contentAnalytics.startTracking(bountyId, 'content');
+    }
+    
+    if (bountyId && explanationVideoUrl) {
+      explanationAnalytics.startTracking(bountyId, 'explanation');
+    }
+    
+    return () => {
+      contentAnalytics.stopTracking();
+      explanationAnalytics.stopTracking();
+    };
+  }, [bountyId, contentVideoUrl, explanationVideoUrl]);
+
+  // Track video time updates
+  useEffect(() => {
+    const mainVideo = mainVideoRef.current;
+    if (!mainVideo || !bountyId) return;
+    
+    const handleTimeUpdate = () => {
+      contentAnalytics.trackWatchTime(mainVideo.currentTime);
+    };
+    
+    mainVideo.addEventListener('timeupdate', handleTimeUpdate);
+    
+    return () => {
+      mainVideo.removeEventListener('timeupdate', handleTimeUpdate);
+    };
+  }, [bountyId]);
+
+  useEffect(() => {
+    const pipVideo = pipVideoRef.current;
+    if (!pipVideo || !bountyId) return;
+    
+    const handleTimeUpdate = () => {
+      explanationAnalytics.trackWatchTime(pipVideo.currentTime);
+    };
+    
+    pipVideo.addEventListener('timeupdate', handleTimeUpdate);
+    
+    return () => {
+      pipVideo.removeEventListener('timeupdate', handleTimeUpdate);
+    };
+  }, [bountyId]);
   
   // Sync play/pause between videos
   const handleMainPlayPause = () => {
@@ -115,12 +169,13 @@ export default function DualVideoPlayer({
     }
   };
 
-  // Handle volume changes
+  // Handle volume changes with analytics
   const handleMainVolumeChange = (value: number[]) => {
     setMainVolume(value[0]);
     if (mainVideoRef.current) {
       mainVideoRef.current.volume = value[0] / 100;
     }
+    contentAnalytics.trackVolumeChange();
   };
 
   const handlePiPVolumeChange = (value: number[]) => {
@@ -128,14 +183,16 @@ export default function DualVideoPlayer({
     if (pipVideoRef.current) {
       pipVideoRef.current.volume = value[0] / 100;
     }
+    explanationAnalytics.trackVolumeChange();
   };
 
-  // Toggle mute
+  // Toggle mute with analytics
   const toggleMainMute = () => {
     setIsMainMuted(!isMainMuted);
     if (mainVideoRef.current) {
       mainVideoRef.current.muted = !isMainMuted;
     }
+    contentAnalytics.trackVolumeChange();
   };
 
   const togglePiPMute = () => {
@@ -143,6 +200,7 @@ export default function DualVideoPlayer({
     if (pipVideoRef.current) {
       pipVideoRef.current.muted = !isPiPMuted;
     }
+    explanationAnalytics.trackVolumeChange();
   };
 
   // Position calculations for PiP with responsive sizing
@@ -252,7 +310,10 @@ export default function DualVideoPlayer({
           ) - (isMobile ? 72 : 16) // Extra bottom margin for mobile nav
         }}
         onDragStart={() => setIsDragging(true)}
-        onDragEnd={() => setIsDragging(false)}
+        onDragEnd={() => {
+          setIsDragging(false);
+          explanationAnalytics.trackPipReposition();
+        }}
         whileHover={{ scale: isDragging ? 1 : 1.05 }}
         whileDrag={{ scale: 1.1, rotate: 2 }}
         initial={{ opacity: 0, scale: 0.8 }}
@@ -376,7 +437,10 @@ export default function DualVideoPlayer({
                   size="sm"
                   variant="ghost"
                   className="h-8 w-8 p-0 text-white hover:bg-white/20"
-                  onClick={() => setIsPiPVisible(!isPiPVisible)}
+                  onClick={() => {
+                    setIsPiPVisible(!isPiPVisible);
+                    explanationAnalytics.trackPipInteraction();
+                  }}
                   title={isPiPVisible ? "Hide explanation video" : "Show explanation video"}
                 >
                   {isPiPVisible ? (
@@ -395,6 +459,7 @@ export default function DualVideoPlayer({
                     const sizes: PiPSize[] = ['small', 'medium', 'large'];
                     const currentIndex = sizes.indexOf(pipSize);
                     setPipSize(sizes[(currentIndex + 1) % sizes.length]);
+                    explanationAnalytics.trackPipResize();
                   }}
                   title="Change PiP size"
                 >
@@ -414,6 +479,7 @@ export default function DualVideoPlayer({
                     const positions: PiPPosition[] = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
                     const currentIndex = positions.indexOf(pipPosition);
                     setPipPosition(positions[(currentIndex + 1) % positions.length]);
+                    explanationAnalytics.trackPipReposition();
                   }}
                   title="Change PiP position"
                 >

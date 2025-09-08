@@ -5,9 +5,12 @@ import {
   type InsertParticipant,
   type LeaderboardEntry,
   type InsertLeaderboard,
+  type VideoEngagement,
+  type InsertVideoEngagement,
   bounties,
   participants,
-  leaderboard
+  leaderboard,
+  videoEngagement
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, lt } from "drizzle-orm";
@@ -31,6 +34,11 @@ export interface IStorage {
   getBountyLeaderboard(bountyId: string): Promise<LeaderboardEntry[]>;
   updateParticipantScore(bountyId: string, participantId: string, scoreIncrement: number): Promise<LeaderboardEntry | undefined>;
   getParticipantScore(bountyId: string, participantId: string): Promise<LeaderboardEntry | undefined>;
+  
+  // Video engagement analytics operations
+  createVideoEngagement(engagement: InsertVideoEngagement): Promise<VideoEngagement>;
+  getVideoEngagement(bountyId: string): Promise<VideoEngagement[]>;
+  updateVideoEngagement(id: string, updates: Partial<InsertVideoEngagement>): Promise<VideoEngagement | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -277,6 +285,39 @@ export class DatabaseStorage implements IStorage {
         eq(leaderboard.participantId, participantId)
       ));
     return entry || undefined;
+  }
+
+  // Video engagement analytics operations
+  async createVideoEngagement(engagement: InsertVideoEngagement): Promise<VideoEngagement> {
+    const [newEngagement] = await db
+      .insert(videoEngagement)
+      .values(engagement)
+      .returning();
+      
+    return newEngagement;
+  }
+
+  async getVideoEngagement(bountyId: string): Promise<VideoEngagement[]> {
+    const engagements = await db
+      .select()
+      .from(videoEngagement)
+      .where(eq(videoEngagement.bountyId, bountyId))
+      .orderBy(desc(videoEngagement.createdAt));
+      
+    return engagements;
+  }
+
+  async updateVideoEngagement(id: string, updates: Partial<InsertVideoEngagement>): Promise<VideoEngagement | undefined> {
+    const [updatedEngagement] = await db
+      .update(videoEngagement)
+      .set({
+        ...updates,
+        updatedAt: sql`now()`
+      })
+      .where(eq(videoEngagement.id, id))
+      .returning();
+      
+    return updatedEngagement || undefined;
   }
 }
 

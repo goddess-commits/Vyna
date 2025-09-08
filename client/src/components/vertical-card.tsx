@@ -50,6 +50,7 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
             className="w-full h-full"
             autoPlay={true}
             showPictureInPicture={!!bounty.explanationVideoUrl}
+            bountyId={bounty.id}
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">

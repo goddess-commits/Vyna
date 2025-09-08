@@ -74,6 +74,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
             className="w-full h-full"
             autoPlay={false}
             showPictureInPicture={!!bounty.explanationVideoUrl}
+            bountyId={bounty.id}
           />
         ) : (
           <motion.div

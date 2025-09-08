@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBountySchema, insertParticipantSchema } from "@shared/schema";
+import { insertBountySchema, insertParticipantSchema, insertVideoEngagementSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
@@ -187,6 +187,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(score);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch participant score" });
+    }
+  });
+
+  // VIDEO ENGAGEMENT ANALYTICS ROUTES
+
+  // Create video engagement analytics
+  app.post("/api/video-engagement", async (req, res) => {
+    try {
+      const validatedData = insertVideoEngagementSchema.parse(req.body);
+      const engagement = await storage.createVideoEngagement(validatedData as any);
+      res.status(201).json(engagement);
+    } catch (error) {
+      console.error("Video engagement tracking error:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid engagement data", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to track video engagement" });
+    }
+  });
+
+  // Get video engagement analytics for a bounty
+  app.get("/api/bounties/:id/analytics", async (req, res) => {
+    try {
+      const analytics = await storage.getVideoEngagement(req.params.id);
+      res.json(analytics);
+    } catch (error) {
+      console.error("Analytics retrieval error:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
     }
   });
 
