@@ -323,71 +323,77 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                 <h3 className="text-lg font-semibold text-foreground">Reward & Settings</h3>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="prizePool" className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <DollarSign className="h-4 w-4 text-green-600" />
-                    Prize Pool *
-                  </Label>
-                  <Input
-                    id="prizePool"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    value={prizePool}
-                    onChange={(e) => setPrizePool(e.target.value)}
-                    placeholder="1000.00"
-                    className="mt-2"
-                    data-testid="input-prize-pool"
-                  />
+              <div className="space-y-4">
+                {/* Prize Pool and Points per Action */}
+                <div className="flex gap-4">
+                  <div className="flex-1">
+                    <Label htmlFor="prizePool" className="text-sm font-medium text-foreground flex items-center gap-2">
+                      <DollarSign className="h-4 w-4 text-green-600" />
+                      Prize Pool *
+                    </Label>
+                    <Input
+                      id="prizePool"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      value={prizePool}
+                      onChange={(e) => setPrizePool(e.target.value)}
+                      placeholder="1000.00"
+                      className="mt-2"
+                      data-testid="input-prize-pool"
+                    />
+                  </div>
+
+                  <div className="flex-1">
+                    <Label htmlFor="pointsPerAction" className="text-sm font-medium text-foreground">
+                      Points per Action
+                    </Label>
+                    <Input
+                      id="pointsPerAction"
+                      type="number"
+                      min="1"
+                      value={pointsPerAction}
+                      onChange={(e) => setPointsPerAction(e.target.value)}
+                      placeholder="10"
+                      className="mt-2"
+                      data-testid="input-points-per-action"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="pointsPerAction" className="text-sm font-medium text-foreground">
-                    Points per Action
-                  </Label>
-                  <Input
-                    id="pointsPerAction"
-                    type="number"
-                    min="1"
-                    value={pointsPerAction}
-                    onChange={(e) => setPointsPerAction(e.target.value)}
-                    placeholder="10"
-                    className="mt-2"
-                    data-testid="input-points-per-action"
-                  />
-                </div>
+                {/* Expiry Date and Max Participants */}
+                <div className="flex gap-4">
+                  <div className="flex-1">
+                    <Label htmlFor="expiryDate" className="text-sm font-medium text-foreground flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-blue-600" />
+                      Expiry Date *
+                    </Label>
+                    <Input
+                      id="expiryDate"
+                      type="datetime-local"
+                      value={expiryDate}
+                      onChange={(e) => setExpiryDate(e.target.value)}
+                      className="mt-2"
+                      data-testid="input-expiry-date"
+                    />
+                  </div>
 
-                <div>
-                  <Label htmlFor="expiryDate" className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-blue-600" />
-                    Expiry Date *
-                  </Label>
-                  <Input
-                    id="expiryDate"
-                    type="datetime-local"
-                    value={expiryDate}
-                    onChange={(e) => setExpiryDate(e.target.value)}
-                    className="mt-2"
-                    data-testid="input-expiry-date"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="maxParticipants" className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Users className="h-4 w-4 text-purple-600" />
-                    Max Participants
-                  </Label>
-                  <Input
-                    id="maxParticipants"
-                    type="number"
-                    min="1"
-                    value={maxParticipants}
-                    onChange={(e) => setMaxParticipants(e.target.value)}
-                    placeholder="Leave empty for unlimited"
-                    className="mt-2"
-                    data-testid="input-max-participants"
-                  />
+                  <div className="flex-1">
+                    <Label htmlFor="maxParticipants" className="text-sm font-medium text-foreground flex items-center gap-2">
+                      <Users className="h-4 w-4 text-purple-600" />
+                      Max Participants
+                    </Label>
+                    <Input
+                      id="maxParticipants"
+                      type="number"
+                      min="1"
+                      value={maxParticipants}
+                      onChange={(e) => setMaxParticipants(e.target.value)}
+                      placeholder="Leave empty for unlimited"
+                      className="mt-2"
+                      data-testid="input-max-participants"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
