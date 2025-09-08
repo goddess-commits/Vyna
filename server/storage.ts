@@ -36,7 +36,7 @@ export interface IStorage {
 export class DatabaseStorage implements IStorage {
   constructor() {
     // Initialize with some demo bounties
-    this.initializeDemoBounties();
+    // this.initializeDemoBounties(); // Disabled to allow clean feeds
   }
 
   private async initializeDemoBounties() {
