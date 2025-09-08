@@ -10,7 +10,7 @@ import {
   leaderboard
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, sql, and } from "drizzle-orm";
+import { eq, desc, sql, and, lt } from "drizzle-orm";
 
 export interface IStorage {
   // Bounty operations
@@ -19,6 +19,7 @@ export interface IStorage {
   createBounty(bounty: InsertBounty): Promise<Bounty>;
   updateBounty(id: string, updates: Partial<InsertBounty>): Promise<Bounty | undefined>;
   deleteBounty(id: string): Promise<boolean>;
+  deleteExpiredBounties(): Promise<number>;
   
   // Participant operations
   joinBounty(participantData: InsertParticipant): Promise<Participant | null>;
@@ -45,7 +46,7 @@ export class DatabaseStorage implements IStorage {
       if (existingBounties.length > 0) return;
 
       // Add demo bounties
-      const demoBounties: InsertBounty[] = [
+      const demoBounties = [
         {
           title: "Social Media Challenge",
           description: "Create engaging content for our brand and earn points for every like, share, and comment you generate.",
@@ -93,18 +94,31 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllBounties(): Promise<Bounty[]> {
+    // Clean up expired bounties before returning the list
+    await this.deleteExpiredBounties();
+    
     return await db.select().from(bounties).orderBy(desc(bounties.createdAt));
   }
 
   async createBounty(bountyData: InsertBounty): Promise<Bounty> {
-    const [bounty] = await db.insert(bounties).values(bountyData).returning();
+    const [bounty] = await db.insert(bounties).values({
+      ...bountyData,
+      expiryDate: new Date(bountyData.expiryDate)
+    }).returning();
     return bounty;
   }
 
   async updateBounty(id: string, updates: Partial<InsertBounty>): Promise<Bounty | undefined> {
+    const updateData: any = { ...updates, updatedAt: new Date() };
+    
+    // Convert expiryDate string to Date if provided
+    if (updates.expiryDate) {
+      updateData.expiryDate = new Date(updates.expiryDate);
+    }
+    
     const [bounty] = await db
       .update(bounties)
-      .set({ ...updates, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(bounties.id, id))
       .returning();
     return bounty || undefined;
@@ -113,6 +127,25 @@ export class DatabaseStorage implements IStorage {
   async deleteBounty(id: string): Promise<boolean> {
     const result = await db.delete(bounties).where(eq(bounties.id, id));
     return (result.rowCount ?? 0) > 0;
+  }
+
+  async deleteExpiredBounties(): Promise<number> {
+    try {
+      const result = await db
+        .delete(bounties)
+        .where(lt(bounties.expiryDate, new Date()));
+      
+      const deletedCount = result.rowCount ?? 0;
+      
+      if (deletedCount > 0) {
+        console.log(`Automatically deleted ${deletedCount} expired bounties`);
+      }
+      
+      return deletedCount;
+    } catch (error) {
+      console.error("Error deleting expired bounties:", error);
+      return 0;
+    }
   }
 
   // Participant operations
