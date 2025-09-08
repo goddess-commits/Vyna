@@ -246,7 +246,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
               {/* Progress Line */}
               <div className="absolute top-3 left-0 right-0 h-px bg-border">
                 <div 
-                  className="h-full bg-foreground transition-all duration-500 ease-out"
+                  className="h-full bg-green-500 transition-all duration-500 ease-out"
                   style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
                 />
               </div>
@@ -262,9 +262,9 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center border transition-all duration-300 ${
                         isCompleted
-                          ? 'bg-foreground border-foreground text-background'
+                          ? 'bg-green-500 border-green-500 text-white'
                           : isCurrent
-                          ? 'bg-background border-foreground text-foreground'
+                          ? 'bg-background border-green-500 text-green-500'
                           : 'bg-background border-border text-muted-foreground'
                       }`}
                     >
@@ -275,7 +275,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                       )}
                     </div>
                     <span className={`text-xs mt-1 transition-colors ${
-                      isCurrent ? 'text-foreground' : 'text-muted-foreground'
+                      isCurrent ? 'text-green-500 font-medium' : 'text-muted-foreground'
                     }`}>
                       {step.title}
                     </span>
