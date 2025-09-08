@@ -545,7 +545,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                         type="datetime-local"
                         value={expiryDate}
                         onChange={(e) => setExpiryDate(e.target.value)}
-                        className="mt-1 text-sm"
+                        className="mt-1 text-sm w-full"
                         data-testid="input-expiry-date"
                       />
                     </div>
@@ -560,8 +560,8 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                         min="1"
                         value={maxParticipants}
                         onChange={(e) => setMaxParticipants(e.target.value)}
-                        placeholder="Leave empty for unlimited"
-                        className="mt-1 text-sm"
+                        placeholder="Unlimited"
+                        className="mt-1 text-sm w-full"
                         data-testid="input-max-participants"
                       />
                     </div>
