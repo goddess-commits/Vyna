@@ -60,10 +60,37 @@ export default function DualVideoPlayer({
   const [isPiPVisible, setIsPiPVisible] = useState(!!explanationVideoUrl);
   const [isPiPExpanded, setIsPiPExpanded] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   
   // Video refs
   const mainVideoRef = useRef<HTMLVideoElement>(null);
   const pipVideoRef = useRef<HTMLVideoElement>(null);
+  
+  // Responsive design: Check for mobile and orientation
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    window.addEventListener('orientationchange', checkMobile);
+    
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+      window.removeEventListener('orientationchange', checkMobile);
+    };
+  }, []);
+  
+  // Auto-adjust PiP size for mobile
+  useEffect(() => {
+    if (isMobile) {
+      setPipSize('small'); // Smaller PiP on mobile
+      setPipPosition('top-right'); // Better position for mobile
+    } else {
+      setPipSize('medium');
+    }
+  }, [isMobile]);
   
   // Sync play/pause between videos
   const handleMainPlayPause = () => {
@@ -118,20 +145,23 @@ export default function DualVideoPlayer({
     }
   };
 
-  // Position calculations for PiP
+  // Position calculations for PiP with responsive sizing
   const getPiPPositionClasses = () => {
     const baseClasses = "absolute z-30 transition-all duration-300";
+    
+    // Responsive size classes
     const sizeClasses = {
-      small: "w-24 h-16",
-      medium: "w-32 h-20", 
-      large: "w-40 h-24"
+      small: isMobile ? "w-20 h-12" : "w-24 h-16",
+      medium: isMobile ? "w-28 h-16" : "w-32 h-20", 
+      large: isMobile ? "w-32 h-20" : "w-40 h-24"
     };
     
+    // Responsive positioning with safe areas
     const positionClasses = {
-      'top-left': "top-4 left-4",
-      'top-right': "top-4 right-4", 
-      'bottom-left': "bottom-4 left-4",
-      'bottom-right': "bottom-4 right-4"
+      'top-left': isMobile ? "top-2 left-2" : "top-4 left-4",
+      'top-right': isMobile ? "top-2 right-2" : "top-4 right-4", 
+      'bottom-left': isMobile ? "bottom-16 left-2" : "bottom-4 left-4", // Account for mobile nav
+      'bottom-right': isMobile ? "bottom-16 right-2" : "bottom-4 right-4"
     };
     
     return `${baseClasses} ${sizeClasses[pipSize]} ${positionClasses[pipPosition]}`;
@@ -195,10 +225,16 @@ export default function DualVideoPlayer({
         dragMomentum={false}
         dragElastic={0.1}
         dragConstraints={{
-          top: 16,
-          left: 16,
-          right: window.innerWidth - (pipSize === 'small' ? 96 : pipSize === 'medium' ? 128 : 160) - 16,
-          bottom: window.innerHeight - (pipSize === 'small' ? 64 : pipSize === 'medium' ? 80 : 96) - 16
+          top: isMobile ? 8 : 16,
+          left: isMobile ? 8 : 16,
+          right: window.innerWidth - (isMobile ? 
+            (pipSize === 'small' ? 80 : pipSize === 'medium' ? 112 : 128) : 
+            (pipSize === 'small' ? 96 : pipSize === 'medium' ? 128 : 160)
+          ) - (isMobile ? 8 : 16),
+          bottom: window.innerHeight - (isMobile ? 
+            (pipSize === 'small' ? 48 : pipSize === 'medium' ? 64 : 80) : 
+            (pipSize === 'small' ? 64 : pipSize === 'medium' ? 80 : 96)
+          ) - (isMobile ? 72 : 16) // Extra bottom margin for mobile nav
         }}
         onDragStart={() => setIsDragging(true)}
         onDragEnd={() => setIsDragging(false)}
@@ -275,8 +311,8 @@ export default function DualVideoPlayer({
       <div className="w-full h-full bg-black rounded-lg overflow-hidden relative">
         {renderMainVideo()}
         
-        {/* Main Video Controls Overlay */}
-        <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+        {/* Main Video Controls Overlay - Mobile Responsive */}
+        <div className={`absolute inset-0 bg-black/40 ${isMobile ? 'opacity-0 active:opacity-100' : 'opacity-0 hover:opacity-100'} transition-opacity duration-300 flex items-center justify-center`}>
           <div className="flex items-center gap-4">
             {/* Main Play/Pause */}
             <Button
