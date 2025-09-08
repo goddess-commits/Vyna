@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Clock, Users, DollarSign, Trophy, Play } from "lucide-react";
+import { Clock, Users, DollarSign, Trophy, Play, Coins, Crown, Timer, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import type { Bounty } from "@shared/schema";
@@ -111,53 +111,65 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
         </div>
       </div>
 
-      {/* Right Side Actions - Bounty Focused */}
-      <div className="absolute right-4 bottom-32 flex flex-col items-center gap-6">
+      {/* Right Side Actions - Premium Bounty Focused */}
+      <div className="absolute right-4 bottom-32 flex flex-col items-center gap-5">
         {/* Start Bounty Button */}
         <motion.button
-          className="flex flex-col items-center"
+          className="flex flex-col items-center group"
           whileTap={{ scale: 0.9 }}
+          whileHover={{ scale: 1.05 }}
           onClick={handleExpand}
         >
-          <div className="w-14 h-14 bg-primary rounded-full flex items-center justify-center shadow-lg">
-            <Play className="h-7 w-7 text-primary-foreground" />
+          <div className="w-16 h-16 bg-gradient-to-br from-primary via-primary to-blue-600 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/20 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
+            <Play className="h-8 w-8 text-white relative z-10 ml-0.5" />
+            <div className="absolute inset-0 rounded-full bg-white/0 group-hover:bg-white/10 transition-all duration-300" />
           </div>
-          <span className="text-white text-xs mt-1 font-bold">Start</span>
+          <span className="text-white text-xs mt-2 font-bold tracking-wide">START</span>
         </motion.button>
 
         {/* Prize Pool */}
         <motion.button
-          className="flex flex-col items-center"
+          className="flex flex-col items-center group"
           whileTap={{ scale: 0.9 }}
+          whileHover={{ scale: 1.05 }}
         >
-          <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
-            <DollarSign className="h-6 w-6 text-white" />
+          <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 via-green-500 to-green-600 rounded-full flex items-center justify-center shadow-xl border border-white/20 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
+            <Coins className="h-6 w-6 text-white relative z-10" />
+            <div className="absolute top-1 right-1 w-2 h-2 bg-yellow-400 rounded-full opacity-80" />
           </div>
-          <span className="text-white text-xs mt-1 font-medium">${bounty.prizePool}</span>
+          <span className="text-white text-xs mt-1.5 font-semibold">${bounty.prizePool}</span>
         </motion.button>
 
         {/* Participants */}
         <motion.button
-          className="flex flex-col items-center"
+          className="flex flex-col items-center group"
           whileTap={{ scale: 0.9 }}
+          whileHover={{ scale: 1.05 }}
         >
-          <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
-            <Users className="h-6 w-6 text-white" />
+          <div className="w-14 h-14 bg-gradient-to-br from-violet-400 via-purple-500 to-purple-600 rounded-full flex items-center justify-center shadow-xl border border-white/20 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
+            <Crown className="h-6 w-6 text-white relative z-10" />
+            <Sparkles className="h-3 w-3 text-yellow-300 absolute top-2 right-2 opacity-90" />
           </div>
-          <span className="text-white text-xs mt-1 font-medium">
+          <span className="text-white text-xs mt-1.5 font-semibold">
             {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
           </span>
         </motion.button>
 
         {/* Timer */}
         <motion.button
-          className="flex flex-col items-center"
+          className="flex flex-col items-center group"
           whileTap={{ scale: 0.9 }}
+          whileHover={{ scale: 1.05 }}
         >
-          <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center">
-            <Clock className="h-6 w-6 text-white" />
+          <div className="w-14 h-14 bg-gradient-to-br from-orange-400 via-red-500 to-red-600 rounded-full flex items-center justify-center shadow-xl border border-white/20 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
+            <Timer className="h-6 w-6 text-white relative z-10" />
+            <div className="absolute inset-0 rounded-full border border-white/30" />
           </div>
-          <span className="text-white text-xs mt-1 font-medium text-center leading-tight">
+          <span className="text-white text-xs mt-1.5 font-semibold text-center leading-tight">
             {timeLeft(bounty.expiryDate, currentTime).split(':')[0]}d
           </span>
         </motion.button>
