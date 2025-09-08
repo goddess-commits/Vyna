@@ -597,6 +597,12 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                         </div>
                       </div>
                       <div className="flex justify-between">
+                        <span className="text-muted-foreground">Total:</span>
+                        <span className="text-foreground font-medium">
+                          {prizePool ? `$${(parseFloat(prizePool) * 1.05).toFixed(2)}` : 'Not set'}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
                         <span className="text-muted-foreground">Expires:</span>
                         <span className="text-foreground">
                           {expiryDate ? new Date(expiryDate).toLocaleDateString() : 'Not set'}
