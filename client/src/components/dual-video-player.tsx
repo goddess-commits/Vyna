@@ -214,9 +214,24 @@ export default function DualVideoPlayer({
     );
   };
 
+  // Convert Google Cloud Storage URLs to our object endpoint
+  const getAccessibleVideoUrl = (url: string) => {
+    if (url.includes('storage.googleapis.com') && url.includes('.private/uploads/')) {
+      // Extract the file ID from the Google Cloud Storage URL
+      const matches = url.match(/\.private\/uploads\/([^/]+)$/);
+      if (matches) {
+        const fileId = matches[1];
+        return `/objects/uploads/${fileId}`;
+      }
+    }
+    return url;
+  };
+
   // Render picture-in-picture explanation video
   const renderPiPVideo = () => {
     if (!explanationVideoUrl || !isPiPVisible) return null;
+
+    const accessibleUrl = getAccessibleVideoUrl(explanationVideoUrl);
 
     return (
       <motion.div
@@ -249,7 +264,7 @@ export default function DualVideoPlayer({
         <div className="relative w-full h-full bg-black rounded-lg overflow-hidden shadow-2xl border-2 border-primary/20">
           <video
             ref={pipVideoRef}
-            src={explanationVideoUrl}
+            src={accessibleUrl}
             className="w-full h-full object-cover"
             controls={false}
             autoPlay={autoPlay}
