@@ -491,10 +491,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                 className="space-y-4"
               >
                 <div>
-                  <h3 className="text-base font-medium text-foreground mb-1">Reward & Settings</h3>
-                  <p className="text-xs text-muted-foreground mb-4">
-                    Set up rewards, timing, and participation limits
-                  </p>
+                  <h3 className="text-base font-medium text-foreground mb-4">Reward & Settings</h3>
                 </div>
 
                 <div className="space-y-3">
