@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Bell, Plus, Grid3X3, Smartphone } from "lucide-react";
+import { Compass, Zap, Sparkles, LayoutGrid, Layers3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBounties } from "@/hooks/use-bounties";
 import FeedCard from "@/components/feed-card";
@@ -176,7 +176,7 @@ export default function Home() {
               className="w-10 h-10 rounded-full bg-secondary hover:bg-muted"
               data-testid="button-search"
             >
-              <Search className="h-5 w-5 text-muted-foreground" />
+              <Compass className="h-5 w-5 text-muted-foreground" />
             </Button>
             
             {/* View Mode Toggle */}
@@ -192,9 +192,9 @@ export default function Home() {
               data-testid="button-view-toggle"
             >
               {viewMode === 'landscape' ? (
-                <Grid3X3 className="h-5 w-5" />
+                <LayoutGrid className="h-5 w-5" />
               ) : (
-                <Smartphone className="h-5 w-5" />
+                <Layers3 className="h-5 w-5" />
               )}
             </Button>
           </div>
@@ -205,7 +205,7 @@ export default function Home() {
             className="w-14 h-14 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all duration-300 shadow-lg"
             data-testid="button-add-bounty"
           >
-            <Plus className="h-6 w-6" />
+            <Sparkles className="h-6 w-6" />
           </Button>
           
           <Button
@@ -214,7 +214,7 @@ export default function Home() {
             className="w-10 h-10 rounded-full bg-secondary hover:bg-muted"
             data-testid="button-notifications"
           >
-            <Bell className="h-5 w-5 text-muted-foreground" />
+            <Zap className="h-5 w-5 text-muted-foreground" />
           </Button>
         </div>
       </nav>
