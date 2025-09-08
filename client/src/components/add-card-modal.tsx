@@ -597,11 +597,11 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Fees:</span>
                         <div className="flex items-center gap-2">
+                          <span className="bg-green-600 text-white px-1.5 py-0.5 rounded-full text-xs">
+                            5%
+                          </span>
                           <span className="text-foreground">
                             {prizePool ? `$${(parseFloat(prizePool) * 0.05).toFixed(2)}` : 'Not set'}
-                          </span>
-                          <span className="bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full text-xs">
-                            5%
                           </span>
                         </div>
                       </div>
