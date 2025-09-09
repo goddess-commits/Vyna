@@ -1,9 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBountySchema, insertParticipantSchema, insertVideoEngagementSchema } from "@shared/schema";
+import { insertBountySchema, insertParticipantSchema } from "@shared/schema";
 import { z } from "zod";
-import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -187,84 +186,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(score);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch participant score" });
-    }
-  });
-
-  // VIDEO ENGAGEMENT ANALYTICS ROUTES
-
-  // Create video engagement analytics
-  app.post("/api/video-engagement", async (req, res) => {
-    try {
-      const validatedData = insertVideoEngagementSchema.parse(req.body);
-      const engagement = await storage.createVideoEngagement(validatedData as any);
-      res.status(201).json(engagement);
-    } catch (error) {
-      console.error("Video engagement tracking error:", error);
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ 
-          message: "Invalid engagement data", 
-          errors: error.errors 
-        });
-      }
-      res.status(500).json({ message: "Failed to track video engagement" });
-    }
-  });
-
-  // Get video engagement analytics for a bounty
-  app.get("/api/bounties/:id/analytics", async (req, res) => {
-    try {
-      const analytics = await storage.getVideoEngagement(req.params.id);
-      res.json(analytics);
-    } catch (error) {
-      console.error("Analytics retrieval error:", error);
-      res.status(500).json({ message: "Failed to fetch analytics" });
-    }
-  });
-
-  // OBJECT STORAGE ROUTES
-
-  // Get upload URL for object storage
-  app.post("/api/objects/upload", async (req, res) => {
-    try {
-      const objectStorageService = new ObjectStorageService();
-      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
-      res.json({ uploadURL });
-    } catch (error) {
-      console.error("Error getting upload URL:", error);
-      res.status(500).json({ error: "Failed to get upload URL" });
-    }
-  });
-
-  // Serve private objects
-  app.get("/objects/:objectPath(*)", async (req, res) => {
-    const objectStorageService = new ObjectStorageService();
-    try {
-      const objectFile = await objectStorageService.getObjectEntityFile(
-        req.path,
-      );
-      objectStorageService.downloadObject(objectFile, res);
-    } catch (error) {
-      console.error("Error checking object access:", error);
-      if (error instanceof ObjectNotFoundError) {
-        return res.sendStatus(404);
-      }
-      return res.sendStatus(500);
-    }
-  });
-
-  // Serve public objects
-  app.get("/public-objects/:filePath(*)", async (req, res) => {
-    const filePath = req.params.filePath;
-    const objectStorageService = new ObjectStorageService();
-    try {
-      const file = await objectStorageService.searchPublicObject(filePath);
-      if (!file) {
-        return res.status(404).json({ error: "File not found" });
-      }
-      objectStorageService.downloadObject(file, res);
-    } catch (error) {
-      console.error("Error searching for public object:", error);
-      return res.status(500).json({ error: "Internal server error" });
     }
   });
 

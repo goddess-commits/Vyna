@@ -14,7 +14,6 @@ export const bounties = pgTable("bounties", {
   title: text("title").notNull(),
   description: text("description").notNull(),
   videoUrl: text("video_url"),
-  explanationVideoUrl: text("explanation_video_url"), // New field for picture-in-picture videos
   prizePool: decimal("prize_pool", { precision: 10, scale: 2 }).notNull(),
   pointsPerAction: integer("points_per_action").notNull(),
   expiryDate: timestamp("expiry_date").notNull(),
@@ -47,29 +46,10 @@ export const leaderboard = pgTable("leaderboard", {
   lastActionAt: timestamp("last_action_at"),
 });
 
-// Video Engagement Analytics Table
-export const videoEngagement = pgTable("video_engagement", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  bountyId: varchar("bounty_id").notNull().references(() => bounties.id, { onDelete: "cascade" }),
-  userId: text("user_id").notNull(), // Anonymous user tracking via session/fingerprint
-  videoType: text("video_type").notNull(), // "content" or "explanation"
-  watchTime: integer("watch_time").notNull().default(0), // seconds watched
-  totalDuration: integer("total_duration"), // total video duration in seconds
-  completionRate: decimal("completion_rate", { precision: 5, scale: 4 }).default("0"), // 0-1
-  pipInteractions: integer("pip_interactions").notNull().default(0), // PiP button clicks
-  pipResizes: integer("pip_resizes").notNull().default(0), // Size changes
-  pipRepositions: integer("pip_repositions").notNull().default(0), // Position changes
-  volumeChanges: integer("volume_changes").notNull().default(0), // Volume adjustments
-  replays: integer("replays").notNull().default(0), // Replay count
-  createdAt: timestamp("created_at").notNull().default(sql`now()`),
-  updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
-});
-
 // Relations
 export const bountiesRelations = relations(bounties, ({ many }) => ({
   participants: many(participants),
   leaderboard: many(leaderboard),
-  videoEngagement: many(videoEngagement),
 }));
 
 export const participantsRelations = relations(participants, ({ one, many }) => ({
@@ -91,19 +71,11 @@ export const leaderboardRelations = relations(leaderboard, ({ one }) => ({
   }),
 }));
 
-export const videoEngagementRelations = relations(videoEngagement, ({ one }) => ({
-  bounty: one(bounties, {
-    fields: [videoEngagement.bountyId],
-    references: [bounties.id],
-  }),
-}));
-
 // Insert Schemas
 export const insertBountySchema = createInsertSchema(bounties).pick({
   title: true,
   description: true,
   videoUrl: true,
-  explanationVideoUrl: true,
   prizePool: true,
   pointsPerAction: true,
   maxParticipants: true,
@@ -126,36 +98,11 @@ export const insertLeaderboardSchema = createInsertSchema(leaderboard).pick({
   actionsCompleted: true,
 });
 
-export const insertVideoEngagementSchema = createInsertSchema(videoEngagement).pick({
-  bountyId: true,
-  userId: true,
-  videoType: true,
-  watchTime: true,
-  totalDuration: true,
-  completionRate: true,
-  pipInteractions: true,
-  pipResizes: true,
-  pipRepositions: true,
-  volumeChanges: true,
-  replays: true,
-}).extend({
-  // Override completionRate to accept numbers
-  completionRate: z.number().min(0).max(1),
-  watchTime: z.number().min(0),
-  totalDuration: z.number().min(0).optional(),
-  pipInteractions: z.number().min(0),
-  pipResizes: z.number().min(0),
-  pipRepositions: z.number().min(0),
-  volumeChanges: z.number().min(0),
-  replays: z.number().min(0),
-});
-
 // Types
 export type InsertBounty = {
   title: string;
   description: string;
   videoUrl?: string | null;
-  explanationVideoUrl?: string | null;
   prizePool: string;
   pointsPerAction: number;
   expiryDate: string; // Accept string, transform to Date
@@ -168,8 +115,6 @@ export type InsertParticipant = z.infer<typeof insertParticipantSchema>;
 export type Participant = typeof participants.$inferSelect;
 export type InsertLeaderboard = z.infer<typeof insertLeaderboardSchema>;
 export type LeaderboardEntry = typeof leaderboard.$inferSelect;
-export type InsertVideoEngagement = z.infer<typeof insertVideoEngagementSchema>;
-export type VideoEngagement = typeof videoEngagement.$inferSelect;
 
 // Legacy cards (keeping for backward compatibility)
 export const cards = pgTable("cards", {
