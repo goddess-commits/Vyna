@@ -14,7 +14,8 @@ interface AddCardModalProps {
 
 // Helper functions for video URL parsing
 const getYouTubeVideoId = (url: string): string => {
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  // Handle multiple YouTube URL formats including live streams
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|live\/)([^#&?]*).*/;
   const match = url.match(regExp);
   return (match && match[2].length === 11) ? match[2] : '';
 };
@@ -305,7 +306,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                 <div className="border border-dashed border-border rounded-md transition-colors hover:border-foreground/30 overflow-hidden">
                   {videoUrl ? (
                     <div className="aspect-video bg-muted/20">
-                      {videoUrl.includes('youtube.com/watch') || videoUrl.includes('youtu.be/') ? (
+                      {videoUrl.includes('youtube.com/watch') || videoUrl.includes('youtu.be/') || videoUrl.includes('youtube.com/live') ? (
                         <iframe
                           src={`https://www.youtube.com/embed/${getYouTubeVideoId(videoUrl)}`}
                           className="w-full h-full"

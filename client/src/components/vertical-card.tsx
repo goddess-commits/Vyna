@@ -4,6 +4,14 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import type { Bounty } from "@shared/schema";
 
+// Helper functions for video URL parsing
+const getYouTubeVideoId = (url: string): string => {
+  // Handle multiple YouTube URL formats including live streams
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|live\/)([^#&?]*).*/;
+  const match = url.match(regExp);
+  return (match && match[2].length === 11) ? match[2] : '';
+};
+
 interface VerticalCardProps {
   bounty: Bounty;
   onExpand: (bounty: Bounty) => void;
@@ -44,13 +52,9 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
       <div className="absolute inset-0">
         {bounty.videoUrl ? (
           <div className="w-full h-full relative">
-            {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') ? (
+            {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') || bounty.videoUrl.includes('youtube.com/live') ? (
               <iframe
-                src={`https://www.youtube.com/embed/${
-                  bounty.videoUrl.includes('youtu.be/') 
-                    ? bounty.videoUrl.split('youtu.be/')[1].split('?')[0]
-                    : bounty.videoUrl.split('v=')[1]?.split('&')[0]
-                }?autoplay=1&mute=1&loop=1&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&disablekb=1`}
+                src={`https://www.youtube.com/embed/${getYouTubeVideoId(bounty.videoUrl)}?autoplay=1&mute=1&loop=1&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&disablekb=1`}
                 className="w-full h-full"
                 style={{ border: 'none' }}
                 allow="autoplay; encrypted-media; fullscreen"
