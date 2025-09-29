@@ -100,13 +100,13 @@ export default function Landing() {
               Vyna
             </div>
             <div className="flex items-center gap-6">
-              <Button variant="ghost" className="text-muted-foreground hover:text-primary">
+              <Button variant="ghost" className="text-muted-foreground hover:text-primary" data-testid="button-how-it-works">
                 How it Works
               </Button>
-              <Button variant="ghost" className="text-muted-foreground hover:text-primary">
+              <Button variant="ghost" className="text-muted-foreground hover:text-primary" data-testid="button-pricing">
                 Pricing
               </Button>
-              <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
+              <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground" data-testid="button-sign-in">
                 Sign In
               </Button>
             </div>
