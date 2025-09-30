@@ -69,43 +69,43 @@
             width: 100%;
             height: 100%;
             z-index: -1;
-            opacity: 0.8;
+            opacity: 0.6;
         }
 
         .bg-circle {
             position: absolute;
             border-radius: 50%;
-            filter: blur(120px);
+            filter: blur(100px);
             animation: float-circles 25s infinite ease-in-out;
         }
 
         .circle-1 {
-            width: 600px;
-            height: 600px;
+            width: 500px;
+            height: 500px;
             background: var(--primary);
-            top: -15%;
-            right: -15%;
-            opacity: 0.5;
+            top: -10%;
+            right: -10%;
+            opacity: 0.3;
             animation-delay: 0s;
         }
 
         .circle-2 {
-            width: 500px;
-            height: 500px;
+            width: 400px;
+            height: 400px;
             background: var(--accent);
-            bottom: -15%;
-            left: -15%;
-            opacity: 0.45;
+            bottom: -10%;
+            left: -10%;
+            opacity: 0.25;
             animation-delay: -8s;
         }
 
         .circle-3 {
-            width: 450px;
-            height: 450px;
+            width: 350px;
+            height: 350px;
             background: var(--primary-light);
-            top: 35%;
-            left: 35%;
-            opacity: 0.4;
+            top: 40%;
+            left: 40%;
+            opacity: 0.2;
             animation-delay: -16s;
         }
 
@@ -115,47 +115,41 @@
             66% { transform: translate(-30px, 40px) scale(0.9); }
         }
 
-        /* Enhanced Glass Morphism - Heightened Effect */
+        /* Enhanced Glass Morphism - More Transparent */
         .glass {
-            backdrop-filter: blur(40px) saturate(200%) contrast(120%);
-            -webkit-backdrop-filter: blur(40px) saturate(200%) contrast(120%);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
             border-radius: 20px;
             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         body.light .glass {
             background: var(--glass-bg-light);
-            border: 2px solid var(--glass-border-light);
+            border: 1px solid var(--glass-border-light);
             box-shadow: 
-                0 8px 32px rgba(139, 92, 246, 0.12),
-                0 0 0 1px rgba(255, 255, 255, 0.8) inset,
-                0 2px 4px rgba(255, 255, 255, 0.9) inset;
+                0 8px 32px rgba(139, 92, 246, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
         }
 
         body.dark .glass {
             background: var(--glass-bg-dark);
-            border: 2px solid var(--glass-border-dark);
+            border: 1px solid var(--glass-border-dark);
             box-shadow: 
-                0 8px 32px rgba(0, 0, 0, 0.5),
-                0 0 0 1px rgba(255, 255, 255, 0.1) inset,
-                0 2px 4px rgba(255, 255, 255, 0.15) inset;
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
 
         .glass:hover {
-            backdrop-filter: blur(45px) saturate(220%) contrast(125%);
-            -webkit-backdrop-filter: blur(45px) saturate(220%) contrast(125%);
             transform: translateY(-6px);
             box-shadow: 
-                0 20px 60px rgba(139, 92, 246, 0.2),
-                0 0 0 1px rgba(255, 255, 255, 1) inset,
-                0 4px 8px rgba(255, 255, 255, 1) inset;
+                0 16px 48px rgba(139, 92, 246, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
         }
 
         body.dark .glass:hover {
             box-shadow: 
-                0 20px 60px rgba(139, 92, 246, 0.35),
-                0 0 0 1px rgba(255, 255, 255, 0.15) inset,
-                0 4px 8px rgba(255, 255, 255, 0.2) inset;
+                0 16px 48px rgba(139, 92, 246, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
 
         /* Theme Toggle */
@@ -295,10 +289,8 @@
             padding: 10px 24px;
             border-radius: 32px;
             background: var(--glass-bg-light);
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px) saturate(180%);
-            border: 2px solid var(--glass-border-light);
-            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border-light);
             color: var(--primary);
             font-weight: 600;
             font-size: 15px;
@@ -309,7 +301,6 @@
         body.dark .badge {
             background: var(--glass-bg-dark);
             border-color: var(--glass-border-dark);
-            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
             color: var(--primary-light);
         }
 
@@ -360,32 +351,25 @@
             font-family: 'Inter', sans-serif;
             font-size: 16px;
             transition: all 0.3s ease;
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            backdrop-filter: blur(10px);
         }
 
         body.light .input {
             background: var(--glass-bg-light);
             color: var(--text-light);
-            border-color: rgba(139, 92, 246, 0.3);
-            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            border-color: rgba(139, 92, 246, 0.2);
         }
 
         body.dark .input {
             background: var(--glass-bg-dark);
             color: var(--text-dark);
-            border-color: rgba(167, 139, 250, 0.3);
-            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+            border-color: rgba(167, 139, 250, 0.2);
         }
 
         .input:focus {
             outline: none;
             border-color: var(--primary);
-            backdrop-filter: blur(35px) saturate(200%);
-            -webkit-backdrop-filter: blur(35px) saturate(200%);
-            box-shadow: 
-                0 0 0 4px rgba(139, 92, 246, 0.15),
-                0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
         }
 
         /* Animations */
