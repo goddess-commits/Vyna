@@ -4,39 +4,38 @@
 @tailwind utilities;
 
 :root {
-  /* Vyna Brand Colors */
-  --background: hsl(240, 6%, 97%);
-  --foreground: hsl(240, 9%, 9%);
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(240 10% 11%);
   --card: hsl(0 0% 100%);
-  --card-foreground: hsl(240, 9%, 9%);
+  --card-foreground: hsl(240 10% 11%);
   --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(240, 9%, 9%);
-  --primary: hsl(259, 94%, 51%);
+  --popover-foreground: hsl(240 10% 11%);
+  --primary: hsl(214 100% 50%);
   --primary-foreground: hsl(0 0% 98%);
-  --secondary: hsl(240, 5%, 94%);
-  --secondary-foreground: hsl(240, 5%, 41%);
-  --muted: hsl(240, 5%, 94%);
-  --muted-foreground: hsl(240, 4%, 64%);
-  --accent: hsl(191, 100%, 56%);
+  --secondary: hsl(240 4% 95%);
+  --secondary-foreground: hsl(240 6% 10%);
+  --muted: hsl(240 4% 95%);
+  --muted-foreground: hsl(240 4% 46%);
+  --accent: hsl(4 90% 58%);
   --accent-foreground: hsl(0 0% 98%);
-  --destructive: hsl(0, 72%, 51%);
+  --destructive: hsl(0 84% 60%);
   --destructive-foreground: hsl(0 0% 98%);
-  --border: hsl(240, 5%, 84%);
-  --input: hsl(240, 5%, 84%);
-  --ring: hsl(259, 94%, 51%);
-  --chart-1: hsl(259, 94%, 51%);
-  --chart-2: hsl(191, 100%, 56%);
-  --chart-3: hsl(25, 95%, 53%);
-  --chart-4: hsl(142, 76%, 36%);
-  --chart-5: hsl(38, 92%, 50%);
-  --sidebar: hsl(240, 5%, 94%);
-  --sidebar-foreground: hsl(240, 9%, 9%);
-  --sidebar-primary: hsl(259, 94%, 51%);
+  --border: hsl(240 6% 90%);
+  --input: hsl(240 6% 90%);
+  --ring: hsl(214 100% 50%);
+  --chart-1: hsl(214 100% 50%);
+  --chart-2: hsl(159 100% 36%);
+  --chart-3: hsl(42 93% 56%);
+  --chart-4: hsl(147 79% 42%);
+  --chart-5: hsl(341 75% 51%);
+  --sidebar: hsl(240 4% 95%);
+  --sidebar-foreground: hsl(240 10% 11%);
+  --sidebar-primary: hsl(214 100% 50%);
   --sidebar-primary-foreground: hsl(0 0% 98%);
-  --sidebar-accent: hsl(240, 5%, 94%);
-  --sidebar-accent-foreground: hsl(259, 94%, 51%);
-  --sidebar-border: hsl(240, 5%, 84%);
-  --sidebar-ring: hsl(259, 94%, 51%);
+  --sidebar-accent: hsl(240 4% 95%);
+  --sidebar-accent-foreground: hsl(214 100% 50%);
+  --sidebar-border: hsl(240 6% 90%);
+  --sidebar-ring: hsl(214 100% 50%);
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
@@ -54,39 +53,38 @@
 }
 
 .dark {
-  /* Vyna Dark Mode */
-  --background: hsl(240, 10%, 3%);
+  --background: hsl(0 0% 0%);
   --foreground: hsl(200 7% 91%);
-  --card: hsl(240, 10%, 8%);
+  --card: hsl(228 10% 10%);
   --card-foreground: hsl(0 0% 85%);
-  --popover: hsl(240, 10%, 3%);
+  --popover: hsl(0 0% 0%);
   --popover-foreground: hsl(200 7% 91%);
-  --primary: hsl(259, 94%, 51%);
+  --primary: hsl(214 100% 50%);
   --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(240, 10%, 8%);
-  --secondary-foreground: hsl(200 7% 91%);
-  --muted: hsl(240, 10%, 8%);
+  --secondary: hsl(195 15% 95%);
+  --secondary-foreground: hsl(240 10% 11%);
+  --muted: hsl(0 0% 9%);
   --muted-foreground: hsl(210 3% 46%);
-  --accent: hsl(191, 100%, 56%);
+  --accent: hsl(4 90% 58%);
   --accent-foreground: hsl(0 0% 98%);
-  --destructive: hsl(0, 72%, 51%);
+  --destructive: hsl(0 84% 60%);
   --destructive-foreground: hsl(0 0% 100%);
   --border: hsl(210 5% 15%);
   --input: hsl(208 28% 18%);
-  --ring: hsl(259, 94%, 51%);
-  --chart-1: hsl(259, 94%, 51%);
-  --chart-2: hsl(191, 100%, 56%);
-  --chart-3: hsl(25, 95%, 53%);
-  --chart-4: hsl(142, 76%, 36%);
-  --chart-5: hsl(38, 92%, 50%);
-  --sidebar: hsl(240, 10%, 8%);
+  --ring: hsl(214 100% 50%);
+  --chart-1: hsl(214 100% 50%);
+  --chart-2: hsl(159 100% 36%);
+  --chart-3: hsl(42 93% 56%);
+  --chart-4: hsl(147 79% 42%);
+  --chart-5: hsl(341 75% 51%);
+  --sidebar: hsl(228 10% 10%);
   --sidebar-foreground: hsl(0 0% 85%);
-  --sidebar-primary: hsl(259, 94%, 51%);
+  --sidebar-primary: hsl(214 100% 50%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(240, 10%, 8%);
-  --sidebar-accent-foreground: hsl(259, 94%, 51%);
+  --sidebar-accent: hsl(205 70% 8%);
+  --sidebar-accent-foreground: hsl(214 100% 50%);
   --sidebar-border: hsl(206 16% 26%);
-  --sidebar-ring: hsl(259, 94%, 51%);
+  --sidebar-ring: hsl(214 100% 50%);
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
@@ -114,60 +112,12 @@
 }
 
 @layer utilities {
-  /* Vyna Design System Utilities */
-  .vyna-gradient {
-    background: linear-gradient(135deg, hsl(259, 94%, 51%) 0%, hsl(191, 100%, 56%) 100%);
-  }
-  
-  .vyna-gradient-border {
-    background: linear-gradient(135deg, hsl(259, 94%, 51%) 0%, hsl(191, 100%, 56%) 100%);
-    padding: 2px;
-    border-radius: 12px;
-  }
-  
-  .vyna-gradient-text {
-    background: linear-gradient(135deg, hsl(259, 94%, 51%) 0%, hsl(191, 100%, 56%) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  
-  .vyna-shadow {
-    box-shadow: 0 4px 6px rgba(159, 122, 234, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-  }
-  
-  .vyna-shadow-hover {
-    box-shadow: 0 20px 25px rgba(159, 122, 234, 0.15), 0 10px 10px rgba(0, 0, 0, 0.04);
-  }
-  
-  .vyna-glow {
-    animation: vyna-glow 2s ease-in-out infinite alternate;
-  }
-  
-  .neural-pattern {
-    background-image: 
-      radial-gradient(circle at 25% 25%, rgba(159, 122, 234, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 75% 75%, rgba(0, 206, 209, 0.1) 0%, transparent 50%);
-    background-size: 100px 100px, 150px 150px;
-    animation: float 6s ease-in-out infinite;
-  }
-  
-  @keyframes vyna-glow {
-    from { box-shadow: 0 0 20px rgba(159, 122, 234, 0.4); }
-    to { box-shadow: 0 0 30px rgba(159, 122, 234, 0.8), 0 0 40px rgba(0, 206, 209, 0.4); }
-  }
-  
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-  }
-  
   .card-shadow {
-    box-shadow: 0 4px 6px rgba(159, 122, 234, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
   }
   
   .card-shadow-hover {
-    box-shadow: 0 20px 25px rgba(159, 122, 234, 0.15), 0 10px 10px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 8px 25px rgba(0, 122, 255, 0.15);
   }
   
   .safe-area {
