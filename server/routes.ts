@@ -200,6 +200,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // DESIGN SYSTEM PREVIEW
+  app.get("/design-preview", async (req, res) => {
+    try {
+      res.sendFile("design-system-preview-v2.html", { root: "." });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to load preview" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
