@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Compass, Zap, Sparkles, LayoutGrid, Layers3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBounties } from "@/hooks/use-bounties";
@@ -16,7 +16,19 @@ export default function Home() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('landscape');
   const [currentVerticalIndex, setCurrentVerticalIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
   const { data: bounties, isLoading } = useBounties();
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const handleExpandBounty = (bounty: Bounty) => {
     setSelectedBounty(bounty);
@@ -85,11 +97,11 @@ export default function Home() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentVerticalIndex}
-                initial={{ y: window.innerHeight }}
-                animate={{ y: 0 }}
-                exit={{ y: -window.innerHeight }}
+                initial={{ y: isMobile ? 0 : window.innerHeight, opacity: isMobile ? 0 : 1 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: isMobile ? 0 : -window.innerHeight, opacity: isMobile ? 0 : 1 }}
                 transition={{ 
-                  duration: 0.4, 
+                  duration: isMobile ? 0.2 : 0.4, 
                   ease: "easeInOut",
                   type: "tween"
                 }}
@@ -104,7 +116,6 @@ export default function Home() {
                   }
                 }}
                 className="absolute inset-0"
-                style={{ willChange: 'transform' }}
               >
                 <VerticalCard 
                   bounty={bounties[currentVerticalIndex]} 
@@ -137,9 +148,9 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-4">
             {/* Hero Section */}
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
+              initial={isMobile ? { opacity: 0 } : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: isMobile ? 0.2 : 0.6 }}
               className="text-center mb-12 pt-8"
             >
               <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full glass mb-6">
@@ -189,16 +200,15 @@ export default function Home() {
                   {bounties?.map((bounty, index) => (
                     <motion.div
                       key={bounty.id}
-                      initial={{ opacity: 0, y: 30 }}
+                      initial={isMobile ? { opacity: 0 } : { opacity: 0, y: 30 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
+                      exit={{ opacity: 0, y: isMobile ? 0 : -20 }}
                       transition={{
-                        duration: 0.5,
-                        delay: index * 0.1,
+                        duration: isMobile ? 0.2 : 0.5,
+                        delay: isMobile ? 0 : index * 0.05,
                         ease: [0.25, 0.46, 0.45, 0.94],
                         type: "tween"
                       }}
-                      style={{ willChange: 'transform, opacity' }}
                     >
                       <FeedCard bounty={bounty} onExpand={handleExpandBounty} />
                     </motion.div>

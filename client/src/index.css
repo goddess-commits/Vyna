@@ -126,31 +126,38 @@
     -webkit-backdrop-filter: var(--glass-blur) saturate(180%);
     border: 1px solid var(--glass-border);
     /* Performance optimization */
-    will-change: backdrop-filter;
     transform: translateZ(0);
     -webkit-transform: translateZ(0);
+  }
+  
+  /* Lighter glass effects on mobile for better performance */
+  @media (max-width: 768px) {
+    .glass {
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      background: var(--glass-bg);
+    }
   }
   
   /* Reduced backdrop filter for users with reduced motion preference */
   @media (prefers-reduced-motion: reduce) {
     .glass {
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
   }
   
   .glass-hover {
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    will-change: transform;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
   
   .glass-hover:hover {
-    transform: translateY(-6px) translateZ(0);
+    transform: translateY(-4px) translateZ(0);
     box-shadow: var(--shadow-lg);
   }
   
-  /* Disable hover effects for reduced motion */
-  @media (prefers-reduced-motion: reduce) {
+  /* Disable hover effects on mobile and reduced motion */
+  @media (max-width: 768px), (prefers-reduced-motion: reduce) {
     .glass-hover:hover {
       transform: none;
     }
@@ -187,19 +194,14 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   
-  /* Backdrop Blur */
-  .backdrop-blur-xl {
-    backdrop-filter: blur(24px);
-  }
-  
   /* Animated Background Orbs - Performance Optimized */
   .animated-bg-orb {
     position: fixed;
     border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.25;
+    filter: blur(60px);
+    opacity: 0.2;
     pointer-events: none;
-    animation: float-orbs 25s infinite ease-in-out;
+    animation: float-orbs 30s infinite ease-in-out;
     /* Performance optimizations */
     will-change: transform;
     transform: translateZ(0);
@@ -207,12 +209,21 @@
     contain: layout style paint;
   }
   
+  /* Completely disable orbs on mobile for performance */
+  @media (max-width: 768px) {
+    .animated-bg-orb {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+    }
+  }
+  
   /* Reduce effects for users who prefer reduced motion */
   @media (prefers-reduced-motion: reduce) {
     .animated-bg-orb {
       animation: none;
-      filter: blur(40px);
-      opacity: 0.15;
+      filter: blur(30px);
+      opacity: 0.1;
     }
   }
   
@@ -230,15 +241,35 @@
   
   /* Optimize backdrop blur performance */
   .backdrop-blur-xl {
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    will-change: backdrop-filter;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transform: translateZ(0);
+  }
+  
+  /* Lighter blur on mobile */
+  @media (max-width: 768px) {
+    .backdrop-blur-xl {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
   }
   
   @media (prefers-reduced-motion: reduce) {
     .backdrop-blur-xl {
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  }
+  
+  /* Mobile-specific scrolling optimizations */
+  @media (max-width: 768px) {
+    body {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    
+    * {
+      -webkit-tap-highlight-color: transparent;
     }
   }
 }
