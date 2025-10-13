@@ -49,9 +49,8 @@ The application includes comprehensive performance optimizations for smooth scro
 
 #### CSS Performance
 - **GPU Acceleration**: `transform: translateZ(0)` on glass effects and animated elements
-- **will-change Hints**: Applied to backdrop-filter, transform properties for optimized rendering
 - **CSS Containment**: `contain: layout style paint` on animated orbs container
-- **Optimized Blur**: Reduced animated orb blur from 100px to 80px, opacity from 0.3 to 0.25
+- **Optimized Blur**: Reduced animated orb blur from 100px to 60px, opacity from 0.3 to 0.2
 - **3D Transforms**: Using `translate3d` instead of `translate` for hardware acceleration
 
 #### Animation Optimizations
@@ -59,10 +58,28 @@ The application includes comprehensive performance optimizations for smooth scro
 - **Memoized Calculations**: Timer updates in vertical card use `useMemo` to prevent unnecessary re-renders
 - **Efficient Transitions**: 300-400ms transitions with optimized easing curves
 
+#### Mobile-Specific Optimizations (≤768px)
+- **Disabled Background Orbs**: Completely hidden on mobile with `display: none !important`
+- **Lighter Glass Effects**: Reduced blur from 20px to 12px, saturate from 180% to 150%
+- **Simplified Animations**: 
+  - Opacity-only transitions (no y-transform)
+  - Faster duration (0.2s vs 0.5s)
+  - No stagger delays for instant responsiveness
+- **Touch Optimizations**:
+  - `-webkit-overflow-scrolling: touch` for iOS momentum scrolling
+  - `overscroll-behavior-y: contain` to prevent bounce
+  - Disabled tap highlights with `-webkit-tap-highlight-color: transparent`
+- **Lighter Backdrop Blur**: Reduced to 10px on mobile for better performance
+
+#### Desktop Optimizations (>768px)
+- **Visible Orbs**: Lighter effects with blur(60px) and opacity(0.2)
+- **Full Animations**: Complete y-transform animations with stagger delays
+- **Enhanced Glass**: Full blur(20px) saturate(180%) for premium look
+
 #### Accessibility & Performance
 - **Reduced Motion Support**: `@media (prefers-reduced-motion: reduce)` queries that:
   - Disable animated orb movements
-  - Reduce blur effects (40px for orbs, 12px for glass)
+  - Reduce blur effects (30px for orbs, 8px for glass)
   - Remove hover transform effects
   - Switch from smooth to instant scroll behavior
 - **Smooth Scrolling**: Enhanced with `scroll-behavior: smooth` and performance optimizations
