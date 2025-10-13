@@ -204,7 +204,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
       variants={overlayVariants}
       initial="hidden"
       animate="visible"
@@ -212,42 +212,42 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
       onClick={onClose}
       data-testid="add-bounty-modal"
     >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-xl" />
+      {/* Glass Backdrop */}
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-2xl" />
       
       {/* Modal */}
       <motion.div
-        className="relative w-[90vw] max-w-lg bg-background border border-border rounded-lg shadow-lg z-10"
+        className="relative w-full max-w-2xl glass rounded-[24px] shadow-2xl border border-white/10 z-10"
         variants={modalVariants}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-4">
+        <div className="p-6">
           {/* Header */}
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-muted rounded-md flex items-center justify-center">
-                <Trophy className="h-3 w-3 text-muted-foreground" />
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 gradient-primary rounded-full flex items-center justify-center">
+                <Trophy className="h-5 w-5 text-white" />
               </div>
-              <h2 className="text-lg font-medium text-foreground">Create New Bounty</h2>
+              <h2 className="text-2xl font-bold text-foreground">Create New Bounty</h2>
             </div>
             <Button
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="w-6 h-6 rounded-md hover:bg-muted"
+              className="w-10 h-10 rounded-full glass-hover"
               data-testid="button-close-modal"
             >
-              <X className="h-3 w-3 text-muted-foreground" />
+              <X className="h-5 w-5" />
             </Button>
           </div>
 
           {/* Progress Stepper */}
-          <div className="mb-6">
+          <div className="mb-8">
             <div className="flex items-center justify-between relative">
               {/* Progress Line */}
-              <div className="absolute top-3 left-0 right-0 h-px bg-border">
+              <div className="absolute top-4 left-0 right-0 h-0.5 bg-white/10">
                 <div 
-                  className="h-full bg-green-500 transition-all duration-500 ease-out"
+                  className="h-full gradient-primary transition-all duration-500 ease-out"
                   style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
                 />
               </div>
@@ -261,22 +261,22 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                 return (
                   <div key={step.number} className="flex flex-col items-center relative z-10">
                     <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center border transition-all duration-300 ${
+                      className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
                         isCompleted
-                          ? 'bg-green-500 border-green-500 text-white'
+                          ? 'gradient-primary text-white border-transparent'
                           : isCurrent
-                          ? 'bg-background border-green-500 text-green-500'
-                          : 'bg-background border-border text-muted-foreground'
+                          ? 'glass border-primary text-primary'
+                          : 'glass border-white/20 text-muted-foreground'
                       }`}
                     >
                       {isCompleted ? (
-                        <Check className="h-3 w-3" />
+                        <Check className="h-4 w-4" />
                       ) : (
-                        <IconComponent className="h-3 w-3" />
+                        <IconComponent className="h-4 w-4" />
                       )}
                     </div>
-                    <span className={`text-xs mt-1 transition-colors ${
-                      isCurrent ? 'text-green-500 font-medium' : 'text-muted-foreground'
+                    <span className={`text-xs mt-2 font-medium transition-colors ${
+                      isCurrent ? 'text-primary' : 'text-muted-foreground'
                     }`}>
                       {step.title}
                     </span>
@@ -575,43 +575,43 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                   </div>
 
                   {/* Summary */}
-                  <div className="mt-4 p-3 border border-border rounded-md">
-                    <h4 className="text-sm font-medium text-foreground mb-2">Bounty Summary</h4>
-                    <div className="space-y-1 text-xs">
+                  <div className="mt-6 glass rounded-[16px] p-5 border border-white/10">
+                    <h4 className="text-base font-bold text-foreground mb-4">Bounty Summary</h4>
+                    <div className="space-y-3 text-sm">
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Title:</span>
-                        <span className="text-foreground">{title || 'Not set'}</span>
+                        <span className="text-foreground font-medium">{title || 'Not set'}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Brand:</span>
-                        <span className="text-foreground">{brandName || 'Not set'}</span>
+                        <span className="text-foreground font-medium">{brandName || 'Not set'}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Prize Pool:</span>
-                        <span className="text-foreground font-medium">
+                        <span className="text-primary font-bold">
                           {prizePool ? `$${prizePool}` : 'Not set'}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Fees:</span>
                         <div className="flex items-center gap-2">
-                          <span className="bg-green-600 text-white px-1.5 py-0.5 rounded-full text-xs">
+                          <span className="gradient-primary text-white px-2 py-1 rounded-full text-xs font-bold">
                             5%
                           </span>
-                          <span className="text-foreground">
+                          <span className="text-foreground font-medium">
                             {prizePool ? `$${(parseFloat(prizePool) * 0.05).toFixed(2)}` : 'Not set'}
                           </span>
                         </div>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Total:</span>
-                        <span className="text-foreground font-medium">
+                      <div className="flex justify-between pt-2 border-t border-white/10">
+                        <span className="text-foreground font-semibold">Total:</span>
+                        <span className="text-foreground font-bold text-lg">
                           {prizePool ? `$${(parseFloat(prizePool) * 1.05).toFixed(2)}` : 'Not set'}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Expires:</span>
-                        <span className="text-foreground">
+                        <span className="text-foreground font-medium">
                           {expiryDate ? new Date(expiryDate).toLocaleDateString() : 'Not set'}
                         </span>
                       </div>
@@ -623,12 +623,12 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
           </div>
 
           {/* Navigation Buttons */}
-          <div className="flex gap-2 pt-4 border-t border-border">
+          <div className="flex gap-3 pt-6 border-t border-white/10">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={onClose}
-              className="px-3 text-xs"
+              className="px-6"
               data-testid="button-cancel"
             >
               Cancel
@@ -639,12 +639,12 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
             {currentStep > 1 && (
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 onClick={handlePrevious}
-                className="px-3 text-xs"
+                className="px-6"
                 data-testid="button-previous"
               >
-                <ChevronLeft className="h-3 w-3 mr-1" />
+                <ChevronLeft className="h-4 w-4 mr-2" />
                 Previous
               </Button>
             )}
@@ -653,18 +653,18 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
               <Button
                 type="button"
                 onClick={handleNext}
-                className="px-3 text-xs bg-foreground text-background hover:bg-foreground/90"
+                className="px-8 gradient-primary"
                 data-testid="button-next"
               >
                 Next
-                <ChevronRight className="h-3 w-3 ml-1" />
+                <ChevronRight className="h-4 w-4 ml-2" />
               </Button>
             ) : (
               <Button
                 type="button"
                 onClick={handleSubmit}
                 disabled={createBounty.isPending}
-                className="px-3 text-xs bg-foreground text-background hover:bg-foreground/90"
+                className="px-8 gradient-primary"
                 data-testid="button-create"
               >
                 {createBounty.isPending ? "Creating..." : "Create Bounty"}
