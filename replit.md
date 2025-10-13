@@ -1,12 +1,48 @@
-# Social Feed Application
+# Vyna: AI UGC Ads Platform
 
 ## Overview
 
-This is a full-stack social media feed application built with React, Express, and PostgreSQL. The application allows users to view, create, and interact with social media posts (cards) in a modern, responsive interface. It features a clean design with smooth animations and real-time interactions.
+This is a full-stack social media feed application built with React, Express, and PostgreSQL. Vyna helps brands grow customer conversion with AI-powered UGC (User Generated Content) ads through engaging bounty campaigns. The application features a minimalist modern glass morphism design with ultra-transparent effects, animated backgrounds, and smooth interactions.
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+## Design System
+
+### Glass Morphism Aesthetic
+- **Visual Style**: Ultra-transparent glass effects with 40% opacity backgrounds
+- **Backdrop Effects**: Blur effects for depth and modern feel
+- **Border Accents**: Subtle white borders at 10% opacity for definition
+- **Rounded Corners**: 20-24px border radius for soft, modern appearance
+
+### Color Palette
+- **Primary**: Violet (#8B5CF6) - Used for CTAs, active states, gradients
+- **Accent**: Cyan (#06B6D4) - Used for secondary accents and gradients
+- **Neutral**: Slate color scale for backgrounds and text
+- **Gradients**: 
+  - Primary gradient: Violet to Cyan for main actions
+  - Accent gradient: Violet/Cyan combinations for visual interest
+
+### Typography
+- **Headings**: Space Grotesk (bold, modern, geometric)
+- **Body Text**: Inter (clean, highly readable)
+- **Font Weights**: 
+  - Headings: 700 (bold)
+  - Body: 400 (regular), 600 (semibold)
+
+### Animated Elements
+- **Background Orbs**: Three floating gradient orbs that slowly animate for visual depth
+- **Transitions**: Smooth 300-400ms transitions with custom easing curves
+- **Hover Effects**: Scale and opacity changes on interactive elements
+- **Modal Animations**: Scale and fade animations for modals and overlays
+
+### Component Styling Patterns
+- **Glass Cards**: `backdrop-blur-xl bg-white/40 dark:bg-slate-900/40 border border-white/10`
+- **Primary Buttons**: Violet gradient with white text and hover opacity
+- **Secondary Buttons**: Glass effect with hover background
+- **Inputs**: Glass containers with subtle borders
+- **Modals**: Large glass containers with heavy backdrop blur
 
 ## System Architecture
 
