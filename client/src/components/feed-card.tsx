@@ -10,7 +10,6 @@ import type { Bounty } from "@shared/schema";
 
 // Helper functions for video URL parsing
 const getYouTubeVideoId = (url: string): string => {
-  // Handle multiple YouTube URL formats including live streams
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|live\/)([^#&?]*).*/;
   const match = url.match(regExp);
   return (match && match[2].length === 11) ? match[2] : '';
@@ -77,31 +76,30 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
 
   return (
     <motion.div
-      className="bg-card rounded-xl shadow-sm border border-border relative overflow-hidden group cursor-pointer"
+      className="glass rounded-[20px] border border-border relative overflow-hidden group cursor-pointer glass-hover"
       whileHover={{
-        y: -2,
-        boxShadow: "0 8px 25px rgba(0, 122, 255, 0.15)",
+        y: -6,
       }}
       transition={{
-        duration: 0.3,
-        ease: [0.25, 0.46, 0.45, 0.94],
+        duration: 0.4,
+        ease: [0.4, 0, 0.2, 1],
       }}
       data-testid={`bounty-${bounty.id}`}
     >
       {/* Delete Menu */}
-      <div className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className="w-8 h-8 bg-background/80 backdrop-blur-sm hover:bg-background/90"
+              className="w-8 h-8 glass hover:bg-primary/10"
               data-testid={`button-menu-${bounty.id}`}
             >
               <MoreVertical className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="glass">
             <DropdownMenuItem
               className="text-red-600 focus:text-red-600"
               onClick={() => setIsDeleteDialogOpen(true)}
@@ -114,9 +112,9 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         </DropdownMenu>
       </div>
 
-      {/* Video Section - With Padding */}
-      <div className="p-3">
-        <div className="aspect-video bg-gradient-to-br from-primary to-accent rounded-lg overflow-hidden relative">
+      {/* Video Section */}
+      <div className="p-4">
+        <div className="aspect-video gradient-accent rounded-[16px] overflow-hidden relative">
         {bounty.videoUrl ? (
           <div className="w-full h-full relative">
             {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') || bounty.videoUrl.includes('youtube.com/live') ? (
@@ -163,13 +161,15 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
             </div>
           </motion.div>
         )}
-        <div className="absolute top-2 left-2 bg-black/50 text-white px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1">
+        
+        {/* Time Left - Glass Badge */}
+        <div className="absolute top-3 left-3 glass bg-black/30 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <Clock className="h-3 w-3" />
           {timeLeft(bounty.expiryDate)}
         </div>
         
-        {/* Brand Name and Logo - Top Right */}
-        <div className="absolute top-2 right-2 bg-black/50 text-white px-2 py-1 rounded-md text-xs font-medium flex items-center gap-2">
+        {/* Brand - Glass Badge */}
+        <div className="absolute top-3 right-3 glass bg-black/30 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2">
           <span data-testid={`text-brand-${bounty.id}`}>{bounty.brandName}</span>
           <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
             {bounty.brandLogo ? (
@@ -180,53 +180,52 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
           </div>
         </div>
 
-        {/* Participants Count - Bottom Left */}
-        <div className="absolute bottom-2 left-2 bg-black/50 text-white px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1">
+        {/* Participants - Glass Badge */}
+        <div className="absolute bottom-3 left-3 glass bg-black/30 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <Users className="h-3 w-3" />
           <span data-testid={`text-participants-${bounty.id}`}>
             {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
           </span>
         </div>
 
-
         </div>
       </div>
 
-      {/* Content Section Below Video */}
-      <div className="p-4 pt-1 flex gap-4">
-        {/* Left: Title and Description (3/4) */}
+      {/* Content Section */}
+      <div className="px-4 pb-4 pt-0 flex gap-4">
+        {/* Left: Title and Description */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-foreground text-lg leading-tight line-clamp-1 mb-2 h-7 tracking-tight" data-testid={`text-title-${bounty.id}`}>
+          <h3 className="font-semibold text-foreground text-lg leading-tight line-clamp-1 mb-2" data-testid={`text-title-${bounty.id}`}>
             {bounty.title}
           </h3>
-          <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2 h-10" data-testid={`text-description-${bounty.id}`}>
+          <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2" data-testid={`text-description-${bounty.id}`}>
             {bounty.description}
           </p>
         </div>
 
-        {/* Right: Prize Pool and Button (1/4) */}
-        <div className="w-1/4 flex flex-col gap-2 items-end">
-          {/* Prize Pool */}
-          <div className="bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
+        {/* Right: Prize and Button */}
+        <div className="flex flex-col gap-2 items-end">
+          {/* Prize Pool - Gradient Badge */}
+          <div className="gradient-accent px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 text-white">
             <DollarSign className="h-3 w-3" />
-            <span data-testid={`text-prize-${bounty.id}`}>${bounty.prizePool}</span>
+            <span data-testid={`text-prize-${bounty.id}`}>{bounty.prizePool}</span>
           </div>
 
-          {/* Start Bounty Button */}
+          {/* Start Button - Gradient */}
           <Button
             onClick={handleExpand}
             size="sm"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 text-xs font-medium w-full"
+            className="gradient-primary text-white hover:opacity-90 transition-all duration-200 text-xs font-semibold rounded-full px-4"
             data-testid={`button-expand-${bounty.id}`}
           >
-            Start Bounty
+            Start
           </Button>
         </div>
       </div>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="glass">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Bounty</AlertDialogTitle>
             <AlertDialogDescription>
@@ -234,7 +233,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="glass-hover">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-red-600 hover:bg-red-700"

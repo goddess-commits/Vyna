@@ -36,7 +36,7 @@ export default function Home() {
 
   const handleToggleViewMode = () => {
     setViewMode(viewMode === 'landscape' ? 'vertical' : 'landscape');
-    setCurrentVerticalIndex(0); // Reset to first card when switching modes
+    setCurrentVerticalIndex(0);
   };
 
   const handleSwipeUp = () => {
@@ -52,10 +52,35 @@ export default function Home() {
   };
 
   return (
-    <div className={`min-h-screen bg-background ${viewMode === 'vertical' ? 'overflow-hidden' : ''}`}>
+    <div className={`min-h-screen bg-background relative ${viewMode === 'vertical' ? 'overflow-hidden' : ''}`}>
+      {/* Animated Background Orbs */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div 
+          className="animated-bg-orb w-[500px] h-[500px] top-[-10%] right-[-10%]"
+          style={{ 
+            background: 'hsl(258 90% 66%)',
+            animationDelay: '0s' 
+          }}
+        />
+        <div 
+          className="animated-bg-orb w-[400px] h-[400px] bottom-[-10%] left-[-10%]"
+          style={{ 
+            background: 'hsl(189 94% 43%)',
+            animationDelay: '-8s' 
+          }}
+        />
+        <div 
+          className="animated-bg-orb w-[350px] h-[350px] top-[40%] left-[40%]"
+          style={{ 
+            background: 'hsl(258 90% 76%)',
+            animationDelay: '-16s' 
+          }}
+        />
+      </div>
+
       {viewMode === 'vertical' ? (
         /* Vertical TikTok-style View */
-        <div className="relative h-screen w-full overflow-hidden">
+        <div className="relative h-screen w-full overflow-hidden z-10">
           {!isLoading && bounties && bounties.length > 0 && (
             <AnimatePresence mode="wait">
               <motion.div
@@ -93,7 +118,7 @@ export default function Home() {
                   onClick={() => setCurrentVerticalIndex(index)}
                   className={`w-1 h-8 rounded-full transition-all duration-300 ${ 
                     index === currentVerticalIndex 
-                      ? 'bg-white' 
+                      ? 'bg-primary' 
                       : 'bg-white/40'
                   }`}
                 />
@@ -103,8 +128,27 @@ export default function Home() {
         </div>
       ) : (
         /* Landscape Grid View */
-        <main className="pt-6 pb-24 safe-area">
-          <div className="max-w-4xl mx-auto px-4">
+        <main className="relative pt-6 pb-24 safe-area z-10">
+          <div className="max-w-7xl mx-auto px-4">
+            {/* Hero Section */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-center mb-12 pt-8"
+            >
+              <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full glass mb-6">
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span className="text-sm font-semibold text-primary">AI-Powered UGC Campaigns</span>
+              </div>
+              <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                Grow customer conversion<br />
+                with <span className="gradient-text">AI UGC ads</span>
+              </h1>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
+                Create engaging user-generated content campaigns that drive real results
+              </p>
+            </motion.div>
 
             {/* Feed Grid */}
             {isLoading ? (
@@ -112,7 +156,7 @@ export default function Home() {
                 {[...Array(6)].map((_, i) => (
                   <div
                     key={i}
-                    className="bg-card rounded-xl border border-border overflow-hidden animate-pulse"
+                    className="glass rounded-[20px] overflow-hidden animate-pulse"
                   >
                     <div className="p-3 pt-3">
                       <div className="aspect-video bg-muted rounded-lg relative">
@@ -140,7 +184,7 @@ export default function Home() {
                   {bounties?.map((bounty, index) => (
                     <motion.div
                       key={bounty.id}
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={{ opacity: 0, y: 30 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -20 }}
                       transition={{
@@ -166,14 +210,14 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-card/80 backdrop-blur-xl border-t border-border z-50">
-        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+      {/* Bottom Navigation - Glass Effect */}
+      <nav className="fixed bottom-0 left-0 right-0 glass border-t border-border z-50">
+        <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="icon"
-              className="w-10 h-10 rounded-full bg-secondary hover:bg-muted"
+              className="w-12 h-12 rounded-full glass-hover"
               data-testid="button-search"
             >
               <Compass className="h-5 w-5 text-muted-foreground" />
@@ -184,10 +228,10 @@ export default function Home() {
               onClick={handleToggleViewMode}
               variant="ghost"
               size="icon"
-              className={`w-10 h-10 rounded-full transition-all duration-300 ${
+              className={`w-12 h-12 rounded-full glass-hover transition-all duration-300 ${
                 viewMode === 'vertical' 
-                  ? 'bg-primary text-primary-foreground' 
-                  : 'bg-secondary hover:bg-muted text-muted-foreground'
+                  ? 'gradient-primary text-white' 
+                  : 'text-muted-foreground'
               }`}
               data-testid="button-view-toggle"
             >
@@ -202,7 +246,7 @@ export default function Home() {
           <Button
             onClick={handleAddBounty}
             size="icon"
-            className="w-14 h-14 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all duration-300 shadow-lg"
+            className="w-16 h-16 rounded-full gradient-primary text-white hover:scale-105 transition-all duration-300 shadow-lg"
             data-testid="button-add-bounty"
           >
             <Sparkles className="h-6 w-6" />
@@ -211,7 +255,7 @@ export default function Home() {
           <Button
             variant="ghost"
             size="icon"
-            className="w-10 h-10 rounded-full bg-secondary hover:bg-muted"
+            className="w-12 h-12 rounded-full glass-hover"
             data-testid="button-notifications"
           >
             <Zap className="h-5 w-5 text-muted-foreground" />
