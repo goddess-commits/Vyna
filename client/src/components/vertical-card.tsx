@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Clock, Users, DollarSign, Trophy, Play, Coins, Crown, Timer, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
@@ -44,6 +44,15 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
   const handleExpand = () => {
     onExpand(bounty);
   };
+
+  // Memoize time calculations to prevent unnecessary recalculations
+  const timeRemaining = useMemo(() => {
+    return timeLeft(bounty.expiryDate, currentTime);
+  }, [bounty.expiryDate, currentTime]);
+
+  const daysLeft = useMemo(() => {
+    return timeRemaining.split(':')[0];
+  }, [timeRemaining]);
 
   return (
     <div className="relative w-full h-screen bg-black overflow-hidden select-none">
@@ -99,7 +108,7 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
       {/* Top Left - Timer (Glass) */}
       <div className="absolute top-8 left-6 glass bg-black/40 text-white px-4 py-2.5 rounded-full flex items-center gap-2">
         <Clock className="h-4 w-4" />
-        <span className="text-sm font-semibold font-mono">{timeLeft(bounty.expiryDate, currentTime)}</span>
+        <span className="text-sm font-semibold font-mono">{timeRemaining}</span>
       </div>
 
       {/* Top Right - Brand (Glass) */}
@@ -166,7 +175,7 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
             <Timer className="h-6 w-6 text-white" />
           </div>
           <span className="text-white text-xs mt-2 font-bold text-center leading-tight">
-            {timeLeft(bounty.expiryDate, currentTime).split(':')[0]}d
+            {daysLeft}d
           </span>
         </motion.button>
       </div>
@@ -193,7 +202,7 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
             <div className="glass bg-white/10 border border-white/20 px-3 py-1.5 rounded-full flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-white" />
               <span className="text-xs font-semibold text-white">
-                {timeLeft(bounty.expiryDate, currentTime).split(':')[0]}d left
+                {daysLeft}d left
               </span>
             </div>
           </div>

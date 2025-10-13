@@ -53,27 +53,27 @@ export default function Home() {
 
   return (
     <div className={`min-h-screen bg-background relative ${viewMode === 'vertical' ? 'overflow-hidden' : ''}`}>
-      {/* Animated Background Orbs */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+      {/* Animated Background Orbs - Performance Optimized */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: 'layout style paint' }}>
         <div 
           className="animated-bg-orb w-[500px] h-[500px] top-[-10%] right-[-10%]"
           style={{ 
             background: 'hsl(258 90% 66%)',
-            animationDelay: '0s' 
+            animationDelay: '0s'
           }}
         />
         <div 
           className="animated-bg-orb w-[400px] h-[400px] bottom-[-10%] left-[-10%]"
           style={{ 
             background: 'hsl(189 94% 43%)',
-            animationDelay: '-8s' 
+            animationDelay: '-8s'
           }}
         />
         <div 
           className="animated-bg-orb w-[350px] h-[350px] top-[40%] left-[40%]"
           style={{ 
             background: 'hsl(258 90% 76%)',
-            animationDelay: '-16s' 
+            animationDelay: '-16s'
           }}
         />
       </div>
@@ -88,7 +88,11 @@ export default function Home() {
                 initial={{ y: window.innerHeight }}
                 animate={{ y: 0 }}
                 exit={{ y: -window.innerHeight }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
+                transition={{ 
+                  duration: 0.4, 
+                  ease: "easeInOut",
+                  type: "tween"
+                }}
                 drag="y"
                 dragConstraints={{ top: 0, bottom: 0 }}
                 dragElastic={0.1}
@@ -100,6 +104,7 @@ export default function Home() {
                   }
                 }}
                 className="absolute inset-0"
+                style={{ willChange: 'transform' }}
               >
                 <VerticalCard 
                   bounty={bounties[currentVerticalIndex]} 
@@ -191,7 +196,9 @@ export default function Home() {
                         duration: 0.5,
                         delay: index * 0.1,
                         ease: [0.25, 0.46, 0.45, 0.94],
+                        type: "tween"
                       }}
+                      style={{ willChange: 'transform, opacity' }}
                     >
                       <FeedCard bounty={bounty} onExpand={handleExpandBounty} />
                     </motion.div>

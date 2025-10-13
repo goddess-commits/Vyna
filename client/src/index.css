@@ -99,6 +99,16 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     letter-spacing: -0.01em;
+    /* Optimize scrolling performance */
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+  
+  /* Smooth scrolling for reduced motion users - instant instead */
+  @media (prefers-reduced-motion: reduce) {
+    body {
+      scroll-behavior: auto;
+    }
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -109,21 +119,41 @@
 }
 
 @layer utilities {
-  /* Glass Morphism Effects */
+  /* Glass Morphism Effects - Optimized for performance */
   .glass {
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur) saturate(180%);
     -webkit-backdrop-filter: var(--glass-blur) saturate(180%);
     border: 1px solid var(--glass-border);
+    /* Performance optimization */
+    will-change: backdrop-filter;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+  }
+  
+  /* Reduced backdrop filter for users with reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    .glass {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
   }
   
   .glass-hover {
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
   }
   
   .glass-hover:hover {
-    transform: translateY(-6px);
+    transform: translateY(-6px) translateZ(0);
     box-shadow: var(--shadow-lg);
+  }
+  
+  /* Disable hover effects for reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .glass-hover:hover {
+      transform: none;
+    }
   }
   
   /* Gradient Text */
@@ -162,19 +192,53 @@
     backdrop-filter: blur(24px);
   }
   
-  /* Animated Background Orbs */
+  /* Animated Background Orbs - Performance Optimized */
   .animated-bg-orb {
     position: fixed;
     border-radius: 50%;
-    filter: blur(100px);
-    opacity: 0.3;
+    filter: blur(80px);
+    opacity: 0.25;
     pointer-events: none;
     animation: float-orbs 25s infinite ease-in-out;
+    /* Performance optimizations */
+    will-change: transform;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    contain: layout style paint;
+  }
+  
+  /* Reduce effects for users who prefer reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .animated-bg-orb {
+      animation: none;
+      filter: blur(40px);
+      opacity: 0.15;
+    }
   }
   
   @keyframes float-orbs {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    33% { transform: translate(40px, -60px) scale(1.15); }
-    66% { transform: translate(-30px, 40px) scale(0.9); }
+    0%, 100% { 
+      transform: translate3d(0, 0, 0) scale(1); 
+    }
+    33% { 
+      transform: translate3d(40px, -60px, 0) scale(1.15); 
+    }
+    66% { 
+      transform: translate3d(-30px, 40px, 0) scale(0.9); 
+    }
+  }
+  
+  /* Optimize backdrop blur performance */
+  .backdrop-blur-xl {
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    will-change: backdrop-filter;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .backdrop-blur-xl {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
   }
 }
