@@ -6,7 +6,6 @@ import type { Bounty } from "@shared/schema";
 
 // Helper functions for video URL parsing
 const getYouTubeVideoId = (url: string): string => {
-  // Handle multiple YouTube URL formats including live streams
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|live\/)([^#&?]*).*/;
   const match = url.match(regExp);
   return (match && match[2].length === 11) ? match[2] : '';
@@ -73,14 +72,14 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
                 onLoadedData={(e) => {
                   const video = e.target as HTMLVideoElement;
                   video.play().catch(() => {
-                    // Autoplay failed, that's ok - user can tap to play
+                    // Autoplay failed
                   });
                 }}
               />
             )}
           </div>
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+          <div className="w-full h-full gradient-accent flex items-center justify-center">
             <motion.div 
               className="text-center text-white"
               whileHover={{ scale: 1.05 }}
@@ -94,40 +93,39 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
         )}
       </div>
 
-      {/* Overlay Gradient */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/50" />
+      {/* Glass Overlay Gradient */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/60" />
 
-      {/* Top Overlay - Timer */}
-      <div className="absolute top-6 left-4 bg-black/60 text-white px-3 py-2 rounded-full flex items-center gap-2">
+      {/* Top Left - Timer (Glass) */}
+      <div className="absolute top-8 left-6 glass bg-black/40 text-white px-4 py-2.5 rounded-full flex items-center gap-2">
         <Clock className="h-4 w-4" />
-        <span className="text-sm font-mono">{timeLeft(bounty.expiryDate, currentTime)}</span>
+        <span className="text-sm font-semibold font-mono">{timeLeft(bounty.expiryDate, currentTime)}</span>
       </div>
 
-      {/* Top Right - Brand */}
-      <div className="absolute top-6 right-4 bg-black/60 text-white px-3 py-2 rounded-full flex items-center gap-2">
-        <span className="text-sm font-medium">{bounty.brandName}</span>
-        <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+      {/* Top Right - Brand (Glass) */}
+      <div className="absolute top-8 right-6 glass bg-black/40 text-white px-4 py-2.5 rounded-full flex items-center gap-2">
+        <span className="text-sm font-semibold">{bounty.brandName}</span>
+        <div className="w-6 h-6 gradient-primary rounded-full flex items-center justify-center flex-shrink-0">
           {bounty.brandLogo ? (
             <img src={bounty.brandLogo} alt={bounty.brandName} className="w-full h-full rounded-full object-cover" />
           ) : (
-            <Trophy className="h-3 w-3 text-primary-foreground" />
+            <Trophy className="h-3 w-3 text-white" />
           )}
         </div>
       </div>
 
-      {/* Right Side Actions - Premium Bounty Focused */}
-      <div className="absolute right-4 bottom-32 flex flex-col items-center gap-5">
-        {/* Start Bounty Button */}
+      {/* Right Side Actions - Glass Buttons */}
+      <div className="absolute right-6 bottom-32 flex flex-col items-center gap-5">
+        {/* Start Button */}
         <motion.button
           className="flex flex-col items-center group"
           whileTap={{ scale: 0.9 }}
           whileHover={{ scale: 1.05 }}
           onClick={handleExpand}
         >
-          <div className="w-16 h-16 bg-gradient-to-br from-primary via-primary to-blue-600 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/20 relative overflow-hidden">
+          <div className="w-16 h-16 gradient-primary rounded-full flex items-center justify-center shadow-xl border border-white/20 relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
             <Play className="h-8 w-8 text-white relative z-10 ml-0.5" />
-            <div className="absolute inset-0 rounded-full bg-white/0 group-hover:bg-white/10 transition-all duration-300" />
           </div>
           <span className="text-white text-xs mt-2 font-bold tracking-wide">START</span>
         </motion.button>
@@ -138,12 +136,10 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
           whileTap={{ scale: 0.9 }}
           whileHover={{ scale: 1.05 }}
         >
-          <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 via-green-500 to-green-600 rounded-full flex items-center justify-center shadow-xl border border-white/20 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
-            <Coins className="h-6 w-6 text-white relative z-10" />
-            <div className="absolute top-1 right-1 w-2 h-2 bg-yellow-400 rounded-full opacity-80" />
+          <div className="w-14 h-14 glass bg-black/40 rounded-full flex items-center justify-center shadow-xl border border-primary/30">
+            <Coins className="h-6 w-6 text-primary" />
           </div>
-          <span className="text-white text-xs mt-1.5 font-semibold">${bounty.prizePool}</span>
+          <span className="text-white text-xs mt-2 font-bold">${bounty.prizePool}</span>
         </motion.button>
 
         {/* Participants */}
@@ -152,54 +148,54 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
           whileTap={{ scale: 0.9 }}
           whileHover={{ scale: 1.05 }}
         >
-          <div className="w-14 h-14 bg-gradient-to-br from-violet-400 via-purple-500 to-purple-600 rounded-full flex items-center justify-center shadow-xl border border-white/20 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
-            <Crown className="h-6 w-6 text-white relative z-10" />
-            <Sparkles className="h-3 w-3 text-yellow-300 absolute top-2 right-2 opacity-90" />
+          <div className="w-14 h-14 glass bg-black/40 rounded-full flex items-center justify-center shadow-xl border border-accent/30">
+            <Users className="h-6 w-6 text-accent" />
           </div>
-          <span className="text-white text-xs mt-1.5 font-semibold">
+          <span className="text-white text-xs mt-2 font-bold">
             {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
           </span>
         </motion.button>
 
-        {/* Timer */}
+        {/* Time Remaining */}
         <motion.button
           className="flex flex-col items-center group"
           whileTap={{ scale: 0.9 }}
           whileHover={{ scale: 1.05 }}
         >
-          <div className="w-14 h-14 bg-gradient-to-br from-orange-400 via-red-500 to-red-600 rounded-full flex items-center justify-center shadow-xl border border-white/20 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
-            <Timer className="h-6 w-6 text-white relative z-10" />
-            <div className="absolute inset-0 rounded-full border border-white/30" />
+          <div className="w-14 h-14 glass bg-black/40 rounded-full flex items-center justify-center shadow-xl border border-white/20">
+            <Timer className="h-6 w-6 text-white" />
           </div>
-          <span className="text-white text-xs mt-1.5 font-semibold text-center leading-tight">
+          <span className="text-white text-xs mt-2 font-bold text-center leading-tight">
             {timeLeft(bounty.expiryDate, currentTime).split(':')[0]}d
           </span>
         </motion.button>
       </div>
 
-      {/* Bottom Content */}
-      <div className="absolute bottom-6 left-4 right-20 text-white">
-        {/* Title */}
-        <h2 className="text-xl font-bold mb-2 leading-tight" data-testid={`vertical-title-${bounty.id}`}>
-          {bounty.title}
-        </h2>
-        
-        {/* Description */}
-        <p className="text-sm opacity-90 mb-4 leading-relaxed line-clamp-3" data-testid={`vertical-description-${bounty.id}`}>
-          {bounty.description}
-        </p>
+      {/* Bottom Content - Glass Overlay */}
+      <div className="absolute bottom-8 left-6 right-24">
+        <div className="glass bg-black/40 rounded-[20px] p-6 border border-white/10">
+          {/* Title */}
+          <h2 className="text-2xl font-bold text-white mb-3 leading-tight" data-testid={`vertical-title-${bounty.id}`}>
+            {bounty.title}
+          </h2>
+          
+          {/* Description */}
+          <p className="text-white/90 text-sm mb-4 leading-relaxed line-clamp-2" data-testid={`vertical-description-${bounty.id}`}>
+            {bounty.description}
+          </p>
 
-        {/* Additional Info */}
-        <div className="flex items-center gap-4 text-sm opacity-80">
-          <div className="flex items-center gap-1">
-            <Clock className="h-4 w-4" />
-            <span>Expires {timeLeft(bounty.expiryDate, currentTime)}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Trophy className="h-4 w-4" />
-            <span>{bounty.brandName}</span>
+          {/* Info Pills */}
+          <div className="flex items-center gap-3">
+            <div className="glass bg-primary/20 border border-primary/30 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+              <DollarSign className="h-3.5 w-3.5 text-primary" />
+              <span className="text-xs font-bold text-white">${bounty.prizePool}</span>
+            </div>
+            <div className="glass bg-white/10 border border-white/20 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-white" />
+              <span className="text-xs font-semibold text-white">
+                {timeLeft(bounty.expiryDate, currentTime).split(':')[0]}d left
+              </span>
+            </div>
           </div>
         </div>
       </div>
