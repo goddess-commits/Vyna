@@ -44,6 +44,29 @@ Preferred communication style: Simple, everyday language.
 - **Inputs**: Glass containers with subtle borders
 - **Modals**: Large glass containers with heavy backdrop blur
 
+### Performance Optimizations
+The application includes comprehensive performance optimizations for smooth scrolling across all views:
+
+#### CSS Performance
+- **GPU Acceleration**: `transform: translateZ(0)` on glass effects and animated elements
+- **will-change Hints**: Applied to backdrop-filter, transform properties for optimized rendering
+- **CSS Containment**: `contain: layout style paint` on animated orbs container
+- **Optimized Blur**: Reduced animated orb blur from 100px to 80px, opacity from 0.3 to 0.25
+- **3D Transforms**: Using `translate3d` instead of `translate` for hardware acceleration
+
+#### Animation Optimizations
+- **Framer Motion**: Configured with `type: "tween"` for better performance
+- **Memoized Calculations**: Timer updates in vertical card use `useMemo` to prevent unnecessary re-renders
+- **Efficient Transitions**: 300-400ms transitions with optimized easing curves
+
+#### Accessibility & Performance
+- **Reduced Motion Support**: `@media (prefers-reduced-motion: reduce)` queries that:
+  - Disable animated orb movements
+  - Reduce blur effects (40px for orbs, 12px for glass)
+  - Remove hover transform effects
+  - Switch from smooth to instant scroll behavior
+- **Smooth Scrolling**: Enhanced with `scroll-behavior: smooth` and performance optimizations
+
 ## System Architecture
 
 ### Frontend Architecture
