@@ -153,9 +153,17 @@ export default function Home() {
               transition={{ duration: isMobile ? 0.2 : 0.6 }}
               className="text-center mb-12 pt-8"
             >
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-primary via-purple-400 to-accent bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(139,92,246,0.3)]">
-                Create high-converting ads with our Studio
+              <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full glass mb-6">
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span className="text-sm font-semibold text-primary">AI-Powered UGC Campaigns</span>
+              </div>
+              <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                Grow customer conversion<br />
+                with <span className="gradient-text">AI UGC ads</span>
               </h1>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
+                Create engaging user-generated content campaigns that drive real results
+              </p>
             </motion.div>
 
             {/* Feed Grid */}

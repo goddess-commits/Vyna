@@ -226,10 +226,10 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                     )}
                   </div>
                   <div className="flex-1">
-                    <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2 leading-tight" data-testid={`text-fullscreen-title-${bounty.id}`}>
+                    <h1 className="text-3xl font-bold text-foreground mb-2 leading-tight" data-testid={`text-fullscreen-title-${bounty.id}`}>
                       {bounty.title}
                     </h1>
-                    <p className="text-slate-700 dark:text-slate-300" data-testid={`text-fullscreen-brand-${bounty.id}`}>
+                    <p className="text-muted-foreground" data-testid={`text-fullscreen-brand-${bounty.id}`}>
                       {bounty.brandName} · {bounty.pointsPerAction} points per action
                     </p>
                   </div>
@@ -264,8 +264,8 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
 
                 {/* Description */}
                 <div className="mb-8">
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Bounty Description</h3>
-                  <p className="text-slate-800 dark:text-slate-200 leading-relaxed text-base" data-testid={`text-fullscreen-description-${bounty.id}`}>
+                  <h3 className="text-xl font-bold text-foreground mb-4">Bounty Description</h3>
+                  <p className="text-foreground/90 leading-relaxed text-base" data-testid={`text-fullscreen-description-${bounty.id}`}>
                     {bounty.description}
                   </p>
                 </div>
