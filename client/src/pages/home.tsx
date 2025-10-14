@@ -158,8 +158,8 @@ export default function Home() {
                 <span className="text-sm font-semibold text-primary">AI-Powered UGC Campaigns</span>
               </div>
               <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-                Grow customer conversion<br />
-                with <span className="gradient-text">AI UGC ads</span>
+                Create high-converting ads<br />
+                with <span className="gradient-text">our studio</span>
               </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
                 Create engaging user-generated content campaigns that drive real results
