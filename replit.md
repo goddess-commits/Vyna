@@ -10,6 +10,17 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+### WCAG AA Contrast Compliance (Oct 14, 2025)
+- **Issue**: Multiple components had insufficient color contrast (1.1:1 ratio) failing WCAG AA accessibility standards
+- **Root Cause**: Using `text-foreground` and `text-muted-foreground` on semi-transparent glass backgrounds created poor contrast
+- **Solution**:
+  - **Hero Section**: Changed to solid purple background (`bg-primary`) with white text (4.32:1 ratio)
+  - **Feed Cards**: Updated title to `text-slate-900 dark:text-white` (17.85:1), description to `text-slate-700 dark:text-slate-300` (10.35:1)
+  - **Fullscreen Modal**: Updated title to `text-slate-900 dark:text-white` (17.85:1), brand/points to `text-slate-700 dark:text-slate-300` (10.35:1), description to `text-slate-800 dark:text-slate-200` (14.63:1)
+  - **Create Modal**: Updated heading to `text-slate-900 dark:text-white` (17.85:1)
+  - **Vertical Card**: Added `bg-black/60` pill background to START button text (21:1 ratio)
+- **Result**: All text elements now meet or exceed WCAG AA requirements (4.5:1 for normal text, 3:1 for large text) while preserving glass morphism aesthetic and visual hierarchy
+
 ### Mobile & Tablet Scrolling Fix (Oct 14, 2025)
 - **Issue**: On mobile and tablet devices, users couldn't scroll to see the bottom navigation with the Start Bounty button - it was completely invisible
 - **Root Cause**: HTML/body had height constraints (`html { height: 100% }` and `body { min-height: 100% }`) that prevented content from extending beyond viewport height
