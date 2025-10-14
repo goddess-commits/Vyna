@@ -10,14 +10,15 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
-### Tablet Scrolling Fix (Oct 14, 2025)
-- **Issue**: On tablets, users couldn't fully scroll to see all content in grid layout - last cards were hidden behind the fixed bottom navigation
-- **Root Cause**: Parent container had `min-h-screen` constraint that prevented content from extending beyond viewport height
+### Mobile & Tablet Scrolling Fix (Oct 14, 2025)
+- **Issue**: On mobile and tablet devices, users couldn't scroll to see the bottom navigation with the Start Bounty button - it was completely invisible
+- **Root Cause**: HTML/body had height constraints (`html { height: 100% }` and `body { min-height: 100% }`) that prevented content from extending beyond viewport height
 - **Solution**: 
+  - Removed height constraints from html and body elements in CSS
   - Removed `min-h-screen` from parent div in landscape mode (kept for vertical mode)
   - Added `pb-36` (144px) bottom padding to main content area
   - Added `mb-8` (32px) margin to grid container
-- **Result**: Content can now extend beyond viewport, enabling smooth scrolling on all devices. Bottom navigation never covers content.
+- **Result**: Content can now extend beyond viewport, enabling smooth scrolling on all devices. Bottom navigation is fully visible and accessible.
 
 ## Design System
 
