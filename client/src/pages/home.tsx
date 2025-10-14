@@ -153,11 +153,9 @@ export default function Home() {
               transition={{ duration: isMobile ? 0.2 : 0.6 }}
               className="text-center mb-12 pt-8"
             >
-              <div className="inline-block px-8 py-4 rounded-[20px] bg-primary border-2 border-primary">
-                <h1 className="text-4xl md:text-5xl font-bold text-white">
-                  Create high-converting ads with our Studio
-                </h1>
-              </div>
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-primary via-purple-400 to-accent bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(139,92,246,0.3)]">
+                Create high-converting ads with our Studio
+              </h1>
             </motion.div>
 
             {/* Feed Grid */}
