@@ -64,7 +64,7 @@ export default function Home() {
   };
 
   return (
-    <div className={`min-h-screen bg-background relative ${viewMode === 'vertical' ? 'overflow-hidden' : ''}`}>
+    <div className={`${viewMode === 'vertical' ? 'min-h-screen overflow-hidden' : ''} bg-background relative`}>
       {/* Animated Background Orbs - Performance Optimized */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: 'layout style paint' }}>
         <div 
@@ -144,7 +144,7 @@ export default function Home() {
         </div>
       ) : (
         /* Landscape Grid View */
-        <main className="relative pt-6 pb-40 safe-area z-10 min-h-screen">
+        <main className="relative pt-6 pb-36 safe-area z-10">
           <div className="max-w-7xl mx-auto px-4">
             {/* Hero Section */}
             <motion.div 
@@ -193,7 +193,7 @@ export default function Home() {
               </div>
             ) : (
               <motion.div
-                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8"
                 data-testid="feed-grid"
               >
                 <AnimatePresence>
