@@ -228,7 +228,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
               <div className="w-10 h-10 gradient-primary rounded-full flex items-center justify-center">
                 <Trophy className="h-5 w-5 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-foreground">Create New Bounty</h2>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Create New Bounty</h2>
             </div>
             <Button
               variant="ghost"

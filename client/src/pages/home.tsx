@@ -153,8 +153,8 @@ export default function Home() {
               transition={{ duration: isMobile ? 0.2 : 0.6 }}
               className="text-center mb-12 pt-8"
             >
-              <div className="inline-block px-8 py-4 rounded-[20px] glass border-2 border-primary/30 bg-primary/10">
-                <h1 className="text-4xl md:text-5xl font-bold text-primary">
+              <div className="inline-block px-8 py-4 rounded-[20px] bg-primary border-2 border-primary">
+                <h1 className="text-4xl md:text-5xl font-bold text-white">
                   Create high-converting ads with our Studio
                 </h1>
               </div>

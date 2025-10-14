@@ -136,7 +136,7 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
             <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
             <Play className="h-8 w-8 text-white relative z-10 ml-0.5" />
           </div>
-          <span className="text-white text-xs mt-2 font-bold tracking-wide">START</span>
+          <span className="text-white text-xs mt-2 font-bold tracking-wide bg-black/60 px-3 py-1 rounded-full">START</span>
         </motion.button>
 
         {/* Prize Pool */}
