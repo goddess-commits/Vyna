@@ -34,17 +34,32 @@ export default function Home() {
   useEffect(() => {
     const text = "Welcome to Vyna";
     let index = 0;
+    let typeInterval: NodeJS.Timeout;
+    let loopTimeout: NodeJS.Timeout;
     
-    const timer = setInterval(() => {
-      if (index <= text.length) {
-        setTypewriterText(text.slice(0, index));
-        index++;
-      } else {
-        clearInterval(timer);
-      }
-    }, 100);
+    const typeWriter = () => {
+      typeInterval = setInterval(() => {
+        if (index <= text.length) {
+          setTypewriterText(text.slice(0, index));
+          index++;
+        } else {
+          clearInterval(typeInterval);
+          // Wait 5 seconds, then reset and start again
+          loopTimeout = setTimeout(() => {
+            index = 0;
+            setTypewriterText("");
+            typeWriter();
+          }, 5000);
+        }
+      }, 100);
+    };
 
-    return () => clearInterval(timer);
+    typeWriter();
+
+    return () => {
+      clearInterval(typeInterval);
+      clearTimeout(loopTimeout);
+    };
   }, []);
 
   const handleExpandBounty = (bounty: Bounty) => {
