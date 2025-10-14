@@ -8,6 +8,17 @@ This is a full-stack social media feed application built with React, Express, an
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### Tablet Scrolling Fix (Oct 14, 2025)
+- **Issue**: On tablets, users couldn't fully scroll to see all content in grid layout - last cards were hidden behind the fixed bottom navigation
+- **Root Cause**: Parent container had `min-h-screen` constraint that prevented content from extending beyond viewport height
+- **Solution**: 
+  - Removed `min-h-screen` from parent div in landscape mode (kept for vertical mode)
+  - Added `pb-36` (144px) bottom padding to main content area
+  - Added `mb-8` (32px) margin to grid container
+- **Result**: Content can now extend beyond viewport, enabling smooth scrolling on all devices. Bottom navigation never covers content.
+
 ## Design System
 
 ### Glass Morphism Aesthetic
