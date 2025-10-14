@@ -17,6 +17,7 @@ export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>('landscape');
   const [currentVerticalIndex, setCurrentVerticalIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [typewriterText, setTypewriterText] = useState("");
   const { data: bounties, isLoading } = useBounties();
 
   useEffect(() => {
@@ -28,6 +29,22 @@ export default function Home() {
     window.addEventListener('resize', checkMobile);
     
     return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    const text = "Welcome to Vyna";
+    let index = 0;
+    
+    const timer = setInterval(() => {
+      if (index <= text.length) {
+        setTypewriterText(text.slice(0, index));
+        index++;
+      } else {
+        clearInterval(timer);
+      }
+    }, 100);
+
+    return () => clearInterval(timer);
   }, []);
 
   const handleExpandBounty = (bounty: Bounty) => {
@@ -155,7 +172,9 @@ export default function Home() {
             >
               <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full glass mb-6">
                 <Sparkles className="w-4 h-4 text-primary" />
-                <span className="text-sm font-semibold text-primary">AI-Powered UGC Campaigns</span>
+                <span className="text-sm font-semibold text-primary">
+                  {typewriterText}<span className="animate-pulse">|</span>
+                </span>
               </div>
               <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
                 Create high-converting ads<br />
