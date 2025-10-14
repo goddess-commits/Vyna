@@ -144,7 +144,7 @@ export default function Home() {
         </div>
       ) : (
         /* Landscape Grid View */
-        <main className="relative pt-6 pb-24 safe-area z-10">
+        <main className="relative pt-6 pb-32 safe-area z-10 min-h-screen">
           <div className="max-w-7xl mx-auto px-4">
             {/* Hero Section */}
             <motion.div 
