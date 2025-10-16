@@ -122,9 +122,65 @@ export default function Home() {
         />
       </div>
 
+      {/* Navigation Header */}
+      <nav className="fixed top-0 left-0 right-0 glass border-b border-border z-50">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+          {/* Brand */}
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
+                <Sparkles className="h-5 w-5 text-white" />
+              </div>
+              <span className="text-xl font-bold gradient-text">Vyna</span>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-3">
+            {/* View Mode Toggle */}
+            <Button
+              onClick={handleToggleViewMode}
+              variant="ghost"
+              size="sm"
+              className={`gap-2 transition-all duration-200 ${
+                viewMode === 'vertical' 
+                  ? 'bg-primary/10 text-primary hover:bg-primary/20' 
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+              aria-label={viewMode === 'landscape' ? 'Switch to Feed view' : 'Switch to Grid view'}
+              aria-pressed={viewMode === 'vertical'}
+              data-testid="button-view-toggle"
+            >
+              {viewMode === 'landscape' ? (
+                <>
+                  <LayoutGrid className="h-4 w-4" />
+                  <span className="hidden sm:inline">Grid</span>
+                </>
+              ) : (
+                <>
+                  <Layers3 className="h-4 w-4" />
+                  <span className="hidden sm:inline">Feed</span>
+                </>
+              )}
+            </Button>
+
+            {/* Create Bounty Button - Desktop */}
+            <Button
+              onClick={handleAddBounty}
+              size="sm"
+              className="hidden md:flex gradient-primary text-white px-4 gap-2 hover:opacity-90 transition-opacity"
+              data-testid="button-create-bounty-nav"
+            >
+              <Sparkles className="h-4 w-4" />
+              Create Bounty
+            </Button>
+          </div>
+        </div>
+      </nav>
+
       {viewMode === 'vertical' ? (
         /* Vertical TikTok-style View */
-        <div className="relative h-screen w-full overflow-hidden z-10">
+        <div className="relative h-screen w-full overflow-hidden z-10 pt-16">
           {!isLoading && bounties && bounties.length > 0 && (
             <AnimatePresence mode="wait">
               <motion.div
@@ -176,7 +232,7 @@ export default function Home() {
         </div>
       ) : (
         /* Landscape Grid View */
-        <main className="relative pt-6 pb-36 safe-area z-10">
+        <main className="relative pt-24 pb-36 safe-area z-10">
           <div className="max-w-7xl mx-auto px-4">
             {/* Hero Section */}
             <motion.div 
@@ -280,55 +336,16 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Bottom Navigation - Glass Effect */}
-      <nav className="fixed bottom-0 left-0 right-0 glass border-t border-border z-50">
-        <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="w-12 h-12 rounded-full glass-hover"
-              data-testid="button-search"
-            >
-              <Compass className="h-5 w-5 text-muted-foreground" />
-            </Button>
-            
-            {/* View Mode Toggle */}
-            <Button
-              onClick={handleToggleViewMode}
-              variant="ghost"
-              size="icon"
-              className={`w-12 h-12 rounded-full glass-hover transition-all duration-300 ${
-                viewMode === 'vertical' 
-                  ? 'gradient-primary text-white' 
-                  : 'text-muted-foreground'
-              }`}
-              data-testid="button-view-toggle"
-            >
-              {viewMode === 'landscape' ? (
-                <LayoutGrid className="h-5 w-5" />
-              ) : (
-                <Layers3 className="h-5 w-5" />
-              )}
-            </Button>
-          </div>
-          
+      {/* Bottom Navigation - Mobile Only */}
+      <nav className="fixed bottom-0 left-0 right-0 glass border-t border-border z-50 md:hidden">
+        <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-center">
           <Button
             onClick={handleAddBounty}
             size="icon"
-            className="w-16 h-16 rounded-full gradient-primary text-white hover:scale-105 transition-all duration-300 shadow-lg"
+            className="w-16 h-16 rounded-full gradient-primary text-white hover:scale-105 transition-all duration-200 shadow-lg"
             data-testid="button-add-bounty"
           >
             <Sparkles className="h-6 w-6" />
-          </Button>
-          
-          <Button
-            variant="ghost"
-            size="icon"
-            className="w-12 h-12 rounded-full glass-hover"
-            data-testid="button-notifications"
-          >
-            <Zap className="h-5 w-5 text-muted-foreground" />
           </Button>
         </div>
       </nav>
