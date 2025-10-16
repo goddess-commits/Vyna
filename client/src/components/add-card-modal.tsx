@@ -217,7 +217,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
       
       {/* Modal */}
       <motion.div
-        className="relative w-full max-w-2xl glass rounded-[24px] shadow-2xl border border-white/10 z-10"
+        className="relative w-full max-w-2xl glass rounded-2xl shadow-2xl border border-border z-10"
         variants={modalVariants}
         onClick={(e) => e.stopPropagation()}
       >
@@ -575,7 +575,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                   </div>
 
                   {/* Summary */}
-                  <div className="mt-6 glass rounded-[16px] p-5 border border-white/10">
+                  <div className="mt-6 glass rounded-lg p-5 border border-border">
                     <h4 className="text-base font-bold text-foreground mb-4">Bounty Summary</h4>
                     <div className="space-y-3 text-sm">
                       <div className="flex justify-between">
@@ -623,7 +623,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
           </div>
 
           {/* Navigation Buttons */}
-          <div className="flex gap-3 pt-6 border-t border-white/10">
+          <div className="flex gap-3 pt-6 border-t border-border">
             <Button
               type="button"
               variant="secondary"

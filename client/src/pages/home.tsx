@@ -182,22 +182,41 @@ export default function Home() {
             <motion.div 
               initial={isMobile ? { opacity: 0 } : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: isMobile ? 0.2 : 0.6 }}
-              className="text-center mb-12 pt-8"
+              transition={{ duration: isMobile ? 0.15 : 0.35 }}
+              className="text-center mb-16 pt-8"
             >
-              <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full glass mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 border border-primary/20">
                 <Sparkles className="w-4 h-4 text-primary" />
                 <span className="text-sm font-semibold text-primary">
                   {typewriterText}
                 </span>
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
                 Create high-converting ads<br />
                 with <span className="gradient-text">our studio</span>
               </h1>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-                Create engaging user-generated content campaigns that drive real results
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10">
+                Launch UGC bounty campaigns and grow your brand with authentic creator content
               </p>
+              <div className="flex items-center justify-center gap-4 flex-wrap">
+                <Button
+                  size="lg"
+                  className="gradient-primary text-white px-8 py-6 text-base font-semibold h-auto shadow-lg hover:shadow-xl transition-shadow"
+                  data-testid="button-explore-bounties"
+                >
+                  <Sparkles className="w-5 h-5 mr-2" />
+                  Explore Bounties
+                </Button>
+                <Button
+                  onClick={handleAddBounty}
+                  size="lg"
+                  variant="outline"
+                  className="px-8 py-6 text-base font-semibold h-auto border-2 border-border hover:border-primary hover:bg-primary/10 transition-colors"
+                  data-testid="button-create-bounty-hero"
+                >
+                  Create Bounty
+                </Button>
+              </div>
             </motion.div>
 
             {/* Feed Grid */}
@@ -206,7 +225,7 @@ export default function Home() {
                 {[...Array(6)].map((_, i) => (
                   <div
                     key={i}
-                    className="glass rounded-[20px] overflow-hidden animate-pulse"
+                    className="glass rounded-xl overflow-hidden animate-pulse"
                   >
                     <div className="p-3 pt-3">
                       <div className="aspect-video bg-muted rounded-lg relative">

@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Clock, Users, DollarSign, Trophy, Play, Coins, Crown, Timer, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Clock, Users, DollarSign, Trophy, Play, Coins, Timer } from "lucide-react";
 import { motion } from "framer-motion";
 import type { Bounty } from "@shared/schema";
 
@@ -92,7 +91,7 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
             <motion.div 
               className="text-center text-white"
               whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.25 }}
             >
               <Play className="h-20 w-20 mx-auto mb-4" />
               <p className="text-xl font-bold">Video Preview</p>
@@ -103,18 +102,18 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
       </div>
 
       {/* Glass Overlay Gradient */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/60" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/60 pointer-events-none" />
 
-      {/* Top Left - Timer (Glass) */}
-      <div className="absolute top-8 left-6 glass bg-black/40 text-white px-4 py-2.5 rounded-full flex items-center gap-2">
+      {/* Top Left - Timer Badge */}
+      <div className="absolute top-8 left-6 glass bg-black/50 dark:bg-black/70 text-white px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg">
         <Clock className="h-4 w-4" />
-        <span className="text-sm font-semibold font-mono">{timeRemaining}</span>
+        <span className="text-sm font-semibold tabular-nums">{timeRemaining}</span>
       </div>
 
-      {/* Top Right - Brand (Glass) */}
-      <div className="absolute top-8 right-6 glass bg-black/40 text-white px-4 py-2.5 rounded-full flex items-center gap-2">
+      {/* Top Right - Brand Badge */}
+      <div className="absolute top-8 right-6 glass bg-black/50 dark:bg-black/70 text-white px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg">
         <span className="text-sm font-semibold">{bounty.brandName}</span>
-        <div className="w-6 h-6 gradient-primary rounded-full flex items-center justify-center flex-shrink-0">
+        <div className="w-6 h-6 gradient-primary rounded-full flex items-center justify-center flex-shrink-0 shadow-sm">
           {bounty.brandLogo ? (
             <img src={bounty.brandLogo} alt={bounty.brandName} className="w-full h-full rounded-full object-cover" />
           ) : (
@@ -130,13 +129,14 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
           className="flex flex-col items-center group"
           whileTap={{ scale: 0.9 }}
           whileHover={{ scale: 1.05 }}
+          transition={{ duration: 0.15 }}
           onClick={handleExpand}
         >
           <div className="w-16 h-16 gradient-primary rounded-full flex items-center justify-center shadow-xl border border-white/20 relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
             <Play className="h-8 w-8 text-white relative z-10 ml-0.5" />
           </div>
-          <span className="text-white text-xs mt-2 font-bold tracking-wide">START</span>
+          <span className="text-white text-xs mt-2 font-bold tracking-wide bg-black/60 px-3 py-1 rounded-full">START</span>
         </motion.button>
 
         {/* Prize Pool */}
@@ -144,11 +144,12 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
           className="flex flex-col items-center group"
           whileTap={{ scale: 0.9 }}
           whileHover={{ scale: 1.05 }}
+          transition={{ duration: 0.15 }}
         >
-          <div className="w-14 h-14 glass bg-black/40 rounded-full flex items-center justify-center shadow-xl border border-primary/30">
+          <div className="w-14 h-14 glass bg-black/50 dark:bg-black/70 rounded-full flex items-center justify-center shadow-lg border border-primary/30">
             <Coins className="h-6 w-6 text-primary" />
           </div>
-          <span className="text-white text-xs mt-2 font-bold">${bounty.prizePool}</span>
+          <span className="text-white text-xs mt-2 font-bold tabular-nums">${bounty.prizePool}</span>
         </motion.button>
 
         {/* Participants */}
@@ -156,11 +157,12 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
           className="flex flex-col items-center group"
           whileTap={{ scale: 0.9 }}
           whileHover={{ scale: 1.05 }}
+          transition={{ duration: 0.15 }}
         >
-          <div className="w-14 h-14 glass bg-black/40 rounded-full flex items-center justify-center shadow-xl border border-accent/30">
+          <div className="w-14 h-14 glass bg-black/50 dark:bg-black/70 rounded-full flex items-center justify-center shadow-lg border border-accent/30">
             <Users className="h-6 w-6 text-accent" />
           </div>
-          <span className="text-white text-xs mt-2 font-bold">
+          <span className="text-white text-xs mt-2 font-bold tabular-nums">
             {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
           </span>
         </motion.button>
@@ -170,11 +172,12 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
           className="flex flex-col items-center group"
           whileTap={{ scale: 0.9 }}
           whileHover={{ scale: 1.05 }}
+          transition={{ duration: 0.15 }}
         >
-          <div className="w-14 h-14 glass bg-black/40 rounded-full flex items-center justify-center shadow-xl border border-white/20">
+          <div className="w-14 h-14 glass bg-black/50 dark:bg-black/70 rounded-full flex items-center justify-center shadow-lg border border-white/20">
             <Timer className="h-6 w-6 text-white" />
           </div>
-          <span className="text-white text-xs mt-2 font-bold text-center leading-tight">
+          <span className="text-white text-xs mt-2 font-bold text-center leading-tight tabular-nums">
             {daysLeft}d
           </span>
         </motion.button>
@@ -182,7 +185,7 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
 
       {/* Bottom Content - Glass Overlay */}
       <div className="absolute bottom-8 left-6 right-24">
-        <div className="glass bg-black/40 rounded-[20px] p-6 border border-white/10">
+        <div className="glass bg-black/50 dark:bg-black/70 rounded-xl p-6 border border-white/20 shadow-2xl">
           {/* Title */}
           <h2 className="text-2xl font-bold text-white mb-3 leading-tight" data-testid={`vertical-title-${bounty.id}`}>
             {bounty.title}
@@ -195,13 +198,13 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
 
           {/* Info Pills */}
           <div className="flex items-center gap-3">
-            <div className="glass bg-primary/20 border border-primary/30 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+            <div className="glass bg-primary/20 border border-primary/40 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
               <DollarSign className="h-3.5 w-3.5 text-primary" />
-              <span className="text-xs font-bold text-white">${bounty.prizePool}</span>
+              <span className="text-xs font-bold text-white tabular-nums">${bounty.prizePool}</span>
             </div>
-            <div className="glass bg-white/10 border border-white/20 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+            <div className="glass bg-white/15 border border-white/30 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
               <Clock className="h-3.5 w-3.5 text-white" />
-              <span className="text-xs font-semibold text-white">
+              <span className="text-xs font-semibold text-white tabular-nums">
                 {daysLeft}d left
               </span>
             </div>

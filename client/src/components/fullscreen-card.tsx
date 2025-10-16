@@ -6,7 +6,7 @@ import type { Bounty } from "@shared/schema";
 
 // Helper functions for video URL parsing
 const getYouTubeVideoId = (url: string): string => {
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=)([^#&?]*).*/;
   const match = url.match(regExp);
   return (match && match[2].length === 11) ? match[2] : '';
 };
@@ -33,6 +33,7 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
 
     return () => clearInterval(timer);
   }, []);
+
   const overlayVariants = {
     hidden: { opacity: 0 },
     visible: { opacity: 1 },
@@ -42,25 +43,25 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
   const cardVariants = {
     hidden: { 
       opacity: 0, 
-      scale: 0.9,
-      y: 50 
+      scale: 0.95,
+      y: 20 
     },
     visible: { 
       opacity: 1, 
       scale: 1,
       y: 0,
       transition: {
-        duration: 0.4,
-        ease: [0.4, 0, 0.2, 1]
+        duration: 0.25,
+        ease: [0, 0, 0.2, 1]
       }
     },
     exit: { 
       opacity: 0, 
-      scale: 0.9,
-      y: 50,
+      scale: 0.95,
+      y: 20,
       transition: {
-        duration: 0.3,
-        ease: [0.4, 0, 0.2, 1]
+        duration: 0.2,
+        ease: [0.4, 0, 1, 1]
       }
     }
   };
@@ -89,26 +90,26 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
       data-testid="fullscreen-overlay"
     >
       {/* Glass Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-2xl" />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-xl" />
       
       {/* Card */}
       <motion.div
-        className="relative w-full max-w-6xl max-h-[95vh] glass rounded-[24px] shadow-2xl overflow-hidden z-10 border border-white/10"
+        className="relative w-full max-w-6xl max-h-[95vh] glass rounded-2xl shadow-2xl overflow-hidden z-10 border border-border"
         variants={cardVariants}
         onClick={(e) => e.stopPropagation()}
         data-testid={`fullscreen-bounty-${bounty.id}`}
       >
         {/* Header */}
-        <div className="sticky top-0 glass bg-background/40 border-b border-white/10 p-5 flex items-center justify-between z-20">
+        <div className="sticky top-0 glass bg-surface/80 border-b border-border p-5 flex items-center justify-between z-20">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="w-10 h-10 rounded-full glass-hover"
+              className="h-10 w-10 rounded-full hover:bg-secondary"
               data-testid="button-close-fullscreen"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-5 w-5 text-foreground" />
             </Button>
             <span className="font-semibold text-foreground">Bounty Details</span>
           </div>
@@ -116,31 +117,31 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
             <Button
               variant="ghost"
               size="icon"
-              className="w-10 h-10 rounded-full glass-hover"
+              className="h-10 w-10 rounded-full hover:bg-secondary"
               data-testid="button-bookmark"
             >
-              <Bookmark className="h-5 w-5" />
+              <Bookmark className="h-5 w-5 text-foreground" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className="w-10 h-10 rounded-full glass-hover"
+              className="h-10 w-10 rounded-full hover:bg-secondary"
               data-testid="button-share-fullscreen"
             >
-              <Share2 className="h-5 w-5" />
+              <Share2 className="h-5 w-5 text-foreground" />
             </Button>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="border-b border-white/10 glass bg-background/30">
+        <div className="border-b border-border glass bg-surface/50">
           <div className="flex">
             <button
               onClick={() => setActiveTab('join')}
-              className={`flex-1 px-6 py-4 text-sm font-semibold border-b-2 transition-all duration-300 ${
+              className={`flex-1 px-6 py-4 text-sm font-semibold border-b-2 transition-all duration-150 ${
                 activeTab === 'join'
-                  ? 'border-primary text-primary bg-primary/10'
-                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-white/5'
+                  ? 'border-primary text-primary bg-primary-muted'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50'
               }`}
               data-testid="tab-join-bounty"
             >
@@ -148,10 +149,10 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
             </button>
             <button
               onClick={() => setActiveTab('studio')}
-              className={`flex-1 px-6 py-4 text-sm font-semibold border-b-2 transition-all duration-300 ${
+              className={`flex-1 px-6 py-4 text-sm font-semibold border-b-2 transition-all duration-150 ${
                 activeTab === 'studio'
-                  ? 'border-primary text-primary bg-primary/10'
-                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-white/5'
+                  ? 'border-primary text-primary bg-primary-muted'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50'
               }`}
               data-testid="tab-studio"
             >
@@ -159,10 +160,10 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
             </button>
             <button
               onClick={() => setActiveTab('leaderboard')}
-              className={`flex-1 px-6 py-4 text-sm font-semibold border-b-2 transition-all duration-300 ${
+              className={`flex-1 px-6 py-4 text-sm font-semibold border-b-2 transition-all duration-150 ${
                 activeTab === 'leaderboard'
-                  ? 'border-primary text-primary bg-primary/10'
-                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-white/5'
+                  ? 'border-primary text-primary bg-primary-muted'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50'
               }`}
               data-testid="tab-leaderboard"
             >
@@ -178,7 +179,7 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
               <div>
                 {/* Video Section */}
                 {bounty.videoUrl && (
-                  <div className="aspect-video rounded-[20px] overflow-hidden mb-8 shadow-2xl">
+                  <div className="aspect-video rounded-xl overflow-hidden mb-8 shadow-xl">
                     {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') ? (
                       <iframe
                         src={`https://www.youtube.com/embed/${getYouTubeVideoId(bounty.videoUrl)}`}
@@ -230,33 +231,33 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                       {bounty.title}
                     </h1>
                     <p className="text-muted-foreground" data-testid={`text-fullscreen-brand-${bounty.id}`}>
-                      {bounty.brandName} · {bounty.pointsPerAction} points per action
+                      {bounty.brandName} · <span className="tabular-nums">{bounty.pointsPerAction}</span> points per action
                     </p>
                   </div>
                 </div>
 
                 {/* Bounty Stats - Glass Cards */}
                 <div className="grid grid-cols-3 gap-4 mb-8">
-                  <div className="glass rounded-[16px] p-5 text-center border border-primary/20">
+                  <div className="glass rounded-lg p-5 text-center border border-primary/20 shadow-sm">
                     <div className="flex items-center justify-center gap-2 text-primary mb-2">
                       <DollarSign className="h-5 w-5" />
-                      <span className="font-bold text-xl">${bounty.prizePool}</span>
+                      <span className="font-bold text-xl tabular-nums">${bounty.prizePool}</span>
                     </div>
                     <p className="text-sm text-muted-foreground font-medium">Prize Pool</p>
                   </div>
-                  <div className="glass rounded-[16px] p-5 text-center border border-accent/20">
+                  <div className="glass rounded-lg p-5 text-center border border-accent/20 shadow-sm">
                     <div className="flex items-center justify-center gap-2 text-accent mb-2">
                       <Users className="h-5 w-5" />
-                      <span className="font-bold text-xl">
+                      <span className="font-bold text-xl tabular-nums">
                         {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
                       </span>
                     </div>
                     <p className="text-sm text-muted-foreground font-medium">Participants</p>
                   </div>
-                  <div className="glass rounded-[16px] p-5 text-center border border-white/20">
+                  <div className="glass rounded-lg p-5 text-center border border-border shadow-sm">
                     <div className="flex items-center justify-center gap-2 text-foreground mb-2">
                       <Calendar className="h-5 w-5" />
-                      <span className="font-bold text-xl">{timeLeft(bounty.expiryDate).split(':')[0]}</span>
+                      <span className="font-bold text-xl tabular-nums">{timeLeft(bounty.expiryDate).split(':')[0]}</span>
                     </div>
                     <p className="text-sm text-muted-foreground font-medium">Days Left</p>
                   </div>
@@ -265,15 +266,15 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                 {/* Description */}
                 <div className="mb-8">
                   <h3 className="text-xl font-bold text-foreground mb-4">Bounty Description</h3>
-                  <p className="text-foreground/90 leading-relaxed text-base" data-testid={`text-fullscreen-description-${bounty.id}`}>
+                  <p className="text-foreground/80 leading-relaxed text-base" data-testid={`text-fullscreen-description-${bounty.id}`}>
                     {bounty.description}
                   </p>
                 </div>
 
                 {/* Action Button */}
-                <div className="flex items-center justify-center gap-4 py-8 border-t border-white/10">
+                <div className="flex items-center justify-center gap-4 py-8 border-t border-border">
                   <Button
-                    className="flex items-center gap-2 px-12 py-6 text-lg font-bold h-auto gradient-primary"
+                    className="flex items-center gap-2 px-12 py-6 text-lg font-bold h-auto gradient-primary shadow-lg hover:shadow-xl transition-shadow"
                     data-testid={`button-join-bounty-${bounty.id}`}
                   >
                     <Trophy className="h-6 w-6" />
@@ -282,32 +283,32 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                 </div>
 
                 {/* How to Participate */}
-                <div className="mt-8 glass rounded-[20px] p-8 border border-white/10">
+                <div className="mt-8 glass rounded-xl p-8 border border-border shadow-md">
                   <h3 className="text-xl font-bold text-foreground mb-6">How to Participate</h3>
                   <div className="space-y-4">
                     <div className="flex items-start gap-4">
                       <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                         1
                       </div>
-                      <p className="text-foreground/90 pt-1">Click "Join Bounty" to register for this challenge</p>
+                      <p className="text-foreground/80 pt-1">Click "Join Bounty" to register for this challenge</p>
                     </div>
                     <div className="flex items-start gap-4">
                       <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                         2
                       </div>
-                      <p className="text-foreground/90 pt-1">Complete the required actions as described in the bounty</p>
+                      <p className="text-foreground/80 pt-1">Complete the required actions as described in the bounty</p>
                     </div>
                     <div className="flex items-start gap-4">
                       <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                         3
                       </div>
-                      <p className="text-foreground/90 pt-1">Earn {bounty.pointsPerAction} points for each completed action</p>
+                      <p className="text-foreground/80 pt-1">Earn <span className="tabular-nums">{bounty.pointsPerAction}</span> points for each completed action</p>
                     </div>
                     <div className="flex items-start gap-4">
                       <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                         4
                       </div>
-                      <p className="text-foreground/90 pt-1">Climb the leaderboard to win a share of the ${bounty.prizePool} prize pool</p>
+                      <p className="text-foreground/80 pt-1">Climb the leaderboard to win a share of the $<span className="tabular-nums">{bounty.prizePool}</span> prize pool</p>
                     </div>
                   </div>
                 </div>
@@ -317,7 +318,7 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
             {activeTab === 'studio' && (
               <div>
                 <div className="text-center py-16">
-                  <div className="w-20 h-20 glass gradient-accent rounded-full flex items-center justify-center mx-auto mb-6 border border-primary/20">
+                  <div className="w-20 h-20 glass gradient-accent rounded-full flex items-center justify-center mx-auto mb-6 border border-primary/20 shadow-lg">
                     <Play className="h-10 w-10 text-white" />
                   </div>
                   <h3 className="text-2xl font-bold text-foreground mb-3">Studio</h3>
@@ -331,31 +332,31 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                 <div className="flex items-center justify-between mb-8">
                   <h3 className="text-2xl font-bold text-foreground">Leaderboard</h3>
                   <div className="text-sm text-muted-foreground font-medium">
-                    {bounty.currentParticipants} participants
+                    <span className="tabular-nums">{bounty.currentParticipants}</span> participants
                   </div>
                 </div>
                 
                 <div className="space-y-4">
                   {/* Top 3 with glass effects */}
-                  <div className="glass rounded-[16px] p-5 border border-yellow-500/30 bg-gradient-to-r from-yellow-500/10 to-transparent">
+                  <div className="glass rounded-lg p-5 border border-yellow-500/30 bg-gradient-to-r from-yellow-500/10 to-transparent shadow-md">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 gradient-accent rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                        <div className="w-12 h-12 gradient-accent rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
                           1
                         </div>
                         <div>
                           <p className="font-semibold text-foreground">@topperformer</p>
-                          <p className="text-sm text-muted-foreground">150 actions completed</p>
+                          <p className="text-sm text-muted-foreground"><span className="tabular-nums">150</span> actions completed</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-foreground text-lg">1,500 pts</p>
+                        <p className="font-bold text-foreground text-lg tabular-nums">1,500 pts</p>
                         <p className="text-sm text-primary font-semibold">Leading</p>
                       </div>
                     </div>
                   </div>
                   
-                  <div className="glass rounded-[16px] p-5 border border-white/10">
+                  <div className="glass rounded-lg p-5 border border-border shadow-sm">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-bold text-lg">
@@ -363,17 +364,17 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                         </div>
                         <div>
                           <p className="font-semibold text-foreground">@runner_up</p>
-                          <p className="text-sm text-muted-foreground">120 actions completed</p>
+                          <p className="text-sm text-muted-foreground"><span className="tabular-nums">120</span> actions completed</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-foreground text-lg">1,200 pts</p>
-                        <p className="text-sm text-muted-foreground">-300 pts</p>
+                        <p className="font-bold text-foreground text-lg tabular-nums">1,200 pts</p>
+                        <p className="text-sm text-muted-foreground tabular-nums">-300 pts</p>
                       </div>
                     </div>
                   </div>
                   
-                  <div className="glass rounded-[16px] p-5 border border-white/10">
+                  <div className="glass rounded-lg p-5 border border-border shadow-sm">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-bold text-lg">
@@ -381,12 +382,12 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                         </div>
                         <div>
                           <p className="font-semibold text-foreground">@third_place</p>
-                          <p className="text-sm text-muted-foreground">95 actions completed</p>
+                          <p className="text-sm text-muted-foreground"><span className="tabular-nums">95</span> actions completed</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-foreground text-lg">950 pts</p>
-                        <p className="text-sm text-muted-foreground">-550 pts</p>
+                        <p className="font-bold text-foreground text-lg tabular-nums">950 pts</p>
+                        <p className="text-sm text-muted-foreground tabular-nums">-550 pts</p>
                       </div>
                     </div>
                   </div>
@@ -399,18 +400,18 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                         { rank: 5, username: '@grinder', points: 680, actions: 68 },
                         { rank: 6, username: '@newbie', points: 450, actions: 45 }
                       ].map((participant) => (
-                        <div key={participant.rank} className="flex items-center justify-between p-4 glass rounded-[12px] border border-white/5">
+                        <div key={participant.rank} className="flex items-center justify-between p-4 glass rounded-lg border border-border/50">
                           <div className="flex items-center gap-4">
                             <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-semibold">
                               {participant.rank}
                             </div>
                             <div>
                               <p className="font-medium text-foreground">{participant.username}</p>
-                              <p className="text-sm text-muted-foreground">{participant.actions} actions</p>
+                              <p className="text-sm text-muted-foreground tabular-nums">{participant.actions} actions</p>
                             </div>
                           </div>
                           <div className="text-right">
-                            <p className="font-semibold text-foreground">{participant.points} pts</p>
+                            <p className="font-semibold text-foreground tabular-nums">{participant.points} pts</p>
                           </div>
                         </div>
                       ))}
