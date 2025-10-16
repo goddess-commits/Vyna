@@ -188,7 +188,7 @@ export default function Home() {
               <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full glass mb-6">
                 <Sparkles className="w-4 h-4 text-primary" />
                 <span className="text-sm font-semibold text-primary">
-                  {typewriterText}<span className="animate-pulse">|</span>
+                  {typewriterText}
                 </span>
               </div>
               <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">

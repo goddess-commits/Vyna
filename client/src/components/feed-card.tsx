@@ -227,16 +227,16 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent className="glass">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Bounty</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="text-foreground">Delete Bounty</AlertDialogTitle>
+            <AlertDialogDescription className="text-foreground/80">
               Are you sure you want to delete "{bounty.title}"? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="glass-hover">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="glass-hover text-foreground">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-red-600 hover:bg-red-700 text-white"
               disabled={deleteBounty.isPending}
               data-testid={`button-delete-confirm-${bounty.id}`}
             >

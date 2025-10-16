@@ -353,7 +353,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                 </div>
                 
                 <div>
-                  <Label htmlFor="videoUrl" className="text-xs text-muted-foreground">
+                  <Label htmlFor="videoUrl" className="text-xs text-foreground/70">
                     Video URL
                   </Label>
                   <Input
@@ -386,7 +386,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
 
                 <div className="space-y-3">
                   <div>
-                    <Label htmlFor="brandName" className="text-xs text-muted-foreground">
+                    <Label htmlFor="brandName" className="text-xs text-foreground/70">
                       Brand Name *
                     </Label>
                     <Input
@@ -401,7 +401,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                   </div>
 
                   <div>
-                    <Label htmlFor="brandLogo" className="text-xs text-muted-foreground">
+                    <Label htmlFor="brandLogo" className="text-xs text-foreground/70">
                       Brand Logo URL
                     </Label>
                     <Input
@@ -451,7 +451,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
 
                 <div className="space-y-3">
                   <div>
-                    <Label htmlFor="title" className="text-xs text-muted-foreground">
+                    <Label htmlFor="title" className="text-xs text-foreground/70">
                       Bounty Title *
                     </Label>
                     <Input
@@ -466,7 +466,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                   </div>
 
                   <div>
-                    <Label htmlFor="description" className="text-xs text-muted-foreground">
+                    <Label htmlFor="description" className="text-xs text-foreground/70">
                       Description *
                     </Label>
                     <Textarea
@@ -495,7 +495,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                   {/* Prize Pool and Points per Action */}
                   <div className="flex gap-3">
                     <div className="flex-1">
-                      <Label htmlFor="prizePool" className="text-xs text-muted-foreground">
+                      <Label htmlFor="prizePool" className="text-xs text-foreground/70">
                         Prize Pool *
                       </Label>
                       <div className="relative mt-1">
@@ -515,7 +515,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                     </div>
 
                     <div className="flex-1">
-                      <Label htmlFor="pointsPerAction" className="text-xs text-muted-foreground">
+                      <Label htmlFor="pointsPerAction" className="text-xs text-foreground/70">
                         Points per Action
                       </Label>
                       <div className="relative mt-1">
@@ -537,7 +537,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                   {/* Expiry Date and Max Participants */}
                   <div className="flex gap-3">
                     <div className="flex-1">
-                      <Label htmlFor="expiryDate" className="text-xs text-muted-foreground">
+                      <Label htmlFor="expiryDate" className="text-xs text-foreground/70">
                         Expiry Date *
                       </Label>
                       <div className="relative mt-1">
@@ -555,7 +555,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                     </div>
 
                     <div className="flex-1">
-                      <Label htmlFor="maxParticipants" className="text-xs text-muted-foreground">
+                      <Label htmlFor="maxParticipants" className="text-xs text-foreground/70">
                         Max Participants
                       </Label>
                       <div className="relative mt-1">
