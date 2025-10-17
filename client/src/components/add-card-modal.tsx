@@ -225,8 +225,8 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
-                <Trophy className="h-5 w-5 text-primary-foreground" />
+              <div className="w-10 h-10 gradient-primary rounded-full flex items-center justify-center">
+                <Trophy className="h-5 w-5 text-white" />
               </div>
               <h2 className="text-2xl font-bold text-foreground">Create New Bounty</h2>
             </div>
@@ -247,7 +247,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
               {/* Progress Line */}
               <div className="absolute top-4 left-0 right-0 h-0.5 bg-white/10">
                 <div 
-                  className="h-full bg-primary transition-all duration-500 ease-out"
+                  className="h-full gradient-primary transition-all duration-500 ease-out"
                   style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
                 />
               </div>
@@ -263,7 +263,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
                         isCompleted
-                          ? 'bg-primary text-primary-foreground border-transparent'
+                          ? 'gradient-primary text-white border-transparent'
                           : isCurrent
                           ? 'glass border-primary text-primary'
                           : 'glass border-white/20 text-muted-foreground'
@@ -595,7 +595,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Fees:</span>
                         <div className="flex items-center gap-2">
-                          <span className="bg-primary text-primary-foreground px-2 py-1 rounded-full text-xs font-bold">
+                          <span className="gradient-primary text-white px-2 py-1 rounded-full text-xs font-bold">
                             5%
                           </span>
                           <span className="text-foreground font-medium">
@@ -653,7 +653,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
               <Button
                 type="button"
                 onClick={handleNext}
-                className="px-8"
+                className="px-8 gradient-primary"
                 data-testid="button-next"
               >
                 Next
@@ -664,7 +664,7 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                 type="button"
                 onClick={handleSubmit}
                 disabled={createBounty.isPending}
-                className="px-8"
+                className="px-8 gradient-primary"
                 data-testid="button-create"
               >
                 {createBounty.isPending ? "Creating..." : "Create Bounty"}

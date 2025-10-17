@@ -199,8 +199,8 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                         title="Bounty Instructions Video"
                       />
                     ) : (
-                      <div className="w-full h-full bg-accent text-accent-foreground flex items-center justify-center">
-                        <div className="text-center">
+                      <div className="w-full h-full gradient-accent flex items-center justify-center">
+                        <div className="text-center text-white">
                           <Play className="h-16 w-16 mx-auto mb-4" />
                           <p className="text-lg font-semibold">Bounty Instructions Video</p>
                           <a 
@@ -219,11 +219,11 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
 
                 {/* Brand and Title */}
                 <div className="flex items-start gap-5 mb-8">
-                  <div className="w-16 h-16 bg-primary text-primary-foreground rounded-full flex items-center justify-center flex-shrink-0 shadow-lg">
+                  <div className="w-16 h-16 gradient-primary rounded-full flex items-center justify-center flex-shrink-0 shadow-lg">
                     {bounty.brandLogo ? (
                       <img src={bounty.brandLogo} alt={bounty.brandName} className="w-full h-full rounded-full object-cover" />
                     ) : (
-                      <Trophy className="h-8 w-8" />
+                      <Trophy className="h-8 w-8 text-white" />
                     )}
                   </div>
                   <div className="flex-1">
@@ -274,7 +274,7 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                 {/* Action Button */}
                 <div className="flex items-center justify-center gap-4 py-8 border-t border-border">
                   <Button
-                    className="flex items-center gap-2 px-12 py-6 text-lg font-bold h-auto shadow-lg hover:shadow-xl transition-shadow"
+                    className="flex items-center gap-2 px-12 py-6 text-lg font-bold h-auto gradient-primary shadow-lg hover:shadow-xl transition-shadow"
                     data-testid={`button-join-bounty-${bounty.id}`}
                   >
                     <Trophy className="h-6 w-6" />
@@ -287,25 +287,25 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                   <h3 className="text-xl font-bold text-foreground mb-6">How to Participate</h3>
                   <div className="space-y-4">
                     <div className="flex items-start gap-4">
-                      <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                      <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                         1
                       </div>
                       <p className="text-foreground/80 pt-1">Click "Join Bounty" to register for this challenge</p>
                     </div>
                     <div className="flex items-start gap-4">
-                      <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                      <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                         2
                       </div>
                       <p className="text-foreground/80 pt-1">Complete the required actions as described in the bounty</p>
                     </div>
                     <div className="flex items-start gap-4">
-                      <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                      <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                         3
                       </div>
                       <p className="text-foreground/80 pt-1">Earn <span className="tabular-nums">{bounty.pointsPerAction}</span> points for each completed action</p>
                     </div>
                     <div className="flex items-start gap-4">
-                      <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                      <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                         4
                       </div>
                       <p className="text-foreground/80 pt-1">Climb the leaderboard to win a share of the $<span className="tabular-nums">{bounty.prizePool}</span> prize pool</p>
@@ -318,8 +318,8 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
             {activeTab === 'studio' && (
               <div>
                 <div className="text-center py-16">
-                  <div className="w-20 h-20 glass bg-accent text-accent-foreground rounded-full flex items-center justify-center mx-auto mb-6 border border-primary/20 shadow-lg">
-                    <Play className="h-10 w-10" />
+                  <div className="w-20 h-20 glass gradient-accent rounded-full flex items-center justify-center mx-auto mb-6 border border-primary/20 shadow-lg">
+                    <Play className="h-10 w-10 text-white" />
                   </div>
                   <h3 className="text-2xl font-bold text-foreground mb-3">Studio</h3>
                   <p className="text-muted-foreground">Studio content coming soon...</p>
@@ -338,10 +338,10 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                 
                 <div className="space-y-4">
                   {/* Top 3 with glass effects */}
-                  <div className="glass rounded-lg p-5 border border-yellow-500/30 bg-yellow-500/10 shadow-md">
+                  <div className="glass rounded-lg p-5 border border-yellow-500/30 bg-gradient-to-r from-yellow-500/10 to-transparent shadow-md">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-accent text-accent-foreground rounded-full flex items-center justify-center font-bold text-lg shadow-md">
+                        <div className="w-12 h-12 gradient-accent rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
                           1
                         </div>
                         <div>

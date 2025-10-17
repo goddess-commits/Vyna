@@ -87,9 +87,9 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
             )}
           </div>
         ) : (
-          <div className="w-full h-full bg-accent text-accent-foreground flex items-center justify-center">
+          <div className="w-full h-full gradient-accent flex items-center justify-center">
             <motion.div 
-              className="text-center"
+              className="text-center text-white"
               whileHover={{ scale: 1.05 }}
               transition={{ duration: 0.25 }}
             >
@@ -113,11 +113,11 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
       {/* Top Right - Brand Badge */}
       <div className="absolute top-8 right-6 glass bg-black/50 dark:bg-black/70 text-white px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg">
         <span className="text-sm font-semibold">{bounty.brandName}</span>
-        <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0 shadow-sm">
+        <div className="w-6 h-6 gradient-primary rounded-full flex items-center justify-center flex-shrink-0 shadow-sm">
           {bounty.brandLogo ? (
             <img src={bounty.brandLogo} alt={bounty.brandName} className="w-full h-full rounded-full object-cover" />
           ) : (
-            <Trophy className="h-3 w-3 text-primary-foreground" />
+            <Trophy className="h-3 w-3 text-white" />
           )}
         </div>
       </div>
@@ -132,9 +132,9 @@ export default function VerticalCard({ bounty, onExpand }: VerticalCardProps) {
           transition={{ duration: 0.15 }}
           onClick={handleExpand}
         >
-          <div className="w-16 h-16 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-xl border border-white/20 relative overflow-hidden">
-            <div className="absolute inset-0 bg-white/10" />
-            <Play className="h-8 w-8 relative z-10 ml-0.5" />
+          <div className="w-16 h-16 gradient-primary rounded-full flex items-center justify-center shadow-xl border border-white/20 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent" />
+            <Play className="h-8 w-8 text-white relative z-10 ml-0.5" />
           </div>
           <span className="text-white text-xs mt-2 font-bold tracking-wide bg-black/60 px-3 py-1 rounded-full">START</span>
         </motion.button>

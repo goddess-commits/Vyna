@@ -98,26 +98,26 @@ export default function Home() {
 
   return (
     <div className={`${viewMode === 'vertical' ? 'min-h-screen overflow-hidden' : ''} bg-background relative`}>
-      {/* Animated Background Orbs - Curated Palette */}
+      {/* Animated Background Orbs - Mineral Palette */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: 'layout style paint' }}>
         <div 
           className="animated-bg-orb w-[500px] h-[500px] top-[-10%] right-[-10%]"
           style={{ 
-            background: 'hsl(338 54% 24%)',
+            background: 'hsl(325 45% 54%)',
             animationDelay: '0s'
           }}
         />
         <div 
           className="animated-bg-orb w-[400px] h-[400px] bottom-[-10%] left-[-10%]"
           style={{ 
-            background: 'hsl(35 42% 46%)',
+            background: 'hsl(180 30% 42%)',
             animationDelay: '-8s'
           }}
         />
         <div 
           className="animated-bg-orb w-[350px] h-[350px] top-[40%] left-[40%]"
           style={{ 
-            background: 'hsl(95 9% 54%)',
+            background: 'hsl(42 65% 60%)',
             animationDelay: '-16s'
           }}
         />
@@ -130,7 +130,7 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <img src={vynaLogo} alt="Vyna Logo" className="w-8 h-8" />
-              <span className="text-xl font-bold text-primary">Vyna</span>
+              <span className="text-xl font-bold gradient-text">Vyna</span>
             </div>
           </div>
 
@@ -167,7 +167,7 @@ export default function Home() {
             <Button
               onClick={handleAddBounty}
               size="sm"
-              className="hidden md:flex bg-primary text-primary-foreground px-4 gap-2 hover:bg-primary-hover transition-all"
+              className="hidden md:flex gradient-primary text-white px-4 gap-2 hover:opacity-90 transition-opacity"
               data-testid="button-create-bounty-nav"
             >
               <Sparkles className="h-4 w-4" />
@@ -251,7 +251,7 @@ export default function Home() {
               {/* Hero Headline - Display Font, Left-Aligned */}
               <h1 className="font-display text-6xl md:text-7xl lg:text-8xl font-semibold mb-8 leading-[1.1] text-foreground max-w-4xl">
                 Craft high-converting ads with{' '}
-                <span className="italic text-primary">authentic creator content</span>
+                <span className="italic gradient-text">authentic creator content</span>
               </h1>
               
               {/* Subheadline - Refined Typography */}
@@ -263,7 +263,7 @@ export default function Home() {
               <div className="flex items-center gap-6 flex-wrap">
                 <Button
                   size="lg"
-                  className="bg-primary hover:bg-primary-hover text-primary-foreground px-10 py-7 text-base font-medium h-auto shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
+                  className="gradient-primary text-white px-10 py-7 text-base font-medium h-auto shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
                   data-testid="button-explore-bounties"
                 >
                   Explore Bounties
@@ -348,7 +348,7 @@ export default function Home() {
           <Button
             onClick={handleAddBounty}
             size="icon"
-            className="w-16 h-16 rounded-full bg-primary text-primary-foreground hover:bg-primary-hover hover:scale-105 transition-all duration-200 shadow-lg"
+            className="w-16 h-16 rounded-full gradient-primary text-white hover:scale-105 transition-all duration-200 shadow-lg"
             data-testid="button-add-bounty"
           >
             <Sparkles className="h-6 w-6" />
