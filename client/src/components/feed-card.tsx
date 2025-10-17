@@ -117,7 +117,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
 
       {/* Video Section */}
       <div className="p-4">
-        <div className="aspect-video gradient-accent rounded-lg overflow-hidden relative">
+        <div className="aspect-video bg-accent/20 rounded-lg overflow-hidden relative">
         {bounty.videoUrl ? (
           <div className="w-full h-full relative">
             {bounty.videoUrl.includes('youtube.com/watch') || bounty.videoUrl.includes('youtu.be/') || bounty.videoUrl.includes('youtube.com/live') ? (
@@ -140,11 +140,11 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
               />
             ) : (
               <motion.div
-                className="w-full h-full bg-primary/20 flex items-center justify-center"
+                className="w-full h-full bg-primary flex items-center justify-center"
                 whileHover={{ scale: 1.03 }}
                 transition={{ duration: 0.25 }}
               >
-                <div className="text-center text-white">
+                <div className="text-center text-primary-foreground">
                   <Play className="h-12 w-12 mx-auto mb-2" />
                   <p className="text-sm font-medium">Video Link</p>
                   <p className="text-xs opacity-80 mt-1 px-2 truncate max-w-[200px]">{bounty.videoUrl}</p>
@@ -154,11 +154,11 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
           </div>
         ) : (
           <motion.div
-            className="w-full h-full bg-primary/20 flex items-center justify-center"
+            className="w-full h-full bg-primary flex items-center justify-center"
             whileHover={{ scale: 1.03 }}
             transition={{ duration: 0.25 }}
           >
-            <div className="text-center text-white">
+            <div className="text-center text-primary-foreground">
               <Trophy className="h-12 w-12 mx-auto mb-2" />
               <p className="text-sm font-medium">${bounty.prizePool}</p>
             </div>
@@ -209,7 +209,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         {/* Right: Prize and Button */}
         <div className="flex flex-col gap-2 items-end justify-center">
           {/* Prize Pool Badge */}
-          <div className="gradient-accent px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 text-white shadow-sm">
+          <div className="bg-accent text-accent-foreground px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
             <DollarSign className="h-3 w-3" />
             <span data-testid={`text-prize-${bounty.id}`} className="tabular-nums">{bounty.prizePool}</span>
           </div>
@@ -218,7 +218,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
           <Button
             onClick={handleExpand}
             size="sm"
-            className="gradient-primary text-white hover:opacity-90 transition-opacity text-xs font-semibold rounded-full px-4 shadow-sm"
+            className="bg-primary text-primary-foreground hover:bg-primary-hover transition-all text-xs font-semibold rounded-full px-4 shadow-sm"
             data-testid={`button-expand-${bounty.id}`}
           >
             Start
