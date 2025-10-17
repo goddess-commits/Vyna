@@ -98,26 +98,26 @@ export default function Home() {
 
   return (
     <div className={`${viewMode === 'vertical' ? 'min-h-screen overflow-hidden' : ''} bg-background relative`}>
-      {/* Animated Background Orbs - Mineral Palette */}
+      {/* Animated Background Orbs - Champagne Noir */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: 'layout style paint' }}>
         <div 
           className="animated-bg-orb w-[500px] h-[500px] top-[-10%] right-[-10%]"
           style={{ 
-            background: 'hsl(325 45% 54%)',
+            background: 'hsl(330 25% 32%)',
             animationDelay: '0s'
           }}
         />
         <div 
           className="animated-bg-orb w-[400px] h-[400px] bottom-[-10%] left-[-10%]"
           style={{ 
-            background: 'hsl(180 30% 42%)',
+            background: 'hsl(42 48% 52%)',
             animationDelay: '-8s'
           }}
         />
         <div 
           className="animated-bg-orb w-[350px] h-[350px] top-[40%] left-[40%]"
           style={{ 
-            background: 'hsl(42 65% 60%)',
+            background: 'hsl(330 25% 22%)',
             animationDelay: '-16s'
           }}
         />

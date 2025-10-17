@@ -6,54 +6,54 @@
 :root {
   /* ===== VYNA DIGITAL ATELIER DESIGN SYSTEM ===== */
   
-  /* === Elevation System - Light Mode === */
-  /* Base: Warm porcelain background */
-  --background: hsl(40 35% 96%);
-  --foreground: hsl(220 18% 12%);
+  /* === Elevation System - Light Mode - Champagne Noir === */
+  /* Base: Soft champagne background */
+  --background: hsl(40 30% 95%);
+  --foreground: hsl(0 0% 15%);
   
   /* Surface: Cards and elevated content */
-  --surface: hsl(40 30% 98%);
-  --surface-foreground: hsl(220 18% 12%);
+  --surface: hsl(40 25% 97%);
+  --surface-foreground: hsl(0 0% 15%);
   
   /* Glass: Semi-transparent overlays with blur */
-  --glass-base: hsl(40 30% 98% / 0.7);
-  --glass-foreground: hsl(220 18% 12%);
-  --glass-border: hsl(40 20% 88%);
+  --glass-base: hsl(40 25% 97% / 0.7);
+  --glass-foreground: hsl(0 0% 15%);
+  --glass-border: hsl(40 18% 80%);
   
   /* Legacy mappings for compatibility */
-  --card: hsl(40 30% 98%);
-  --card-foreground: hsl(220 18% 12%);
-  --popover: hsl(40 30% 98%);
-  --popover-foreground: hsl(220 18% 12%);
+  --card: hsl(40 25% 97%);
+  --card-foreground: hsl(0 0% 15%);
+  --popover: hsl(40 25% 97%);
+  --popover-foreground: hsl(0 0% 15%);
   
-  /* === Mineral-Inspired Brand Colors === */
-  /* Primary - Soft Mulberry */
-  --primary: hsl(325 45% 44%);
+  /* === Champagne Noir Brand Colors === */
+  /* Primary - Deep Plum */
+  --primary: hsl(330 25% 32%);
   --primary-foreground: hsl(0 0% 100%);
-  --primary-hover: hsl(325 45% 38%);
-  --primary-muted: hsl(325 45% 44% / 0.12);
+  --primary-hover: hsl(330 25% 22%);
+  --primary-muted: hsl(330 25% 32% / 0.12);
   
-  /* Accent - Smoked Teal */
-  --accent: hsl(180 30% 32%);
-  --accent-foreground: hsl(0 0% 100%);
-  --accent-hover: hsl(180 30% 28%);
-  --accent-muted: hsl(180 30% 32% / 0.12);
+  /* Accent - Muted Gold */
+  --accent: hsl(42 48% 52%);
+  --accent-foreground: hsl(0 0% 15%);
+  --accent-hover: hsl(42 48% 42%);
+  --accent-muted: hsl(42 48% 52% / 0.12);
   
-  /* Secondary Accent - Liquid Brass */
-  --accent-secondary: hsl(42 65% 54%);
-  --accent-secondary-foreground: hsl(220 18% 12%);
-  --accent-secondary-hover: hsl(42 65% 48%);
-  --accent-secondary-muted: hsl(42 65% 54% / 0.12);
+  /* Secondary Accent - Muted Gold (matching) */
+  --accent-secondary: hsl(42 48% 52%);
+  --accent-secondary-foreground: hsl(0 0% 15%);
+  --accent-secondary-hover: hsl(42 48% 42%);
+  --accent-secondary-muted: hsl(42 48% 52% / 0.12);
   
   /* === Semantic Colors === */
   /* Secondary - Neutral actions */
-  --secondary: hsl(40 20% 92%);
-  --secondary-foreground: hsl(220 18% 12%);
-  --secondary-hover: hsl(40 20% 88%);
+  --secondary: hsl(40 20% 88%);
+  --secondary-foreground: hsl(0 0% 15%);
+  --secondary-hover: hsl(40 22% 94%);
   
   /* Muted - Subtle backgrounds and disabled states */
-  --muted: hsl(40 20% 92%);
-  --muted-foreground: hsl(220 10% 45%);
+  --muted: hsl(40 20% 88%);
+  --muted-foreground: hsl(0 0% 40%);
   
   /* Destructive - Error and delete actions */
   --destructive: hsl(0 84% 60%);
@@ -69,11 +69,11 @@
   --warning-foreground: hsl(0 0% 9%);
   
   /* === Border & Input === */
-  --border: hsl(40 20% 88%);
-  --border-hover: hsl(40 20% 78%);
-  --input: hsl(40 30% 98%);
-  --input-border: hsl(40 20% 88%);
-  --ring: hsl(325 45% 44%);
+  --border: hsl(40 18% 80%);
+  --border-hover: hsl(40 20% 70%);
+  --input: hsl(40 25% 97%);
+  --input-border: hsl(40 18% 80%);
+  --ring: hsl(330 25% 32%);
   
   /* === Typography System - Digital Atelier === */
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -108,18 +108,18 @@
   /* Legacy */
   --radius: var(--radius-xl);
   
-  /* === Elevation & Shadows === */
-  --shadow-xs: 0 1px 2px 0 hsl(325 45% 44% / 0.04);
-  --shadow-sm: 0 2px 4px -1px hsl(325 45% 44% / 0.06), 
-               0 1px 2px 0 hsl(220 18% 12% / 0.04);
-  --shadow-md: 0 4px 8px -2px hsl(325 45% 44% / 0.08), 
-               0 2px 4px -1px hsl(220 18% 12% / 0.05);
-  --shadow-lg: 0 8px 16px -4px hsl(325 45% 44% / 0.1), 
-               0 4px 8px -2px hsl(220 18% 12% / 0.06);
-  --shadow-xl: 0 16px 32px -8px hsl(325 45% 44% / 0.12), 
-               0 8px 16px -4px hsl(220 18% 12% / 0.08);
-  --shadow-2xl: 0 24px 48px -12px hsl(325 45% 44% / 0.14), 
-                0 16px 32px -8px hsl(220 18% 12% / 0.1);
+  /* === Elevation & Shadows - Champagne Noir === */
+  --shadow-xs: 0 1px 2px 0 hsl(330 25% 32% / 0.04);
+  --shadow-sm: 0 2px 4px -1px hsl(330 25% 32% / 0.06), 
+               0 1px 2px 0 hsl(0 0% 15% / 0.04);
+  --shadow-md: 0 4px 8px -2px hsl(330 25% 32% / 0.08), 
+               0 2px 4px -1px hsl(0 0% 15% / 0.05);
+  --shadow-lg: 0 8px 16px -4px hsl(330 25% 32% / 0.1), 
+               0 4px 8px -2px hsl(0 0% 15% / 0.06);
+  --shadow-xl: 0 16px 32px -8px hsl(330 25% 32% / 0.12), 
+               0 8px 16px -4px hsl(0 0% 15% / 0.08);
+  --shadow-2xl: 0 24px 48px -12px hsl(330 25% 32% / 0.14), 
+                0 16px 32px -8px hsl(0 0% 15% / 0.1);
   
   /* === Motion System - Atelier === */
   /* Durations */
@@ -141,49 +141,49 @@
 }
 
 .dark {
-  /* === Elevation System - Dark Mode === */
-  /* Base: Deep charcoal background */
-  --background: hsl(220 18% 8%);
-  --foreground: hsl(40 35% 96%);
+  /* === Elevation System - Dark Mode - Champagne Noir === */
+  /* Base: Rich charcoal noir */
+  --background: hsl(0 0% 8%);
+  --foreground: hsl(40 30% 95%);
   
   /* Surface: Cards and elevated content */
-  --surface: hsl(220 16% 12%);
-  --surface-foreground: hsl(40 35% 96%);
+  --surface: hsl(0 0% 12%);
+  --surface-foreground: hsl(40 30% 95%);
   
   /* Glass: Semi-transparent overlays with blur */
-  --glass-base: hsl(220 16% 12% / 0.8);
-  --glass-foreground: hsl(40 35% 96%);
-  --glass-border: hsl(220 14% 22%);
+  --glass-base: hsl(0 0% 12% / 0.8);
+  --glass-foreground: hsl(40 30% 95%);
+  --glass-border: hsl(0 0% 20%);
   
   /* Legacy mappings */
-  --card: hsl(220 16% 12%);
-  --card-foreground: hsl(40 35% 96%);
-  --popover: hsl(220 16% 12%);
-  --popover-foreground: hsl(40 35% 96%);
+  --card: hsl(0 0% 12%);
+  --card-foreground: hsl(40 30% 95%);
+  --popover: hsl(0 0% 12%);
+  --popover-foreground: hsl(40 30% 95%);
   
-  /* === Mineral-Inspired Brand Colors === */
-  --primary: hsl(325 50% 55%);
+  /* === Champagne Noir Brand Colors - Dark Mode === */
+  --primary: hsl(330 30% 45%);
   --primary-foreground: hsl(0 0% 100%);
-  --primary-hover: hsl(325 50% 62%);
-  --primary-muted: hsl(325 50% 55% / 0.18);
+  --primary-hover: hsl(330 30% 55%);
+  --primary-muted: hsl(330 30% 45% / 0.18);
   
-  --accent: hsl(180 35% 42%);
-  --accent-foreground: hsl(0 0% 100%);
-  --accent-hover: hsl(180 35% 50%);
-  --accent-muted: hsl(180 35% 42% / 0.18);
+  --accent: hsl(42 50% 62%);
+  --accent-foreground: hsl(0 0% 10%);
+  --accent-hover: hsl(42 50% 70%);
+  --accent-muted: hsl(42 50% 62% / 0.18);
   
-  --accent-secondary: hsl(42 70% 60%);
-  --accent-secondary-foreground: hsl(220 18% 12%);
-  --accent-secondary-hover: hsl(42 70% 68%);
-  --accent-secondary-muted: hsl(42 70% 60% / 0.18);
+  --accent-secondary: hsl(42 50% 62%);
+  --accent-secondary-foreground: hsl(0 0% 10%);
+  --accent-secondary-hover: hsl(42 50% 70%);
+  --accent-secondary-muted: hsl(42 50% 62% / 0.18);
   
   /* === Semantic Colors === */
-  --secondary: hsl(220 14% 18%);
-  --secondary-foreground: hsl(40 35% 96%);
-  --secondary-hover: hsl(220 14% 24%);
+  --secondary: hsl(0 0% 18%);
+  --secondary-foreground: hsl(40 30% 95%);
+  --secondary-hover: hsl(0 0% 24%);
   
-  --muted: hsl(220 14% 18%);
-  --muted-foreground: hsl(220 8% 65%);
+  --muted: hsl(0 0% 18%);
+  --muted-foreground: hsl(0 0% 60%);
   
   --destructive: hsl(0 84% 60%);
   --destructive-foreground: hsl(0 0% 100%);
@@ -196,24 +196,24 @@
   --warning-foreground: hsl(0 0% 9%);
   
   /* === Border & Input === */
-  --border: hsl(220 14% 22%);
-  --border-hover: hsl(220 14% 32%);
-  --input: hsl(220 16% 12%);
-  --input-border: hsl(220 14% 22%);
-  --ring: hsl(325 50% 55%);
+  --border: hsl(0 0% 20%);
+  --border-hover: hsl(0 0% 30%);
+  --input: hsl(0 0% 12%);
+  --input-border: hsl(0 0% 20%);
+  --ring: hsl(330 30% 45%);
   
-  /* === Shadows - Darker === */
+  /* === Shadows - Darker with Plum Accent === */
   --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
   --shadow-sm: 0 2px 4px -1px hsl(0 0% 0% / 0.4), 
-               0 1px 2px 0 hsl(258 90% 66% / 0.1);
+               0 1px 2px 0 hsl(330 30% 45% / 0.1);
   --shadow-md: 0 4px 8px -2px hsl(0 0% 0% / 0.5), 
-               0 2px 4px -1px hsl(258 90% 66% / 0.15);
+               0 2px 4px -1px hsl(330 30% 45% / 0.15);
   --shadow-lg: 0 8px 16px -4px hsl(0 0% 0% / 0.6), 
-               0 4px 8px -2px hsl(258 90% 66% / 0.2);
+               0 4px 8px -2px hsl(330 30% 45% / 0.2);
   --shadow-xl: 0 16px 32px -8px hsl(0 0% 0% / 0.7), 
-               0 8px 16px -4px hsl(258 90% 66% / 0.25);
+               0 8px 16px -4px hsl(330 30% 45% / 0.25);
   --shadow-2xl: 0 24px 48px -12px hsl(0 0% 0% / 0.8), 
-                0 16px 32px -8px hsl(258 90% 66% / 0.3);
+                0 16px 32px -8px hsl(330 30% 45% / 0.3);
   
   /* === Glass Morphism === */
   --glass-blur: blur(20px);
