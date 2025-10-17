@@ -98,26 +98,26 @@ export default function Home() {
 
   return (
     <div className={`${viewMode === 'vertical' ? 'min-h-screen overflow-hidden' : ''} bg-background relative`}>
-      {/* Animated Background Orbs - Performance Optimized */}
+      {/* Animated Background Orbs - Mineral Palette */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: 'layout style paint' }}>
         <div 
           className="animated-bg-orb w-[500px] h-[500px] top-[-10%] right-[-10%]"
           style={{ 
-            background: 'hsl(258 90% 66%)',
+            background: 'hsl(325 45% 54%)',
             animationDelay: '0s'
           }}
         />
         <div 
           className="animated-bg-orb w-[400px] h-[400px] bottom-[-10%] left-[-10%]"
           style={{ 
-            background: 'hsl(189 94% 43%)',
+            background: 'hsl(180 30% 42%)',
             animationDelay: '-8s'
           }}
         />
         <div 
           className="animated-bg-orb w-[350px] h-[350px] top-[40%] left-[40%]"
           style={{ 
-            background: 'hsl(258 90% 76%)',
+            background: 'hsl(42 65% 60%)',
             animationDelay: '-16s'
           }}
         />
@@ -130,7 +130,7 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <img src={vynaLogo} alt="Vyna Logo" className="w-8 h-8" />
-              <span className="text-xl font-bold gradient-text font-brand">Vyna</span>
+              <span className="text-xl font-bold gradient-text">Vyna</span>
             </div>
           </div>
 
