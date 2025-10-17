@@ -8,6 +8,7 @@ import FullscreenCard from "@/components/fullscreen-card";
 import AddCardModal from "@/components/add-card-modal";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Bounty } from "@shared/schema";
+import vynaLogo from "@assets/Vyna.live Logomark (Colourk) 1_1760739666692.png";
 
 type ViewMode = 'landscape' | 'vertical';
 
@@ -128,10 +129,8 @@ export default function Home() {
           {/* Brand */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-                <Sparkles className="h-5 w-5 text-white" />
-              </div>
-              <span className="text-xl font-bold gradient-text">Vyna</span>
+              <img src={vynaLogo} alt="Vyna Logo" className="w-8 h-8" />
+              <span className="text-xl font-bold gradient-text font-brand">Vyna</span>
             </div>
           </div>
 
