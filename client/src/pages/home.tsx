@@ -233,43 +233,50 @@ export default function Home() {
         /* Landscape Grid View */
         <main className="relative pt-24 pb-36 safe-area z-10">
           <div className="max-w-7xl mx-auto px-4">
-            {/* Hero Section */}
+            {/* Hero Section - Magazine Editorial Style */}
             <motion.div 
               initial={isMobile ? { opacity: 0 } : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: isMobile ? 0.15 : 0.35 }}
-              className="text-center mb-16 pt-8"
+              className="mb-24 pt-12 max-w-6xl"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 border border-primary/20">
-                <Sparkles className="w-4 h-4 text-primary" />
-                <span className="text-sm font-semibold text-primary">
+              {/* Eyebrow - Metadata Style */}
+              <div className="flex items-center gap-3 mb-8">
+                <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                   {typewriterText}
                 </span>
+                <div className="h-px flex-1 bg-border max-w-[80px]" />
               </div>
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-                Create high-converting ads<br />
-                with <span className="gradient-text">our studio</span>
+              
+              {/* Hero Headline - Display Font, Left-Aligned */}
+              <h1 className="font-display text-6xl md:text-7xl lg:text-8xl font-semibold mb-8 leading-[1.1] text-foreground max-w-4xl">
+                Craft high-converting ads with{' '}
+                <span className="italic gradient-text">authentic creator content</span>
               </h1>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10">
-                Launch UGC bounty campaigns and grow your brand with authentic creator content
+              
+              {/* Subheadline - Refined Typography */}
+              <p className="text-xl md:text-2xl text-foreground/70 max-w-2xl mb-12 leading-relaxed">
+                Launch UGC bounty campaigns that transform creators into your brand's most powerful advocates
               </p>
-              <div className="flex items-center justify-center gap-4 flex-wrap">
+              
+              {/* CTAs - Asymmetric Layout */}
+              <div className="flex items-center gap-6 flex-wrap">
                 <Button
                   size="lg"
-                  className="gradient-primary text-white px-8 py-6 text-base font-semibold h-auto shadow-lg hover:shadow-xl transition-shadow"
+                  className="gradient-primary text-white px-10 py-7 text-base font-medium h-auto shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
                   data-testid="button-explore-bounties"
                 >
-                  <Sparkles className="w-5 h-5 mr-2" />
                   Explore Bounties
+                  <Sparkles className="w-5 h-5 ml-3" />
                 </Button>
                 <Button
                   onClick={handleAddBounty}
                   size="lg"
                   variant="outline"
-                  className="px-8 py-6 text-base font-semibold h-auto border-2 border-border hover:border-primary hover:bg-primary/10 transition-colors"
+                  className="px-10 py-7 text-base font-medium h-auto border-2 border-foreground/20 hover:border-foreground/40 hover:bg-foreground/5 transition-all duration-300"
                   data-testid="button-create-bounty-hero"
                 >
-                  Create Bounty
+                  Create Campaign
                 </Button>
               </div>
             </motion.div>

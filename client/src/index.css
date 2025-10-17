@@ -86,17 +86,16 @@
   --font-semibold: 600;
   --font-bold: 700;
   
-  /* === Spacing Scale === */
+  /* === Spacing Scale - 12pt Baseline Grid === */
   --space-1: 0.25rem;  /* 4px */
   --space-2: 0.5rem;   /* 8px */
-  --space-3: 0.75rem;  /* 12px */
+  --space-3: 0.75rem;  /* 12px - baseline */
   --space-4: 1rem;     /* 16px */
-  --space-5: 1.25rem;  /* 20px */
-  --space-6: 1.5rem;   /* 24px */
+  --space-6: 1.5rem;   /* 24px - 2x baseline */
   --space-8: 2rem;     /* 32px */
-  --space-10: 2.5rem;  /* 40px */
-  --space-12: 3rem;    /* 48px */
+  --space-12: 3rem;    /* 48px - 4x baseline */
   --space-16: 4rem;    /* 64px */
+  --space-24: 6rem;    /* 96px - 8x baseline */
   
   /* === Border Radius === */
   --radius-sm: 0.5rem;   /* 8px */
@@ -122,18 +121,19 @@
   --shadow-2xl: 0 24px 48px -12px hsl(325 45% 44% / 0.14), 
                 0 16px 32px -8px hsl(220 18% 12% / 0.1);
   
-  /* === Motion System === */
+  /* === Motion System - Atelier === */
   /* Durations */
   --duration-fast: 150ms;
-  --duration-normal: 250ms;
+  --duration-normal: 220ms;
   --duration-slow: 350ms;
   --duration-slower: 500ms;
   
-  /* Easing functions */
+  /* Easing functions - Spring-based */
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-spring: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-elegant: cubic-bezier(0.25, 0.1, 0.25, 1);
   
   /* === Glass Morphism === */
   --glass-blur: blur(16px);
@@ -312,15 +312,37 @@
     }
   }
   
-  /* Glass hover effect */
+  /* === Sophisticated Hover Effects === */
   .glass-hover {
-    transition: transform var(--duration-normal) var(--ease-out), 
-                box-shadow var(--duration-normal) var(--ease-out);
+    position: relative;
+    transition: transform var(--duration-normal) var(--ease-spring), 
+                box-shadow var(--duration-normal) var(--ease-elegant);
   }
   
   .glass-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: var(--shadow-xl);
+  }
+  
+  /* Ink spill hover effect */
+  .ink-hover {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .ink-hover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+                var(--primary-muted) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity var(--duration-normal) var(--ease-elegant);
+    pointer-events: none;
+  }
+  
+  .ink-hover:hover::before {
+    opacity: 1;
   }
   
   /* No hover on mobile and reduced motion */
@@ -328,6 +350,19 @@
     .glass-hover:hover {
       transform: none;
     }
+    .ink-hover::before {
+      display: none;
+    }
+  }
+  
+  /* Noise texture overlay for artisanal feel */
+  .noise-texture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    mix-blend-mode: overlay;
   }
   
   /* === Gradient Utilities - Mineral Palette === */
