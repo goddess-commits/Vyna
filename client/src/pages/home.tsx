@@ -471,6 +471,158 @@ export default function Home() {
                 </AnimatePresence>
               </motion.div>
             )}
+
+            {/* Creator Leaderboard Section */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: isMobile ? 0.2 : 0.8, delay: isMobile ? 0 : 0.6 }}
+              className="mt-24 mb-16"
+            >
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <h2 className="text-4xl font-bold bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-2">
+                    Top Creators
+                  </h2>
+                  <p className="text-muted-foreground">The highest-earning creators this month</p>
+                </div>
+                <Button
+                  variant="outline"
+                  className="border-2 border-violet-400/30 hover:border-violet-400/60 transition-all"
+                  data-testid="button-view-all-leaderboard"
+                >
+                  View All
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[
+                  { rank: 1, name: "Sarah Chen", handle: "@sarahcreates", earnings: "$12,450", views: "3.2M", avatar: "SC", gradient: "from-yellow-500 to-orange-600", border: "border-yellow-400/50", rankBg: "bg-yellow-500/20" },
+                  { rank: 2, name: "Marcus Thompson", handle: "@marcusvisuals", earnings: "$9,880", views: "2.8M", avatar: "MT", gradient: "from-slate-400 to-slate-600", border: "border-slate-400/50", rankBg: "bg-slate-500/20" },
+                  { rank: 3, name: "Elena Rodriguez", handle: "@elenafilms", earnings: "$8,750", views: "2.4M", avatar: "ER", gradient: "from-amber-600 to-amber-800", border: "border-amber-600/50", rankBg: "bg-amber-600/20" },
+                  { rank: 4, name: "James Park", handle: "@jamesproductions", earnings: "$7,320", views: "2.1M", avatar: "JP", gradient: "from-violet-500 to-purple-600", border: "border-white/10", rankBg: "bg-slate-700/40" },
+                  { rank: 5, name: "Olivia Martinez", handle: "@oliviacontent", earnings: "$6,890", views: "1.9M", avatar: "OM", gradient: "from-cyan-500 to-blue-600", border: "border-white/10", rankBg: "bg-slate-700/40" },
+                  { rank: 6, name: "David Kim", handle: "@davidcreative", earnings: "$6,240", views: "1.7M", avatar: "DK", gradient: "from-pink-500 to-rose-600", border: "border-white/10", rankBg: "bg-slate-700/40" },
+                ].map((creator, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: isMobile ? 0.15 : 0.5, delay: isMobile ? 0 : 0.7 + index * 0.05 }}
+                    whileHover={{ y: -4 }}
+                    className="group"
+                    data-testid={`leaderboard-creator-${index}`}
+                  >
+                    <div className={`relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/60 dark:bg-slate-900/60 border-2 ${creator.border} hover:border-violet-400/50 transition-all duration-300 shadow-xl`}>
+                      {/* Frosted glass overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
+                      
+                      <div className="relative flex items-center gap-4">
+                        {/* Rank Badge */}
+                        <div className={`flex-shrink-0 w-10 h-10 rounded-xl ${creator.rankBg} flex items-center justify-center font-bold text-white text-lg`}>
+                          {creator.rank === 1 && <Crown className="w-5 h-5 text-yellow-400" />}
+                          {creator.rank === 2 && <Trophy className="w-5 h-5 text-slate-300" />}
+                          {creator.rank === 3 && <Award className="w-5 h-5 text-amber-600" />}
+                          {creator.rank > 3 && `#${creator.rank}`}
+                        </div>
+
+                        {/* Avatar */}
+                        <div className={`flex-shrink-0 w-14 h-14 rounded-full bg-gradient-to-br ${creator.gradient} flex items-center justify-center border-2 ${creator.border} shadow-lg`}>
+                          <span className="font-bold text-white text-lg">{creator.avatar}</span>
+                        </div>
+
+                        {/* Info */}
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-bold text-white truncate">{creator.name}</h3>
+                          <p className="text-sm text-slate-400 truncate">{creator.handle}</p>
+                        </div>
+
+                        {/* Stats */}
+                        <div className="text-right">
+                          <div className="text-lg font-bold text-emerald-400">{creator.earnings}</div>
+                          <div className="text-xs text-slate-400 flex items-center gap-1 justify-end">
+                            <Eye className="w-3 h-3" />
+                            {creator.views}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Premium CTA Section */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: isMobile ? 0.2 : 0.8, delay: isMobile ? 0 : 0.9 }}
+              className="relative mt-24 mb-16 overflow-hidden rounded-3xl"
+              data-testid="section-premium-cta"
+            >
+              {/* Multi-layer glass morphism */}
+              <div className="absolute inset-0 bg-gradient-to-br from-violet-600/30 via-purple-600/20 to-pink-600/30 backdrop-blur-2xl" />
+              <div className="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent" />
+              
+              {/* Animated gradient orbs for depth */}
+              <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-violet-500/30 to-transparent rounded-full blur-3xl animate-pulse-slow" />
+              <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-cyan-500/20 to-transparent rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '1s' }} />
+              
+              <div className="relative border-2 border-white/10 rounded-3xl p-12 md:p-16">
+                <div className="max-w-3xl mx-auto text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/20 border border-violet-400/30 mb-6">
+                    <Sparkles className="w-4 h-4 text-violet-400" />
+                    <span className="text-sm font-semibold text-violet-300">Limited Time Offer</span>
+                  </div>
+                  
+                  <h2 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-violet-200 to-white bg-clip-text text-transparent">
+                    Supercharge Your Brand with AI-Powered UGC
+                  </h2>
+                  
+                  <p className="text-xl text-slate-300 mb-8 leading-relaxed">
+                    Join 12,500+ creators and brands generating authentic content that converts. Get started with your first bounty campaign today.
+                  </p>
+                  
+                  <div className="flex items-center gap-4 justify-center flex-wrap">
+                    <Button
+                      onClick={handleAddBounty}
+                      size="lg"
+                      className="gradient-glass text-white px-10 py-7 text-lg font-medium h-auto shadow-2xl shadow-violet-500/50 hover:shadow-violet-500/70 transition-all"
+                      data-testid="button-create-campaign-cta"
+                    >
+                      Create Campaign
+                      <Sparkles className="w-5 h-5 ml-3" />
+                    </Button>
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="px-10 py-7 text-lg font-medium h-auto border-2 border-white/30 hover:border-white/60 hover:bg-white/10 text-white transition-all"
+                      data-testid="button-learn-more-cta"
+                    >
+                      Learn More
+                    </Button>
+                  </div>
+
+                  {/* Social Proof */}
+                  <div className="mt-12 flex items-center justify-center gap-8 flex-wrap text-sm text-slate-300">
+                    <div className="flex items-center gap-2">
+                      <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                      <span>4.9/5 Rating</span>
+                    </div>
+                    <div className="h-4 w-px bg-white/20" />
+                    <div className="flex items-center gap-2">
+                      <Trophy className="w-4 h-4 text-emerald-400" />
+                      <span>847 Active Campaigns</span>
+                    </div>
+                    <div className="h-4 w-px bg-white/20" />
+                    <div className="flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-cyan-400" />
+                      <span>$2.4M Earned</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </main>
       )}

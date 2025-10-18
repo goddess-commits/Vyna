@@ -94,13 +94,15 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
       
       {/* Card */}
       <motion.div
-        className="relative w-full max-w-6xl max-h-[95vh] glass rounded-2xl shadow-2xl overflow-hidden z-10 border border-border"
+        className="relative w-full max-w-6xl max-h-[95vh] backdrop-blur-2xl bg-slate-900/90 dark:bg-slate-900/90 rounded-3xl shadow-2xl overflow-hidden z-10 border-2 border-white/10"
         variants={cardVariants}
         onClick={(e) => e.stopPropagation()}
         data-testid={`fullscreen-bounty-${bounty.id}`}
       >
+        {/* Frosted glass overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
         {/* Header */}
-        <div className="sticky top-0 glass bg-surface/80 border-b border-border p-5 flex items-center justify-between z-20">
+        <div className="relative sticky top-0 glass bg-surface/80 border-b border-border p-5 flex items-center justify-between z-20">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"

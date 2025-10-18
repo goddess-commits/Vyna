@@ -76,7 +76,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
 
   return (
     <motion.div
-      className="glass rounded-xl border border-border relative overflow-hidden group cursor-pointer"
+      className="relative rounded-2xl border-2 border-white/10 overflow-hidden group cursor-pointer backdrop-blur-2xl bg-slate-900/60 dark:bg-slate-900/60 shadow-xl hover:border-violet-400/50 transition-all duration-300"
       whileHover={{
         y: -4,
       }}
@@ -89,6 +89,8 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       }}
       data-testid={`bounty-${bounty.id}`}
     >
+      {/* Frosted glass overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
       {/* Delete Menu */}
       <div className="absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
         <DropdownMenu>
@@ -116,7 +118,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       </div>
 
       {/* Video Section */}
-      <div className="p-4">
+      <div className="relative p-4">
         <div className="aspect-video gradient-accent rounded-lg overflow-hidden relative">
         {bounty.videoUrl ? (
           <div className="w-full h-full relative">
@@ -195,7 +197,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       </div>
 
       {/* Content Section */}
-      <div className="px-4 pb-4 pt-0 flex gap-4">
+      <div className="relative px-4 pb-4 pt-0 flex gap-4">
         {/* Left: Title and Description */}
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-foreground text-base leading-tight line-clamp-1 mb-2" data-testid={`text-title-${bounty.id}`}>
