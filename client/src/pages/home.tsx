@@ -191,7 +191,7 @@ export default function Home() {
             <Button
               onClick={handleAddBounty}
               size="sm"
-              className="hidden md:flex gradient-primary text-white px-4 gap-2 hover:opacity-90 transition-opacity"
+              className="hidden md:flex gradient-glass text-white px-4 gap-2"
               data-testid="button-create-bounty-nav"
             >
               <Sparkles className="h-4 w-4" />
@@ -287,7 +287,7 @@ export default function Home() {
               <div className="flex items-center gap-6 flex-wrap">
                 <Button
                   size="lg"
-                  className="gradient-primary text-white px-10 py-7 text-base font-medium h-auto shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
+                  className="gradient-glass text-white px-10 py-7 text-base font-medium h-auto"
                   data-testid="button-explore-bounties"
                 >
                   Explore Bounties
@@ -372,7 +372,7 @@ export default function Home() {
           <Button
             onClick={handleAddBounty}
             size="icon"
-            className="w-16 h-16 rounded-full gradient-primary text-white hover:scale-105 transition-all duration-200 shadow-lg"
+            className="w-16 h-16 rounded-full gradient-glass text-white hover:scale-105 transition-all duration-200"
             data-testid="button-add-bounty"
           >
             <Sparkles className="h-6 w-6" />

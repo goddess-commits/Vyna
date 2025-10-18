@@ -365,24 +365,81 @@
     mix-blend-mode: overlay;
   }
   
-  /* === Gradient Utilities - Mineral Palette === */
-  .gradient-text {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 50%, var(--accent-secondary) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  /* === Glass Morphism Gradients - Digital Atelier === */
+  /* Glass gradient for buttons and CTAs - dark translucent for contrast + glass effect */
+  .gradient-glass {
+    position: relative;
+    /* Fallback for older browsers */
+    background: linear-gradient(135deg, var(--primary) 0%, hsl(from var(--primary) h s calc(l * 0.85)) 100%);
+    /* Single dark semi-transparent gradient - allows backdrop blur while ensuring contrast */
+    background: linear-gradient(135deg, 
+      hsl(from var(--primary) h s calc(l * 0.75) / 0.88) 0%, 
+      hsl(from var(--primary) h s calc(l * 0.6) / 0.92) 60%, 
+      hsl(from var(--primary) h s calc(l * 0.7) / 0.9) 100%);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border: 1px solid hsl(from var(--accent) h s l / 0.3);
+    box-shadow: var(--shadow-md), inset 0 1px 0 hsl(0 0% 100% / 0.15);
+    transition: all var(--duration-normal) var(--ease-elegant);
   }
   
+  .gradient-glass:hover {
+    background: linear-gradient(135deg, 
+      hsl(from var(--primary) h s calc(l * 0.8) / 0.92) 0%, 
+      hsl(from var(--primary) h s calc(l * 0.65) / 0.95) 60%, 
+      hsl(from var(--primary) h s calc(l * 0.75) / 0.93) 100%);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 hsl(0 0% 100% / 0.2);
+    transform: translateY(-1px);
+  }
+  
+  /* Text with gradient underline instead of gradient fill */
+  .gradient-text {
+    position: relative;
+    color: var(--foreground);
+    display: inline-block;
+  }
+  
+  .gradient-text::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    /* Fallback */
+    background: var(--primary);
+    /* Modern gradient underline */
+    background: linear-gradient(90deg, 
+      hsl(from var(--primary) h s l / 0.6) 0%, 
+      hsl(from var(--accent) h s l / 0.85) 50%, 
+      hsl(from var(--primary) h s l / 0.6) 100%);
+    border-radius: 2px;
+    box-shadow: 0 2px 8px hsl(from var(--primary) h s l / 0.25);
+  }
+  
+  /* Legacy gradient utilities - now using glass approach */
   .gradient-primary {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    /* Fallback */
+    background: linear-gradient(135deg, var(--primary) 0%, hsl(from var(--primary) h s calc(l * 0.85)) 100%);
+    /* Single dark semi-transparent gradient for glass + contrast */
+    background: linear-gradient(135deg, 
+      hsl(from var(--primary) h s calc(l * 0.75) / 0.88) 0%, 
+      hsl(from var(--primary) h s calc(l * 0.65) / 0.9) 100%);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border: 1px solid hsl(from var(--primary) h s l / 0.3);
   }
   
   .gradient-accent {
+    /* Fallback */
     background: linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%);
-  }
-  
-  .gradient-brass {
-    background: linear-gradient(135deg, var(--accent-secondary) 0%, hsl(42 70% 62%) 100%);
+    /* Glass morphism with semi-transparent accent */
+    background: linear-gradient(135deg, 
+      hsl(from var(--accent) h s calc(l * 0.85) / 0.85) 0%, 
+      hsl(from var(--accent-secondary) h s calc(l * 0.75) / 0.88) 100%);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border: 1px solid hsl(from var(--accent) h s l / 0.3);
   }
   
   /* === Shadow Utilities === */
