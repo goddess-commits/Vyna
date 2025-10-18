@@ -217,13 +217,14 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
       
       {/* Modal */}
       <motion.div
-        className="relative w-full max-w-2xl glass rounded-2xl shadow-2xl border border-border z-10"
+        className="relative w-full max-w-2xl backdrop-blur-2xl bg-surface/95 dark:bg-surface/95 rounded-2xl shadow-2xl border-2 border-white/10 z-10"
         variants={modalVariants}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-6">
+        <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl pointer-events-none" />
+        <div className="relative p-6">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="relative flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 gradient-primary rounded-full flex items-center justify-center">
                 <Trophy className="h-5 w-5 text-white" />

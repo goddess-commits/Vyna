@@ -90,17 +90,18 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
       data-testid="fullscreen-overlay"
     >
       {/* Glass Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-xl" />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-2xl" />
       
       {/* Card */}
       <motion.div
-        className="relative w-full max-w-6xl max-h-[95vh] glass rounded-2xl shadow-2xl overflow-hidden z-10 border border-border"
+        className="relative w-full max-w-6xl max-h-[95vh] backdrop-blur-2xl bg-surface/95 dark:bg-surface/95 rounded-2xl shadow-2xl overflow-hidden z-10 border-2 border-white/10"
         variants={cardVariants}
         onClick={(e) => e.stopPropagation()}
         data-testid={`fullscreen-bounty-${bounty.id}`}
       >
+        <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none rounded-2xl" />
         {/* Header */}
-        <div className="sticky top-0 glass bg-surface/80 border-b border-border p-5 flex items-center justify-between z-20">
+        <div className="relative sticky top-0 backdrop-blur-2xl bg-surface/90 border-b-2 border-white/10 p-5 flex items-center justify-between z-20">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
@@ -134,7 +135,7 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
         </div>
 
         {/* Tabs */}
-        <div className="border-b border-border glass bg-surface/50">
+        <div className="relative border-b-2 border-white/10 backdrop-blur-2xl bg-surface/70">
           <div className="flex">
             <button
               onClick={() => setActiveTab('join')}
@@ -238,28 +239,31 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
 
                 {/* Bounty Stats - Glass Cards */}
                 <div className="grid grid-cols-3 gap-4 mb-8">
-                  <div className="glass rounded-lg p-5 text-center border border-primary/20 shadow-sm">
-                    <div className="flex items-center justify-center gap-2 text-primary mb-2">
+                  <div className="relative backdrop-blur-2xl bg-surface/70 rounded-lg p-5 text-center border-2 border-primary/30 shadow-lg">
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-lg" />
+                    <div className="relative flex items-center justify-center gap-2 text-primary mb-2">
                       <DollarSign className="h-5 w-5" />
                       <span className="font-bold text-xl tabular-nums">${bounty.prizePool}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground font-medium">Prize Pool</p>
+                    <p className="relative text-sm text-muted-foreground font-medium">Prize Pool</p>
                   </div>
-                  <div className="glass rounded-lg p-5 text-center border border-accent/20 shadow-sm">
-                    <div className="flex items-center justify-center gap-2 text-accent mb-2">
+                  <div className="relative backdrop-blur-2xl bg-surface/70 rounded-lg p-5 text-center border-2 border-accent/30 shadow-lg">
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-lg" />
+                    <div className="relative flex items-center justify-center gap-2 text-accent mb-2">
                       <Users className="h-5 w-5" />
                       <span className="font-bold text-xl tabular-nums">
                         {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
                       </span>
                     </div>
-                    <p className="text-sm text-muted-foreground font-medium">Participants</p>
+                    <p className="relative text-sm text-muted-foreground font-medium">Participants</p>
                   </div>
-                  <div className="glass rounded-lg p-5 text-center border border-border shadow-sm">
-                    <div className="flex items-center justify-center gap-2 text-foreground mb-2">
+                  <div className="relative backdrop-blur-2xl bg-surface/70 rounded-lg p-5 text-center border-2 border-white/10 shadow-lg">
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-lg" />
+                    <div className="relative flex items-center justify-center gap-2 text-foreground mb-2">
                       <Calendar className="h-5 w-5" />
                       <span className="font-bold text-xl tabular-nums">{timeLeft(bounty.expiryDate).split(':')[0]}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground font-medium">Days Left</p>
+                    <p className="relative text-sm text-muted-foreground font-medium">Days Left</p>
                   </div>
                 </div>
 
@@ -283,9 +287,10 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                 </div>
 
                 {/* How to Participate */}
-                <div className="mt-8 glass rounded-xl p-8 border border-border shadow-md">
-                  <h3 className="text-xl font-bold text-foreground mb-6">How to Participate</h3>
-                  <div className="space-y-4">
+                <div className="relative mt-8 backdrop-blur-2xl bg-surface/70 rounded-xl p-8 border-2 border-white/10 shadow-xl">
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-xl pointer-events-none" />
+                  <h3 className="relative text-xl font-bold text-foreground mb-6">How to Participate</h3>
+                  <div className="relative space-y-4">
                     <div className="flex items-start gap-4">
                       <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                         1
