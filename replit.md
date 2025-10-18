@@ -20,8 +20,13 @@ The application features a minimalist modern glass morphism design with ultra-tr
 - **Development Environment**: Integrated Vite and Express for hot reloading, shared TypeScript types, path aliases, and TypeScript linting.
 
 ### Feature Specifications
-- **Comprehensive Glass Morphism**: Consistent `backdrop-blur-2xl`, 2px borders, layered translucent gradients, and enhanced shadow effects across all components (dashboard cards, bounty cards, leaderboard, navigation, CTA, modals).
-- **Navigation Header**: Persistent top navigation with glass morphism, brand section, view toggle (Grid/Feed), accessible "Create Bounty" button, and responsive design for mobile and desktop.
+- **Comprehensive Glass Morphism**: Premium frosted glass aesthetic with `backdrop-blur-2xl` (or `backdrop-blur-xl` for smaller elements), border-2 with white/10% or colored variants, layered translucent gradients (white/5% or white/10% overlays), and enhanced shadow effects (shadow-xl, shadow-2xl) across all components.
+  - **Navigation Headers**: Top and bottom navigation use backdrop-blur-2xl, bg-background/90, border-2 white/10%, gradient overlays (primary/accent 5%), shadow-xl
+  - **FeedCard**: Main container with backdrop-blur-2xl, bg-surface/70%, border-2 white/10%, frosted white/10% overlay; badges with backdrop-blur-xl and border-2; delete menu and alert dialog enhanced
+  - **VerticalCard**: All badges (timer, brand) with backdrop-blur-xl, border-2 white/10%; action buttons including START with backdrop-blur-xl, colored borders (border-2); bottom content card with backdrop-blur-2xl, border-2, white/5% overlay
+  - **FullscreenCard**: Modal container with backdrop-blur-2xl, border-2 white/10%, white/5% overlay; header and tabs enhanced; stats cards with backdrop-blur-2xl, colored borders, overlays; "How to Participate" section upgraded
+  - **AddCardModal**: Modal container with backdrop-blur-2xl, bg-surface/95%, border-2 white/10%, white/5% overlay
+- **Navigation Header**: Persistent top navigation with glass morphism, brand section, view toggle (Grid/Feed), accessible "Create Bounty" button, and responsive design for mobile and desktop. Bottom mobile navigation with matching premium glass treatment.
 - **Accessibility**: WCAG AA contrast compliance, focus-visible outlines, reduced motion support, and touch target optimizations.
 - **Performance Optimizations**: GPU acceleration, CSS containment, optimized blur, 3D transforms, Framer Motion configuration, memoized calculations, and mobile-specific optimizations (disabled background orbs, lighter glass effects, simplified animations).
 
