@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun } from "lucide-react";
+import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBounties } from "@/hooks/use-bounties";
 import { useTheme } from "@/components/theme-provider";
+import { Link } from "wouter";
 import FeedCard from "@/components/feed-card";
 import VerticalCard from "@/components/vertical-card";
 import FullscreenCard from "@/components/fullscreen-card";
@@ -138,6 +139,20 @@ export default function Home() {
 
           {/* Actions */}
           <div className="flex items-center gap-3">
+            {/* Design Demo Link */}
+            <Link href="/demo/biotech">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="gap-2 text-muted-foreground hover:text-foreground transition-all duration-200"
+                aria-label="View design demo"
+                data-testid="link-design-demo"
+              >
+                <Microscope className="h-4 w-4" />
+                <span className="hidden lg:inline">Demo</span>
+              </Button>
+            </Link>
+
             {/* Theme Toggle */}
             <Button
               onClick={toggleTheme}
