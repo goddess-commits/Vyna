@@ -78,7 +78,17 @@ export default function BiotechDemo() {
               Back to Vyna
             </button>
           </Link>
-          <div className="text-sm font-mono text-slate-400">BIOCOMPUTER DEMO</div>
+          <div className="flex items-center gap-4">
+            <Link href="/demo/vyna-concept">
+              <button 
+                className="text-sm text-slate-400 hover:text-blue-400 transition-colors"
+                data-testid="link-vyna-concept"
+              >
+                Vyna Concept →
+              </button>
+            </Link>
+            <div className="text-sm font-mono text-slate-400">BIOCOMPUTER DEMO</div>
+          </div>
         </div>
       </nav>
 

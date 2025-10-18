@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import Home from "@/pages/home";
 import BiotechDemo from "@/pages/biotech-demo";
+import VynaConceptDemo from "@/pages/vyna-concept-demo";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -13,6 +14,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/demo/biotech" component={BiotechDemo} />
+      <Route path="/demo/vyna-concept" component={VynaConceptDemo} />
       <Route component={NotFound} />
     </Switch>
   );

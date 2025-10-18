@@ -1,0 +1,591 @@
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useState } from "react";
+import { Link } from "wouter";
+import { ArrowLeft, TrendingUp, Users, Zap, DollarSign, Play, Eye, Heart, Share2, Award, Star, Crown, ChevronRight } from "lucide-react";
+import vynaLogo from "@assets/Vyna.live Logomark (Colourk) 1_1760739666692.png";
+
+export default function VynaConceptDemo() {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const { scrollYProgress } = useScroll();
+  
+  const headerOpacity = useTransform(scrollYProgress, [0, 0.1], [0, 1]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  const mockBounties = [
+    {
+      id: 1,
+      brand: "TechFlow",
+      title: "Summer Product Launch",
+      description: "Create authentic unboxing videos showcasing our new wireless earbuds",
+      reward: 5000,
+      creators: 847,
+      submissions: 234,
+      views: "2.4M",
+      engagement: 94,
+      category: "Tech",
+      gradient: "from-violet-500 to-purple-600",
+      image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=800&auto=format&fit=crop"
+    },
+    {
+      id: 2,
+      brand: "FitLife",
+      title: "30-Day Challenge",
+      description: "Document your fitness transformation journey with our premium supplements",
+      reward: 3500,
+      creators: 1240,
+      submissions: 456,
+      views: "3.8M",
+      engagement: 89,
+      category: "Fitness",
+      gradient: "from-cyan-500 to-blue-600",
+      image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop"
+    },
+    {
+      id: 3,
+      brand: "GlowUp",
+      title: "Skincare Routine",
+      description: "Share your morning skincare ritual featuring our new serum line",
+      reward: 2800,
+      creators: 2100,
+      submissions: 789,
+      views: "5.2M",
+      engagement: 96,
+      category: "Beauty",
+      gradient: "from-pink-500 to-rose-600",
+      image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=800&auto=format&fit=crop"
+    }
+  ];
+
+  const topCreators = [
+    { rank: 1, name: "Sarah Chen", earnings: "$42,500", bounties: 28, engagement: "98%" },
+    { rank: 2, name: "Marcus Rodriguez", earnings: "$38,200", bounties: 24, engagement: "96%" },
+    { rank: 3, name: "Aisha Patel", earnings: "$35,800", bounties: 22, engagement: "95%" }
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-white overflow-hidden relative">
+      {/* Animated Background Grid */}
+      <div className="fixed inset-0 opacity-15">
+        <div className="absolute inset-0" 
+          style={{
+            backgroundImage: `
+              linear-gradient(to right, rgba(139, 92, 246, 0.15) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(139, 92, 246, 0.15) 1px, transparent 1px)
+            `,
+            backgroundSize: '50px 50px',
+          }}
+        />
+      </div>
+
+      {/* Floating Particles */}
+      <div className="fixed inset-0 pointer-events-none">
+        {[...Array(30)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 h-1 bg-violet-400 rounded-full"
+            initial={{
+              x: Math.random() * window.innerWidth,
+              y: Math.random() * window.innerHeight,
+            }}
+            animate={{
+              x: Math.random() * window.innerWidth,
+              y: Math.random() * window.innerHeight,
+            }}
+            transition={{
+              duration: 15 + Math.random() * 15,
+              repeat: Infinity,
+              ease: "linear",
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Interactive Cursor Glow */}
+      <motion.div
+        className="fixed w-96 h-96 rounded-full pointer-events-none mix-blend-screen z-0"
+        style={{
+          background: "radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%)",
+          left: mousePosition.x - 192,
+          top: mousePosition.y - 192,
+        }}
+      />
+
+      {/* Sticky Header */}
+      <motion.nav 
+        style={{ opacity: headerOpacity }}
+        className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-slate-950/80 border-b border-violet-500/20"
+      >
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <Link href="/">
+            <button 
+              className="flex items-center gap-2 text-violet-400 hover:text-violet-300 transition-colors"
+              data-testid="link-back-home"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Vyna
+            </button>
+          </Link>
+          <div className="flex items-center gap-3">
+            <img src={vynaLogo} alt="Vyna Logo" className="w-6 h-6" />
+            <span className="text-sm font-mono text-slate-400">VYNA CONCEPT DEMO</span>
+          </div>
+        </div>
+      </motion.nav>
+
+      {/* Hero Section */}
+      <section className="relative min-h-screen flex items-center justify-center px-6 pt-20">
+        <div className="max-w-7xl mx-auto w-full">
+          {/* Hero Content */}
+          <div className="text-center mb-20">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+              className="inline-flex items-center gap-3 mb-8"
+            >
+              <div className="relative">
+                <div className="absolute inset-0 bg-violet-500/30 blur-2xl rounded-full" />
+                <img src={vynaLogo} alt="Vyna Logo" className="w-20 h-20 relative" />
+              </div>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.1 }}
+              className="text-7xl md:text-8xl font-bold mb-6 tracking-tight"
+            >
+              <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                Vyna
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="text-2xl md:text-3xl text-slate-300 mb-4 font-light"
+            >
+              AI-Powered UGC Ads Platform
+            </motion.p>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="text-lg text-slate-400 max-w-2xl mx-auto"
+            >
+              Connect brands with creators through intelligent bounty campaigns
+            </motion.p>
+          </div>
+
+          {/* Stats Dashboard */}
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-16"
+          >
+            {[
+              { icon: DollarSign, label: "Total Rewards", value: "$2.4M", change: "+24%", color: "violet" },
+              { icon: Users, label: "Active Creators", value: "12.5K", change: "+18%", color: "cyan" },
+              { icon: TrendingUp, label: "Campaigns", value: "847", change: "+32%", color: "pink" },
+              { icon: Eye, label: "Total Views", value: "124M", change: "+45%", color: "purple" },
+            ].map((stat, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: 0.5 + index * 0.1 }}
+                whileHover={{ y: -4 }}
+                className="group relative"
+                data-testid={`stat-${stat.label.toLowerCase().replace(/\s/g, '-')}`}
+              >
+                <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20 hover:border-violet-500/40 transition-all duration-300">
+                  <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/10 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity`} />
+                  
+                  <div className="relative">
+                    <div className={`inline-flex p-2 rounded-lg bg-gradient-to-br from-${stat.color}-500 to-${stat.color}-600 mb-3`}>
+                      <stat.icon className="w-5 h-5 text-white" />
+                    </div>
+                    
+                    <div className="text-sm text-slate-400 mb-1">{stat.label}</div>
+                    <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
+                    <div className="text-xs text-emerald-400 font-mono">{stat.change}</div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Active Bounties */}
+      <section className="relative py-20 px-6">
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+            className="flex items-center justify-between mb-12"
+          >
+            <div>
+              <h2 className="text-4xl md:text-5xl font-bold mb-3">
+                <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
+                  Active Bounties
+                </span>
+              </h2>
+              <p className="text-slate-400">High-value campaigns waiting for creators</p>
+            </div>
+            <button 
+              className="hidden md:flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full font-semibold hover:shadow-lg hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105"
+              data-testid="button-view-all-bounties"
+            >
+              View All
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {mockBounties.map((bounty, index) => (
+              <motion.div
+                key={bounty.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                viewport={{ once: true }}
+                whileHover={{ y: -8, scale: 1.02 }}
+                className="group relative"
+                data-testid={`bounty-card-${bounty.id}`}
+              >
+                <div className="relative h-full rounded-2xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20 hover:border-violet-500/40 transition-all duration-300 overflow-hidden">
+                  {/* Image Header */}
+                  <div className="relative h-48 overflow-hidden">
+                    <div className={`absolute inset-0 bg-gradient-to-br ${bounty.gradient} opacity-80`} />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Play className="w-16 h-16 text-white/80" />
+                    </div>
+                    
+                    {/* Category Badge */}
+                    <div className="absolute top-4 left-4">
+                      <div className="px-3 py-1 rounded-full backdrop-blur-md bg-black/40 border border-white/20 text-xs font-semibold text-white">
+                        {bounty.category}
+                      </div>
+                    </div>
+
+                    {/* Engagement Score */}
+                    <div className="absolute top-4 right-4">
+                      <div className="flex items-center gap-1 px-3 py-1 rounded-full backdrop-blur-md bg-black/40 border border-emerald-400/30 text-xs font-bold text-emerald-400">
+                        <Zap className="w-3 h-3" />
+                        {bounty.engagement}%
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Content */}
+                  <div className="p-6">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-sm font-semibold text-violet-400">{bounty.brand}</h3>
+                      <div className="flex items-center gap-1 text-yellow-400">
+                        <Award className="w-4 h-4" />
+                        <span className="text-sm font-bold">${bounty.reward.toLocaleString()}</span>
+                      </div>
+                    </div>
+
+                    <h4 className="text-xl font-bold text-white mb-2 group-hover:text-violet-400 transition-colors">
+                      {bounty.title}
+                    </h4>
+
+                    <p className="text-slate-400 text-sm mb-4 line-clamp-2">
+                      {bounty.description}
+                    </p>
+
+                    {/* Stats Row */}
+                    <div className="grid grid-cols-3 gap-3 mb-4">
+                      <div className="text-center p-2 rounded-lg bg-slate-800/50">
+                        <div className="text-xs text-slate-400">Creators</div>
+                        <div className="text-sm font-bold text-white">{bounty.creators}</div>
+                      </div>
+                      <div className="text-center p-2 rounded-lg bg-slate-800/50">
+                        <div className="text-xs text-slate-400">Submissions</div>
+                        <div className="text-sm font-bold text-white">{bounty.submissions}</div>
+                      </div>
+                      <div className="text-center p-2 rounded-lg bg-slate-800/50">
+                        <div className="text-xs text-slate-400">Views</div>
+                        <div className="text-sm font-bold text-white">{bounty.views}</div>
+                      </div>
+                    </div>
+
+                    {/* CTA */}
+                    <button 
+                      className={`w-full py-3 rounded-xl bg-gradient-to-r ${bounty.gradient} font-semibold hover:shadow-lg transition-all duration-300 hover:scale-105`}
+                      data-testid={`button-start-bounty-${bounty.id}`}
+                    >
+                      Start Bounty
+                    </button>
+                  </div>
+
+                  {/* Animated Border */}
+                  <motion.div
+                    className={`absolute bottom-0 left-0 h-1 bg-gradient-to-r ${bounty.gradient}`}
+                    initial={{ width: 0 }}
+                    whileHover={{ width: "100%" }}
+                    transition={{ duration: 0.3 }}
+                  />
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Top Creators Leaderboard */}
+      <section className="relative py-20 px-6">
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-3">
+              <span className="bg-gradient-to-r from-yellow-400 via-orange-400 to-pink-400 bg-clip-text text-transparent">
+                Top Creators
+              </span>
+            </h2>
+            <p className="text-slate-400">This month's highest earners</p>
+          </motion.div>
+
+          <div className="max-w-4xl mx-auto space-y-4">
+            {topCreators.map((creator, index) => (
+              <motion.div
+                key={creator.rank}
+                initial={{ opacity: 0, x: -40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                viewport={{ once: true }}
+                whileHover={{ x: 8 }}
+                className="group relative"
+                data-testid={`creator-rank-${creator.rank}`}
+              >
+                <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20 hover:border-violet-500/40 transition-all duration-300">
+                  {/* Rank Badge */}
+                  <div className="absolute -left-3 top-1/2 -translate-y-1/2">
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg ${
+                      creator.rank === 1 ? 'bg-gradient-to-br from-yellow-400 to-orange-500 text-white' :
+                      creator.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-900' :
+                      'bg-gradient-to-br from-orange-400 to-orange-600 text-white'
+                    }`}>
+                      {creator.rank === 1 ? <Crown className="w-6 h-6" /> : creator.rank}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pl-8">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
+                        {creator.name.charAt(0)}
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold text-white group-hover:text-violet-400 transition-colors">
+                          {creator.name}
+                        </h3>
+                        <p className="text-sm text-slate-400">{creator.bounties} bounties completed</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-6">
+                      <div className="text-right">
+                        <div className="text-sm text-slate-400">Earnings</div>
+                        <div className="text-xl font-bold text-emerald-400">{creator.earnings}</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm text-slate-400">Engagement</div>
+                        <div className="text-xl font-bold text-violet-400">{creator.engagement}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Analytics Visualization */}
+      <section className="relative py-20 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -40 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8 }}
+              viewport={{ once: true }}
+            >
+              <h2 className="text-4xl md:text-5xl font-bold mb-6">
+                Real-Time
+                <br />
+                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+                  Campaign Analytics
+                </span>
+              </h2>
+              <p className="text-xl text-slate-400 mb-8 leading-relaxed">
+                Track performance metrics and optimize your bounty campaigns with AI-powered insights
+              </p>
+
+              <div className="space-y-6">
+                {[
+                  { label: "Conversion Rate", value: "94.2%", color: "bg-violet-500", max: 100 },
+                  { label: "Creator Satisfaction", value: "96.8%", color: "bg-cyan-500", max: 100 },
+                  { label: "Content Quality Score", value: "92.5%", color: "bg-pink-500", max: 100 },
+                ].map((metric, index) => (
+                  <div key={index} className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-300 font-semibold">{metric.label}</span>
+                      <span className="font-mono text-xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+                        {metric.value}
+                      </span>
+                    </div>
+                    <div className="h-3 bg-slate-800/50 rounded-full overflow-hidden backdrop-blur-sm border border-violet-500/20">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        whileInView={{ width: metric.value }}
+                        transition={{ duration: 1.5, delay: 0.2 + index * 0.1, ease: "easeOut" }}
+                        viewport={{ once: true }}
+                        className={`h-full ${metric.color} rounded-full relative`}
+                      >
+                        <div className="absolute inset-0 bg-white/20 animate-pulse" />
+                      </motion.div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 40 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8 }}
+              viewport={{ once: true }}
+              className="relative"
+            >
+              {/* Animated Visualization */}
+              <div className="relative aspect-square">
+                {/* Rotating Rings */}
+                {[...Array(4)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="absolute inset-0 border-2 border-violet-500/20 rounded-full"
+                    style={{ margin: `${i * 30}px` }}
+                    animate={{ rotate: i % 2 === 0 ? 360 : -360 }}
+                    transition={{
+                      duration: 20 + i * 10,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                  />
+                ))}
+                
+                {/* Center Logo */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                  <motion.div
+                    animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
+                    transition={{ duration: 4, repeat: Infinity }}
+                  >
+                    <img src={vynaLogo} alt="Vyna" className="w-24 h-24" />
+                  </motion.div>
+                </div>
+
+                {/* Orbiting Data Points */}
+                {[...Array(6)].map((_, i) => {
+                  const angle = (i * 360) / 6;
+                  const radius = 140;
+                  const x = radius * Math.cos((angle * Math.PI) / 180);
+                  const y = radius * Math.sin((angle * Math.PI) / 180);
+                  
+                  return (
+                    <motion.div
+                      key={i}
+                      className="absolute top-1/2 left-1/2 w-6 h-6 bg-gradient-to-br from-violet-400 to-pink-400 rounded-full border-2 border-white/30"
+                      style={{ x, y }}
+                      animate={{
+                        scale: [1, 1.3, 1],
+                        opacity: [0.6, 1, 0.6],
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        delay: i * 0.3,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="relative py-32 px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          viewport={{ once: true }}
+          className="max-w-4xl mx-auto text-center"
+        >
+          <div className="relative p-16 rounded-3xl backdrop-blur-xl bg-gradient-to-br from-violet-500/10 to-pink-500/10 border border-violet-500/20">
+            <h2 className="text-5xl md:text-6xl font-bold mb-6">
+              Ready to Launch
+              <br />
+              <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
+                Your Campaign?
+              </span>
+            </h2>
+            <p className="text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
+              Join thousands of brands and creators transforming UGC advertising
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button 
+                className="px-10 py-5 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full text-lg font-semibold hover:shadow-2xl hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105"
+                data-testid="button-start-campaign"
+              >
+                Start Campaign
+              </button>
+              <button 
+                className="px-10 py-5 border border-violet-500/30 rounded-full text-lg font-semibold hover:bg-violet-500/10 transition-all duration-300"
+                data-testid="button-browse-bounties"
+              >
+                Browse Bounties
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* Footer */}
+      <footer className="relative py-12 px-6 border-t border-violet-500/20">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <img src={vynaLogo} alt="Vyna Logo" className="w-8 h-8" />
+              <span className="font-bold text-lg">Vyna</span>
+            </div>
+            <p className="font-mono text-sm text-slate-400">
+              VYNA CONCEPT DEMO © 2025 - Interactive Design Preview
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
