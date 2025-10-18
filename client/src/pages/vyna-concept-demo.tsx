@@ -122,8 +122,10 @@ export default function VynaConceptDemo() {
       {/* Sticky Header */}
       <motion.nav 
         style={{ opacity: headerOpacity }}
-        className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-slate-950/80 border-b border-violet-500/20"
+        className="fixed top-0 left-0 right-0 z-50 backdrop-blur-2xl bg-slate-950/90 border-b-2 border-white/10 shadow-xl shadow-black/20"
       >
+        {/* Frosted glass overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-violet-500/5 via-transparent to-purple-500/5" />
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/">
             <button 
@@ -226,17 +228,19 @@ export default function VynaConceptDemo() {
                 className="group relative"
                 data-testid={`stat-${stat.label.toLowerCase().replace(/\s/g, '-')}`}
               >
-                <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20 hover:border-violet-500/40 transition-all duration-300">
-                  <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/10 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity`} />
+                <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/60 border-2 border-white/10 hover:border-violet-400/50 transition-all duration-300 shadow-xl shadow-black/20">
+                  {/* Frosted glass overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
+                  <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/15 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity duration-500`} />
                   
                   <div className="relative">
-                    <div className={`inline-flex p-2 rounded-lg bg-gradient-to-br from-${stat.color}-500 to-${stat.color}-600 mb-3`}>
+                    <div className={`inline-flex p-2.5 rounded-xl bg-gradient-to-br from-${stat.color}-500 to-${stat.color}-600 mb-3 shadow-lg shadow-${stat.color}-500/30`}>
                       <stat.icon className="w-5 h-5 text-white" />
                     </div>
                     
-                    <div className="text-sm text-slate-400 mb-1">{stat.label}</div>
+                    <div className="text-sm text-slate-300 mb-1 font-medium">{stat.label}</div>
                     <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
-                    <div className="text-xs text-emerald-400 font-mono">{stat.change}</div>
+                    <div className="text-xs text-emerald-400 font-mono font-semibold">{stat.change}</div>
                   </div>
                 </div>
               </motion.div>
@@ -284,24 +288,28 @@ export default function VynaConceptDemo() {
                 className="group relative"
                 data-testid={`bounty-card-${bounty.id}`}
               >
-                <div className="relative h-full rounded-2xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20 hover:border-violet-500/40 transition-all duration-300 overflow-hidden">
+                <div className="relative h-full rounded-2xl backdrop-blur-2xl bg-slate-900/70 border-2 border-white/10 hover:border-violet-400/60 transition-all duration-300 overflow-hidden shadow-2xl shadow-black/40">
+                  {/* Frosted glass shine */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent opacity-50" />
+                  
                   {/* Image Header */}
                   <div className="relative h-48 overflow-hidden">
-                    <div className={`absolute inset-0 bg-gradient-to-br ${bounty.gradient} opacity-80`} />
+                    <div className={`absolute inset-0 bg-gradient-to-br ${bounty.gradient} opacity-90`} />
+                    <div className="absolute inset-0 backdrop-blur-sm bg-black/10" />
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <Play className="w-16 h-16 text-white/80" />
+                      <Play className="w-16 h-16 text-white/90 drop-shadow-lg" />
                     </div>
                     
                     {/* Category Badge */}
                     <div className="absolute top-4 left-4">
-                      <div className="px-3 py-1 rounded-full backdrop-blur-md bg-black/40 border border-white/20 text-xs font-semibold text-white">
+                      <div className="px-3 py-1.5 rounded-full backdrop-blur-xl bg-black/50 border-2 border-white/20 text-xs font-semibold text-white shadow-lg">
                         {bounty.category}
                       </div>
                     </div>
 
                     {/* Engagement Score */}
                     <div className="absolute top-4 right-4">
-                      <div className="flex items-center gap-1 px-3 py-1 rounded-full backdrop-blur-md bg-black/40 border border-emerald-400/30 text-xs font-bold text-emerald-400">
+                      <div className="flex items-center gap-1 px-3 py-1.5 rounded-full backdrop-blur-xl bg-black/50 border-2 border-emerald-400/40 text-xs font-bold text-emerald-400 shadow-lg shadow-emerald-500/20">
                         <Zap className="w-3 h-3" />
                         {bounty.engagement}%
                       </div>
@@ -395,13 +403,16 @@ export default function VynaConceptDemo() {
                 className="group relative"
                 data-testid={`creator-rank-${creator.rank}`}
               >
-                <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20 hover:border-violet-500/40 transition-all duration-300">
+                <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/70 border-2 border-white/10 hover:border-violet-400/50 transition-all duration-300 shadow-2xl shadow-black/30">
+                  {/* Frosted glass overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
+                  
                   {/* Rank Badge */}
-                  <div className="absolute -left-3 top-1/2 -translate-y-1/2">
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg ${
-                      creator.rank === 1 ? 'bg-gradient-to-br from-yellow-400 to-orange-500 text-white' :
-                      creator.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-900' :
-                      'bg-gradient-to-br from-orange-400 to-orange-600 text-white'
+                  <div className="absolute -left-3 top-1/2 -translate-y-1/2 z-10">
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shadow-xl ${
+                      creator.rank === 1 ? 'bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-yellow-500/50' :
+                      creator.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-900 shadow-slate-400/50' :
+                      'bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-orange-500/50'
                     }`}>
                       {creator.rank === 1 ? <Crown className="w-6 h-6" /> : creator.rank}
                     </div>
@@ -447,30 +458,36 @@ export default function VynaConceptDemo() {
           viewport={{ once: true }}
           className="max-w-4xl mx-auto text-center"
         >
-          <div className="relative p-16 rounded-3xl backdrop-blur-xl bg-gradient-to-br from-violet-500/10 to-pink-500/10 border border-violet-500/20">
-            <h2 className="text-5xl md:text-6xl font-bold mb-6">
-              Ready to Launch
-              <br />
-              <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
-                Your Campaign?
-              </span>
-            </h2>
-            <p className="text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
-              Join thousands of brands and creators transforming UGC advertising
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button 
-                className="px-10 py-5 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full text-lg font-semibold hover:shadow-2xl hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105"
-                data-testid="button-start-campaign"
-              >
-                Start Campaign
-              </button>
-              <button 
-                className="px-10 py-5 border border-violet-500/30 rounded-full text-lg font-semibold hover:bg-violet-500/10 transition-all duration-300"
-                data-testid="button-browse-bounties"
-              >
-                Browse Bounties
-              </button>
+          <div className="relative p-16 rounded-3xl backdrop-blur-2xl bg-gradient-to-br from-violet-500/20 to-pink-500/20 border-2 border-white/10 shadow-2xl shadow-violet-500/20">
+            {/* Multi-layer glass effect */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent rounded-3xl" />
+            <div className="absolute inset-0 bg-gradient-to-tl from-violet-500/10 via-transparent to-pink-500/10 rounded-3xl" />
+            
+            <div className="relative">
+              <h2 className="text-5xl md:text-6xl font-bold mb-6">
+                Ready to Launch
+                <br />
+                <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
+                  Your Campaign?
+                </span>
+              </h2>
+              <p className="text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
+                Join thousands of brands and creators transforming UGC advertising
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <button 
+                  className="px-10 py-5 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full text-lg font-semibold hover:shadow-2xl hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105"
+                  data-testid="button-start-campaign"
+                >
+                  Start Campaign
+                </button>
+                <button 
+                  className="px-10 py-5 border border-violet-500/30 rounded-full text-lg font-semibold hover:bg-violet-500/10 transition-all duration-300"
+                  data-testid="button-browse-bounties"
+                >
+                  Browse Bounties
+                </button>
+              </div>
             </div>
           </div>
         </motion.div>
@@ -493,7 +510,7 @@ export default function VynaConceptDemo() {
 
       {/* Creator Dashboard Modal */}
       <Dialog open={isDashboardOpen} onOpenChange={setIsDashboardOpen}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto bg-slate-950 border-violet-500/30 text-white">
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto backdrop-blur-2xl bg-slate-950/95 border-2 border-white/10 text-white shadow-2xl">
           <DialogHeader>
             <div className="flex items-center justify-between pr-8">
               <DialogTitle className="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
@@ -512,7 +529,8 @@ export default function VynaConceptDemo() {
 
           <div className="space-y-6 mt-4">
             {/* Profile & Settings Card */}
-            <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20">
+            <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/70 border-2 border-white/10 shadow-xl">
+              <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 {/* Profile Info */}
                 <div className="flex items-center gap-6">
@@ -567,7 +585,8 @@ export default function VynaConceptDemo() {
             </div>
 
             {/* Leaderboard Placement */}
-            <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/30">
+            <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-gradient-to-br from-yellow-500/15 to-orange-500/15 border-2 border-yellow-400/30 shadow-xl">
+              <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
@@ -593,7 +612,8 @@ export default function VynaConceptDemo() {
             {/* Performance Metrics */}
             <div>
               <h3 className="text-xl font-bold text-white mb-4">Performance Analytics</h3>
-              <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20">
+              <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/70 border-2 border-white/10 shadow-xl">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
                 <div className="space-y-6">
                   {[
                     { label: "Content Quality Score", value: "96.8%", color: "bg-violet-500" },
@@ -634,9 +654,10 @@ export default function VynaConceptDemo() {
                   ].map((bounty, index) => (
                     <div
                       key={index}
-                      className="relative p-4 rounded-xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20 hover:border-violet-500/40 transition-all"
+                      className="relative p-4 rounded-xl backdrop-blur-2xl bg-slate-900/70 border-2 border-white/10 hover:border-violet-400/50 transition-all shadow-lg"
                       data-testid={`submitted-bounty-${index}`}
                     >
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-xl" />
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${bounty.gradient} flex items-center justify-center`}>
@@ -671,9 +692,10 @@ export default function VynaConceptDemo() {
                   ].map((bounty, index) => (
                     <div
                       key={index}
-                      className="relative p-4 rounded-xl backdrop-blur-xl bg-slate-900/50 border border-emerald-500/20 hover:border-emerald-500/40 transition-all"
+                      className="relative p-4 rounded-xl backdrop-blur-2xl bg-slate-900/70 border-2 border-white/10 hover:border-emerald-400/50 transition-all shadow-lg"
                       data-testid={`won-bounty-${index}`}
                     >
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-xl" />
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${bounty.gradient} flex items-center justify-center`}>
@@ -693,9 +715,10 @@ export default function VynaConceptDemo() {
                 </div>
 
                 {/* Total Earnings Summary */}
-                <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/30">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-300 font-semibold">Total Earnings</span>
+                <div className="relative mt-4 p-4 rounded-xl backdrop-blur-2xl bg-gradient-to-r from-emerald-500/15 to-teal-500/15 border-2 border-emerald-400/30 shadow-lg">
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-xl" />
+                  <div className="relative flex items-center justify-between">
+                    <span className="text-slate-200 font-semibold">Total Earnings</span>
                     <span className="text-2xl font-bold text-emerald-400">$8,500</span>
                   </div>
                 </div>
