@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star } from "lucide-react";
+import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star, DollarSign, Heart, Share2, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useBounties } from "@/hooks/use-bounties";
@@ -421,128 +421,185 @@ export default function Home() {
               ))}
             </motion.div>
 
-            {/* Feed Grid */}
-            {isLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {[...Array(6)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="glass rounded-xl overflow-hidden animate-pulse"
-                  >
-                    <div className="p-3 pt-3">
-                      <div className="aspect-video bg-muted rounded-lg relative">
-                        <div className="absolute top-2 left-2 w-16 h-4 bg-muted-foreground/20 rounded" />
-                        <div className="absolute top-2 right-2 w-20 h-4 bg-muted-foreground/20 rounded" />
-                        <div className="absolute bottom-2 left-2 w-12 h-4 bg-muted-foreground/20 rounded" />
-                        <div className="absolute bottom-2 right-2 w-20 h-6 bg-muted-foreground/20 rounded" />
-                        <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-16 h-6 bg-muted-foreground/20 rounded-full" />
+            {/* Active Bounties */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: isMobile ? 0.2 : 0.8 }}
+              className="flex items-center justify-between mb-12 mt-8"
+            >
+              <div>
+                <h2 className="text-4xl md:text-5xl font-bold mb-3">
+                  <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
+                    Active Bounties
+                  </span>
+                </h2>
+                <p className="text-slate-400">High-value campaigns waiting for creators</p>
+              </div>
+              <button 
+                className="hidden md:flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full font-semibold hover:shadow-lg hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105"
+                data-testid="button-view-all-bounties"
+              >
+                View All
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </motion.div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {bounties?.map((bounty, index) => (
+                <motion.div
+                  key={bounty.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: isMobile ? 0.2 : 0.6, delay: isMobile ? 0 : index * 0.1 }}
+                  whileHover={{ y: -8, scale: 1.02 }}
+                  className="group relative cursor-pointer"
+                  onClick={() => handleExpandBounty(bounty)}
+                  data-testid={`bounty-card-${bounty.id}`}
+                >
+                  <div className="relative h-full rounded-2xl backdrop-blur-2xl bg-slate-900/70 border-2 border-white/10 hover:border-violet-400/60 transition-all duration-300 overflow-hidden shadow-2xl shadow-black/40">
+                    {/* Frosted glass shine */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent opacity-50" />
+                    
+                    {/* Image Header */}
+                    <div className="relative h-48 overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-br from-violet-500 to-purple-600 opacity-90" />
+                      <div className="absolute inset-0 backdrop-blur-sm bg-black/10" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Play className="w-16 h-16 text-white/90 drop-shadow-lg" />
+                      </div>
+                      
+                      {/* Category Badge */}
+                      <div className="absolute top-4 left-4">
+                        <div className="px-3 py-1.5 rounded-full backdrop-blur-xl bg-black/50 border-2 border-white/20 text-xs font-semibold text-white shadow-lg">
+                          UGC Campaign
+                        </div>
+                      </div>
+
+                      {/* Engagement Score */}
+                      <div className="absolute top-4 right-4">
+                        <div className="flex items-center gap-1 px-3 py-1.5 rounded-full backdrop-blur-xl bg-black/50 border-2 border-emerald-400/40 text-xs font-bold text-emerald-400 shadow-lg shadow-emerald-500/20">
+                          <Zap className="w-3 h-3" />
+                          94%
+                        </div>
                       </div>
                     </div>
-                    <div className="p-4 pt-3 space-y-2">
-                      <div className="h-4 bg-muted rounded w-3/4" />
-                      <div className="h-3 bg-muted rounded w-full" />
-                      <div className="h-3 bg-muted rounded w-2/3" />
+
+                    {/* Content */}
+                    <div className="p-6 relative">
+                      <div className="flex items-center justify-between mb-3">
+                        <h3 className="text-sm font-semibold text-violet-400">{bounty.brandName}</h3>
+                        <div className="flex items-center gap-1 text-yellow-400">
+                          <Award className="w-4 h-4" />
+                          <span className="text-sm font-bold">${bounty.prizePool}</span>
+                        </div>
+                      </div>
+
+                      <h4 className="text-xl font-bold text-white mb-2 group-hover:text-violet-400 transition-colors">
+                        {bounty.title}
+                      </h4>
+
+                      <p className="text-slate-400 text-sm mb-4 line-clamp-2">
+                        {bounty.description}
+                      </p>
+
+                      {/* Stats Row */}
+                      <div className="grid grid-cols-3 gap-3 mb-4">
+                        <div className="text-center p-2 rounded-lg bg-slate-800/50">
+                          <div className="text-xs text-slate-400">Creators</div>
+                          <div className="text-sm font-bold text-white">{bounty.currentParticipants || 0}</div>
+                        </div>
+                        <div className="text-center p-2 rounded-lg bg-slate-800/50">
+                          <div className="text-xs text-slate-400">Max</div>
+                          <div className="text-sm font-bold text-white">{bounty.maxParticipants || '∞'}</div>
+                        </div>
+                        <div className="text-center p-2 rounded-lg bg-slate-800/50">
+                          <div className="text-xs text-slate-400">Views</div>
+                          <div className="text-sm font-bold text-white">2.4M</div>
+                        </div>
+                      </div>
+
+                      {/* CTA */}
+                      <button 
+                        className="w-full py-3 rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 font-semibold hover:shadow-lg transition-all duration-300 hover:scale-105"
+                        data-testid={`button-start-bounty-${bounty.id}`}
+                      >
+                        Start Bounty
+                      </button>
                     </div>
+
+                    {/* Animated Border */}
+                    <div className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-violet-500 to-purple-600 w-0 group-hover:w-full transition-all duration-300" />
                   </div>
-                ))}
-              </div>
-            ) : (
-              <motion.div
-                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8"
-                data-testid="feed-grid"
-              >
-                <AnimatePresence>
-                  {bounties?.map((bounty, index) => (
-                    <motion.div
-                      key={bounty.id}
-                      initial={isMobile ? { opacity: 0 } : { opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: isMobile ? 0 : -20 }}
-                      transition={{
-                        duration: isMobile ? 0.2 : 0.5,
-                        delay: isMobile ? 0 : index * 0.05,
-                        ease: [0.25, 0.46, 0.45, 0.94],
-                        type: "tween"
-                      }}
-                    >
-                      <FeedCard bounty={bounty} onExpand={handleExpandBounty} />
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </motion.div>
-            )}
+                </motion.div>
+              ))}
+            </div>
 
-            {/* Creator Leaderboard Section */}
+            {/* Top Creators Leaderboard */}
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: isMobile ? 0.2 : 0.8, delay: isMobile ? 0 : 0.6 }}
-              className="mt-24 mb-16"
+              transition={{ duration: isMobile ? 0.2 : 0.8 }}
+              className="mt-24 mb-16 text-center"
             >
-              <div className="flex items-center justify-between mb-8">
-                <div>
-                  <h2 className="text-4xl font-bold bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-2">
-                    Top Creators
-                  </h2>
-                  <p className="text-muted-foreground">The highest-earning creators this month</p>
-                </div>
-                <Button
-                  variant="outline"
-                  className="border-2 border-violet-400/30 hover:border-violet-400/60 transition-all"
-                  data-testid="button-view-all-leaderboard"
-                >
-                  View All
-                </Button>
-              </div>
+              <h2 className="text-4xl md:text-5xl font-bold mb-3">
+                <span className="bg-gradient-to-r from-yellow-400 via-orange-400 to-pink-400 bg-clip-text text-transparent">
+                  Top Creators
+                </span>
+              </h2>
+              <p className="text-slate-400 mb-12">This month's highest earners</p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="max-w-4xl mx-auto space-y-4">
                 {[
-                  { rank: 1, name: "Sarah Chen", handle: "@sarahcreates", earnings: "$12,450", views: "3.2M", avatar: "SC", gradient: "from-yellow-500 to-orange-600", border: "border-yellow-400/50", rankBg: "bg-yellow-500/20" },
-                  { rank: 2, name: "Marcus Thompson", handle: "@marcusvisuals", earnings: "$9,880", views: "2.8M", avatar: "MT", gradient: "from-slate-400 to-slate-600", border: "border-slate-400/50", rankBg: "bg-slate-500/20" },
-                  { rank: 3, name: "Elena Rodriguez", handle: "@elenafilms", earnings: "$8,750", views: "2.4M", avatar: "ER", gradient: "from-amber-600 to-amber-800", border: "border-amber-600/50", rankBg: "bg-amber-600/20" },
-                  { rank: 4, name: "James Park", handle: "@jamesproductions", earnings: "$7,320", views: "2.1M", avatar: "JP", gradient: "from-violet-500 to-purple-600", border: "border-white/10", rankBg: "bg-slate-700/40" },
-                  { rank: 5, name: "Olivia Martinez", handle: "@oliviacontent", earnings: "$6,890", views: "1.9M", avatar: "OM", gradient: "from-cyan-500 to-blue-600", border: "border-white/10", rankBg: "bg-slate-700/40" },
-                  { rank: 6, name: "David Kim", handle: "@davidcreative", earnings: "$6,240", views: "1.7M", avatar: "DK", gradient: "from-pink-500 to-rose-600", border: "border-white/10", rankBg: "bg-slate-700/40" },
+                  { rank: 1, name: "Sarah Chen", earnings: "$42,500", bounties: 28, engagement: "98%" },
+                  { rank: 2, name: "Marcus Rodriguez", earnings: "$38,200", bounties: 24, engagement: "96%" },
+                  { rank: 3, name: "Aisha Patel", earnings: "$35,800", bounties: 22, engagement: "95%" }
                 ].map((creator, index) => (
                   <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: isMobile ? 0.15 : 0.5, delay: isMobile ? 0 : 0.7 + index * 0.05 }}
-                    whileHover={{ y: -4 }}
-                    className="group"
-                    data-testid={`leaderboard-creator-${index}`}
+                    key={creator.rank}
+                    initial={{ opacity: 0, x: -40 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: isMobile ? 0.2 : 0.6, delay: isMobile ? 0 : index * 0.1 }}
+                    whileHover={{ x: 8 }}
+                    className="group relative"
+                    data-testid={`creator-rank-${creator.rank}`}
                   >
-                    <div className={`relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/60 dark:bg-slate-900/60 border-2 ${creator.border} hover:border-violet-400/50 transition-all duration-300 shadow-xl`}>
+                    <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/70 border-2 border-white/10 hover:border-violet-400/50 transition-all duration-300 shadow-2xl shadow-black/30">
                       {/* Frosted glass overlay */}
                       <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
                       
-                      <div className="relative flex items-center gap-4">
-                        {/* Rank Badge */}
-                        <div className={`flex-shrink-0 w-10 h-10 rounded-xl ${creator.rankBg} flex items-center justify-center font-bold text-white text-lg`}>
-                          {creator.rank === 1 && <Crown className="w-5 h-5 text-yellow-400" />}
-                          {creator.rank === 2 && <Trophy className="w-5 h-5 text-slate-300" />}
-                          {creator.rank === 3 && <Award className="w-5 h-5 text-amber-600" />}
-                          {creator.rank > 3 && `#${creator.rank}`}
+                      {/* Rank Badge */}
+                      <div className="absolute -left-3 top-1/2 -translate-y-1/2 z-10">
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shadow-xl ${
+                          creator.rank === 1 ? 'bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-yellow-500/50' :
+                          creator.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-900 shadow-slate-400/50' :
+                          'bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-orange-500/50'
+                        }`}>
+                          {creator.rank === 1 ? <Crown className="w-6 h-6" /> : creator.rank}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pl-8">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
+                            {creator.name.charAt(0)}
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-bold text-white group-hover:text-violet-400 transition-colors">
+                              {creator.name}
+                            </h3>
+                            <p className="text-sm text-slate-400">{creator.bounties} bounties completed</p>
+                          </div>
                         </div>
 
-                        {/* Avatar */}
-                        <div className={`flex-shrink-0 w-14 h-14 rounded-full bg-gradient-to-br ${creator.gradient} flex items-center justify-center border-2 ${creator.border} shadow-lg`}>
-                          <span className="font-bold text-white text-lg">{creator.avatar}</span>
-                        </div>
-
-                        {/* Info */}
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-bold text-white truncate">{creator.name}</h3>
-                          <p className="text-sm text-slate-400 truncate">{creator.handle}</p>
-                        </div>
-
-                        {/* Stats */}
-                        <div className="text-right">
-                          <div className="text-lg font-bold text-emerald-400">{creator.earnings}</div>
-                          <div className="text-xs text-slate-400 flex items-center gap-1 justify-end">
-                            <Eye className="w-3 h-3" />
-                            {creator.views}
+                        <div className="flex items-center gap-6">
+                          <div className="text-right">
+                            <div className="text-sm text-slate-400">Earnings</div>
+                            <div className="text-xl font-bold text-emerald-400">{creator.earnings}</div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm text-slate-400">Engagement</div>
+                            <div className="text-xl font-bold text-violet-400">{creator.engagement}</div>
                           </div>
                         </div>
                       </div>
@@ -552,73 +609,43 @@ export default function Home() {
               </div>
             </motion.div>
 
-            {/* Premium CTA Section */}
+            {/* CTA Section */}
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: isMobile ? 0.2 : 0.8, delay: isMobile ? 0 : 0.9 }}
-              className="relative mt-24 mb-16 overflow-hidden rounded-3xl"
-              data-testid="section-premium-cta"
+              transition={{ duration: isMobile ? 0.2 : 0.8 }}
+              className="mt-32 mb-16 max-w-4xl mx-auto text-center"
             >
-              {/* Multi-layer glass morphism */}
-              <div className="absolute inset-0 bg-gradient-to-br from-violet-600/30 via-purple-600/20 to-pink-600/30 backdrop-blur-2xl" />
-              <div className="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent" />
-              
-              {/* Animated gradient orbs for depth */}
-              <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-violet-500/30 to-transparent rounded-full blur-3xl animate-pulse-slow" />
-              <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-cyan-500/20 to-transparent rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '1s' }} />
-              
-              <div className="relative border-2 border-white/10 rounded-3xl p-12 md:p-16">
-                <div className="max-w-3xl mx-auto text-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/20 border border-violet-400/30 mb-6">
-                    <Sparkles className="w-4 h-4 text-violet-400" />
-                    <span className="text-sm font-semibold text-violet-300">Limited Time Offer</span>
-                  </div>
-                  
-                  <h2 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-violet-200 to-white bg-clip-text text-transparent">
-                    Supercharge Your Brand with AI-Powered UGC
+              <div className="relative p-16 rounded-3xl backdrop-blur-2xl bg-gradient-to-br from-violet-500/20 to-pink-500/20 border-2 border-white/10 shadow-2xl shadow-violet-500/20">
+                {/* Multi-layer glass effect */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent rounded-3xl" />
+                <div className="absolute inset-0 bg-gradient-to-tl from-violet-500/10 via-transparent to-pink-500/10 rounded-3xl" />
+                
+                <div className="relative">
+                  <h2 className="text-5xl md:text-6xl font-bold mb-6">
+                    Ready to Launch
+                    <br />
+                    <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
+                      Your Campaign?
+                    </span>
                   </h2>
-                  
-                  <p className="text-xl text-slate-300 mb-8 leading-relaxed">
-                    Join 12,500+ creators and brands generating authentic content that converts. Get started with your first bounty campaign today.
+                  <p className="text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
+                    Join thousands of brands and creators transforming UGC advertising
                   </p>
-                  
-                  <div className="flex items-center gap-4 justify-center flex-wrap">
-                    <Button
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button 
                       onClick={handleAddBounty}
-                      size="lg"
-                      className="gradient-glass text-white px-10 py-7 text-lg font-medium h-auto shadow-2xl shadow-violet-500/50 hover:shadow-violet-500/70 transition-all"
-                      data-testid="button-create-campaign-cta"
+                      className="px-10 py-5 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full text-lg font-semibold hover:shadow-2xl hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105"
+                      data-testid="button-start-campaign"
                     >
-                      Create Campaign
-                      <Sparkles className="w-5 h-5 ml-3" />
-                    </Button>
-                    <Button
-                      size="lg"
-                      variant="outline"
-                      className="px-10 py-7 text-lg font-medium h-auto border-2 border-white/30 hover:border-white/60 hover:bg-white/10 text-white transition-all"
-                      data-testid="button-learn-more-cta"
+                      Start Campaign
+                    </button>
+                    <button 
+                      className="px-10 py-5 border border-violet-500/30 rounded-full text-lg font-semibold hover:bg-violet-500/10 transition-all duration-300"
+                      data-testid="button-browse-bounties"
                     >
-                      Learn More
-                    </Button>
-                  </div>
-
-                  {/* Social Proof */}
-                  <div className="mt-12 flex items-center justify-center gap-8 flex-wrap text-sm text-slate-300">
-                    <div className="flex items-center gap-2">
-                      <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                      <span>4.9/5 Rating</span>
-                    </div>
-                    <div className="h-4 w-px bg-white/20" />
-                    <div className="flex items-center gap-2">
-                      <Trophy className="w-4 h-4 text-emerald-400" />
-                      <span>847 Active Campaigns</span>
-                    </div>
-                    <div className="h-4 w-px bg-white/20" />
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4 text-cyan-400" />
-                      <span>$2.4M Earned</span>
-                    </div>
+                      Browse Bounties
+                    </button>
                   </div>
                 </div>
               </div>
