@@ -6,54 +6,54 @@
 :root {
   /* ===== VYNA DIGITAL ATELIER DESIGN SYSTEM ===== */
   
-  /* === Elevation System - Light Mode - Concrete & Copper === */
-  /* Base: Light concrete */
-  --background: hsl(30 8% 94%);
-  --foreground: hsl(220 15% 18%);
+  /* === Elevation System - Light Mode - Lunar Monochrome === */
+  /* Base: Cool silver-gray */
+  --background: hsl(210 8% 97%);
+  --foreground: hsl(210 12% 16%);
   
   /* Surface: Cards and elevated content */
-  --surface: hsl(30 8% 97%);
-  --surface-foreground: hsl(220 15% 18%);
+  --surface: hsl(210 8% 99%);
+  --surface-foreground: hsl(210 12% 16%);
   
   /* Glass: Semi-transparent overlays with blur */
-  --glass-base: hsl(30 8% 97% / 0.7);
-  --glass-foreground: hsl(220 15% 18%);
-  --glass-border: hsl(30 8% 85%);
+  --glass-base: hsl(210 8% 99% / 0.7);
+  --glass-foreground: hsl(210 12% 16%);
+  --glass-border: hsl(210 8% 88%);
   
   /* Legacy mappings for compatibility */
-  --card: hsl(30 8% 97%);
-  --card-foreground: hsl(220 15% 18%);
-  --popover: hsl(30 8% 97%);
-  --popover-foreground: hsl(220 15% 18%);
+  --card: hsl(210 8% 99%);
+  --card-foreground: hsl(210 12% 16%);
+  --popover: hsl(210 8% 99%);
+  --popover-foreground: hsl(210 12% 16%);
   
-  /* === Concrete & Copper Brand Colors === */
-  /* Primary - Brushed Copper */
-  --primary: hsl(25 60% 50%);
+  /* === Lunar Monochrome Brand Colors === */
+  /* Primary - Sophisticated Navy */
+  --primary: hsl(220 30% 28%);
   --primary-foreground: hsl(0 0% 100%);
-  --primary-hover: hsl(25 60% 40%);
-  --primary-muted: hsl(25 60% 50% / 0.12);
+  --primary-hover: hsl(220 30% 20%);
+  --primary-muted: hsl(220 30% 28% / 0.12);
   
-  /* Accent - Deep Graphite */
-  --accent: hsl(220 15% 18%);
-  --accent-foreground: hsl(0 0% 100%);
-  --accent-hover: hsl(220 15% 12%);
-  --accent-muted: hsl(220 15% 18% / 0.12);
+  /* Accent - Silver */
+  --accent: hsl(210 8% 65%);
+  --accent-foreground: hsl(210 12% 16%);
+  --accent-hover: hsl(210 8% 55%);
+  --accent-muted: hsl(210 8% 65% / 0.12);
   
-  /* Secondary Accent - Copper (matching) */
-  --accent-secondary: hsl(25 60% 50%);
+  /* Secondary Accent - Navy (matching) */
+  --accent-secondary: hsl(220 30% 28%);
   --accent-secondary-foreground: hsl(0 0% 100%);
-  --accent-secondary-hover: hsl(25 60% 40%);
-  --accent-secondary-muted: hsl(25 60% 50% / 0.12);
+  --accent-secondary-hover: hsl(220 30% 20%);
+  --accent-secondary-muted: hsl(220 30% 28% / 0.12);
   
   /* === Semantic Colors === */
   /* Secondary - Neutral actions */
-  --secondary: hsl(30 8% 88%);
-  --secondary-foreground: hsl(220 15% 18%);
-  --secondary-hover: hsl(30 8% 84%);
+  --secondary: hsl(210 8% 92%);
+  --secondary-foreground: hsl(210 12% 16%);
+  --secondary-hover: hsl(210 8% 88%);
   
   /* Muted - Subtle backgrounds and disabled states */
-  --muted: hsl(30 8% 88%);
-  --muted-foreground: hsl(220 12% 48%);
+  --muted: hsl(210 8% 92%);
+  --muted-foreground: hsl(210 10% 50%);
   
   /* Destructive - Error and delete actions */
   --destructive: hsl(0 84% 60%);
@@ -69,11 +69,11 @@
   --warning-foreground: hsl(0 0% 9%);
   
   /* === Border & Input === */
-  --border: hsl(30 8% 85%);
-  --border-hover: hsl(30 10% 72%);
-  --input: hsl(30 8% 97%);
-  --input-border: hsl(30 8% 85%);
-  --ring: hsl(25 60% 50%);
+  --border: hsl(210 8% 88%);
+  --border-hover: hsl(210 10% 75%);
+  --input: hsl(210 8% 99%);
+  --input-border: hsl(210 8% 88%);
+  --ring: hsl(220 30% 28%);
   
   /* === Typography System - Digital Atelier === */
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -108,18 +108,18 @@
   /* Legacy */
   --radius: var(--radius-xl);
   
-  /* === Elevation & Shadows - Concrete & Copper === */
-  --shadow-xs: 0 1px 2px 0 hsl(25 60% 50% / 0.04);
-  --shadow-sm: 0 2px 4px -1px hsl(25 60% 50% / 0.06), 
-               0 1px 2px 0 hsl(220 15% 18% / 0.04);
-  --shadow-md: 0 4px 8px -2px hsl(25 60% 50% / 0.08), 
-               0 2px 4px -1px hsl(220 15% 18% / 0.05);
-  --shadow-lg: 0 8px 16px -4px hsl(25 60% 50% / 0.1), 
-               0 4px 8px -2px hsl(220 15% 18% / 0.06);
-  --shadow-xl: 0 16px 32px -8px hsl(25 60% 50% / 0.12), 
-               0 8px 16px -4px hsl(220 15% 18% / 0.08);
-  --shadow-2xl: 0 24px 48px -12px hsl(25 60% 50% / 0.14), 
-                0 16px 32px -8px hsl(220 15% 18% / 0.1);
+  /* === Elevation & Shadows - Lunar Monochrome === */
+  --shadow-xs: 0 1px 2px 0 hsl(220 30% 28% / 0.04);
+  --shadow-sm: 0 2px 4px -1px hsl(220 30% 28% / 0.06), 
+               0 1px 2px 0 hsl(210 12% 16% / 0.04);
+  --shadow-md: 0 4px 8px -2px hsl(220 30% 28% / 0.08), 
+               0 2px 4px -1px hsl(210 12% 16% / 0.05);
+  --shadow-lg: 0 8px 16px -4px hsl(220 30% 28% / 0.1), 
+               0 4px 8px -2px hsl(210 12% 16% / 0.06);
+  --shadow-xl: 0 16px 32px -8px hsl(220 30% 28% / 0.12), 
+               0 8px 16px -4px hsl(210 12% 16% / 0.08);
+  --shadow-2xl: 0 24px 48px -12px hsl(220 30% 28% / 0.14), 
+                0 16px 32px -8px hsl(210 12% 16% / 0.1);
   
   /* === Motion System - Atelier === */
   /* Durations */
@@ -141,49 +141,49 @@
 }
 
 .dark {
-  /* === Elevation System - Dark Mode - Concrete & Copper === */
-  /* Base: Deep graphite */
-  --background: hsl(220 15% 10%);
-  --foreground: hsl(30 8% 94%);
+  /* === Elevation System - Dark Mode - Lunar Monochrome === */
+  /* Base: Deep slate charcoal */
+  --background: hsl(210 12% 8%);
+  --foreground: hsl(210 8% 97%);
   
   /* Surface: Cards and elevated content */
-  --surface: hsl(220 14% 14%);
-  --surface-foreground: hsl(30 8% 94%);
+  --surface: hsl(210 10% 12%);
+  --surface-foreground: hsl(210 8% 97%);
   
   /* Glass: Semi-transparent overlays with blur */
-  --glass-base: hsl(220 14% 14% / 0.8);
-  --glass-foreground: hsl(30 8% 94%);
-  --glass-border: hsl(220 12% 22%);
+  --glass-base: hsl(210 10% 12% / 0.8);
+  --glass-foreground: hsl(210 8% 97%);
+  --glass-border: hsl(210 10% 20%);
   
   /* Legacy mappings */
-  --card: hsl(220 14% 14%);
-  --card-foreground: hsl(30 8% 94%);
-  --popover: hsl(220 14% 14%);
-  --popover-foreground: hsl(30 8% 94%);
+  --card: hsl(210 10% 12%);
+  --card-foreground: hsl(210 8% 97%);
+  --popover: hsl(210 10% 12%);
+  --popover-foreground: hsl(210 8% 97%);
   
-  /* === Concrete & Copper Brand Colors - Dark Mode === */
-  --primary: hsl(25 65% 60%);
+  /* === Lunar Monochrome Brand Colors - Dark Mode === */
+  --primary: hsl(220 35% 45%);
   --primary-foreground: hsl(0 0% 100%);
-  --primary-hover: hsl(25 65% 68%);
-  --primary-muted: hsl(25 65% 60% / 0.18);
+  --primary-hover: hsl(220 35% 55%);
+  --primary-muted: hsl(220 35% 45% / 0.18);
   
-  --accent: hsl(30 8% 75%);
-  --accent-foreground: hsl(220 15% 10%);
-  --accent-hover: hsl(30 8% 82%);
-  --accent-muted: hsl(30 8% 75% / 0.18);
+  --accent: hsl(210 10% 70%);
+  --accent-foreground: hsl(210 12% 8%);
+  --accent-hover: hsl(210 10% 78%);
+  --accent-muted: hsl(210 10% 70% / 0.18);
   
-  --accent-secondary: hsl(25 65% 60%);
+  --accent-secondary: hsl(220 35% 45%);
   --accent-secondary-foreground: hsl(0 0% 100%);
-  --accent-secondary-hover: hsl(25 65% 68%);
-  --accent-secondary-muted: hsl(25 65% 60% / 0.18);
+  --accent-secondary-hover: hsl(220 35% 55%);
+  --accent-secondary-muted: hsl(220 35% 45% / 0.18);
   
   /* === Semantic Colors === */
-  --secondary: hsl(220 12% 20%);
-  --secondary-foreground: hsl(30 8% 94%);
-  --secondary-hover: hsl(220 12% 26%);
+  --secondary: hsl(210 10% 18%);
+  --secondary-foreground: hsl(210 8% 97%);
+  --secondary-hover: hsl(210 10% 24%);
   
-  --muted: hsl(220 12% 20%);
-  --muted-foreground: hsl(220 10% 62%);
+  --muted: hsl(210 10% 18%);
+  --muted-foreground: hsl(210 8% 65%);
   
   --destructive: hsl(0 84% 60%);
   --destructive-foreground: hsl(0 0% 100%);
@@ -196,24 +196,24 @@
   --warning-foreground: hsl(0 0% 9%);
   
   /* === Border & Input === */
-  --border: hsl(220 12% 22%);
-  --border-hover: hsl(220 12% 32%);
-  --input: hsl(220 14% 14%);
-  --input-border: hsl(220 12% 22%);
-  --ring: hsl(25 65% 60%);
+  --border: hsl(210 10% 20%);
+  --border-hover: hsl(210 10% 30%);
+  --input: hsl(210 10% 12%);
+  --input-border: hsl(210 10% 20%);
+  --ring: hsl(220 35% 45%);
   
-  /* === Shadows - Darker with Copper Accent === */
+  /* === Shadows - Darker with Navy Accent === */
   --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
   --shadow-sm: 0 2px 4px -1px hsl(0 0% 0% / 0.4), 
-               0 1px 2px 0 hsl(25 65% 60% / 0.1);
+               0 1px 2px 0 hsl(220 35% 45% / 0.1);
   --shadow-md: 0 4px 8px -2px hsl(0 0% 0% / 0.5), 
-               0 2px 4px -1px hsl(25 65% 60% / 0.15);
+               0 2px 4px -1px hsl(220 35% 45% / 0.15);
   --shadow-lg: 0 8px 16px -4px hsl(0 0% 0% / 0.6), 
-               0 4px 8px -2px hsl(25 65% 60% / 0.2);
+               0 4px 8px -2px hsl(220 35% 45% / 0.2);
   --shadow-xl: 0 16px 32px -8px hsl(0 0% 0% / 0.7), 
-               0 8px 16px -4px hsl(25 65% 60% / 0.25);
+               0 8px 16px -4px hsl(220 35% 45% / 0.25);
   --shadow-2xl: 0 24px 48px -12px hsl(0 0% 0% / 0.8), 
-                0 16px 32px -8px hsl(25 65% 60% / 0.3);
+                0 16px 32px -8px hsl(220 35% 45% / 0.3);
   
   /* === Glass Morphism === */
   --glass-blur: blur(20px);
