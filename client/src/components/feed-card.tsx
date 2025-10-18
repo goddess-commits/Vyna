@@ -76,7 +76,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
 
   return (
     <motion.div
-      className="relative backdrop-blur-2xl bg-surface/70 dark:bg-surface/70 rounded-xl border-2 border-white/10 dark:border-white/10 overflow-hidden group cursor-pointer shadow-2xl hover:shadow-2xl hover:border-primary/60 dark:hover:border-primary/60 transition-all"
+      className="glass rounded-xl border border-border relative overflow-hidden group cursor-pointer"
       whileHover={{
         y: -4,
       }}
@@ -89,8 +89,6 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       }}
       data-testid={`bounty-${bounty.id}`}
     >
-      {/* Frosted Glass Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none" />
       {/* Delete Menu */}
       <div className="absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
         <DropdownMenu>
@@ -98,13 +96,13 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-lg backdrop-blur-xl bg-background/50 hover:bg-primary/10 transition-colors border border-white/10"
+              className="h-8 w-8 rounded-lg glass hover:bg-primary/10 transition-colors"
               data-testid={`button-menu-${bounty.id}`}
             >
               <MoreVertical className="h-4 w-4 text-foreground" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="backdrop-blur-2xl bg-surface/90 border-2 border-white/10">
+          <DropdownMenuContent align="end" className="glass border border-border">
             <DropdownMenuItem
               className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
               onClick={() => setIsDeleteDialogOpen(true)}
@@ -118,7 +116,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
       </div>
 
       {/* Video Section */}
-      <div className="relative p-4">
+      <div className="p-4">
         <div className="aspect-video gradient-accent rounded-lg overflow-hidden relative">
         {bounty.videoUrl ? (
           <div className="w-full h-full relative">
@@ -168,13 +166,13 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         )}
         
         {/* Time Left Badge */}
-        <div className="absolute top-3 left-3 backdrop-blur-xl bg-black/50 dark:bg-black/50 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-lg border-2 border-white/10">
+        <div className="absolute top-3 left-3 glass bg-black/40 dark:bg-black/60 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-md">
           <Clock className="h-3 w-3" />
           <span className="tabular-nums">{timeLeft(bounty.expiryDate)}</span>
         </div>
         
         {/* Brand Badge */}
-        <div className="absolute top-3 right-3 backdrop-blur-xl bg-black/50 dark:bg-black/50 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 shadow-lg border-2 border-white/10">
+        <div className="absolute top-3 right-3 glass bg-black/40 dark:bg-black/60 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 shadow-md">
           <span data-testid={`text-brand-${bounty.id}`}>{bounty.brandName}</span>
           <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
             {bounty.brandLogo ? (
@@ -186,7 +184,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
         </div>
 
         {/* Participants Badge */}
-        <div className="absolute bottom-3 left-3 backdrop-blur-xl bg-black/50 dark:bg-black/50 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-lg border-2 border-white/10">
+        <div className="absolute bottom-3 left-3 glass bg-black/40 dark:bg-black/60 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-md">
           <Users className="h-3 w-3" />
           <span data-testid={`text-participants-${bounty.id}`} className="tabular-nums">
             {bounty.currentParticipants}/{bounty.maxParticipants || '∞'}
@@ -230,7 +228,7 @@ export default function FeedCard({ bounty, onExpand }: FeedCardProps) {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent className="backdrop-blur-2xl bg-surface/95 border-2 border-white/10">
+        <AlertDialogContent className="glass border-border">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-foreground">Delete Bounty</AlertDialogTitle>
             <AlertDialogDescription className="text-foreground/70">

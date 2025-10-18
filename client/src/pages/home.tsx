@@ -127,9 +127,8 @@ export default function Home() {
       </div>
 
       {/* Navigation Header */}
-      <nav className="fixed top-0 left-0 right-0 backdrop-blur-2xl bg-background/90 border-b-2 border-white/10 dark:border-white/10 shadow-xl z-50">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent-secondary/5 pointer-events-none" />
-        <div className="relative max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <nav className="fixed top-0 left-0 right-0 glass border-b border-border z-50">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           {/* Brand */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
@@ -383,9 +382,8 @@ export default function Home() {
       </AnimatePresence>
 
       {/* Bottom Navigation - Mobile Only */}
-      <nav className="fixed bottom-0 left-0 right-0 backdrop-blur-2xl bg-background/90 border-t-2 border-white/10 dark:border-white/10 shadow-xl z-50 md:hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent-secondary/5 pointer-events-none" />
-        <div className="relative max-w-7xl mx-auto px-4 h-20 flex items-center justify-center">
+      <nav className="fixed bottom-0 left-0 right-0 glass border-t border-border z-50 md:hidden">
+        <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-center">
           <Button
             onClick={handleAddBounty}
             size="icon"
