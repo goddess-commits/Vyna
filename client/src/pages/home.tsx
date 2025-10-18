@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { Compass, Zap, Sparkles, LayoutGrid, Layers3 } from "lucide-react";
+import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBounties } from "@/hooks/use-bounties";
+import { useTheme } from "@/components/theme-provider";
 import FeedCard from "@/components/feed-card";
 import VerticalCard from "@/components/vertical-card";
 import FullscreenCard from "@/components/fullscreen-card";
@@ -20,6 +21,7 @@ export default function Home() {
   const [isMobile, setIsMobile] = useState(false);
   const [typewriterText, setTypewriterText] = useState("");
   const { data: bounties, isLoading } = useBounties();
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const checkMobile = () => {
@@ -136,6 +138,28 @@ export default function Home() {
 
           {/* Actions */}
           <div className="flex items-center gap-3">
+            {/* Theme Toggle */}
+            <Button
+              onClick={toggleTheme}
+              variant="ghost"
+              size="sm"
+              className="gap-2 text-muted-foreground hover:text-foreground transition-all duration-200"
+              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+              data-testid="button-theme-toggle"
+            >
+              {theme === 'light' ? (
+                <>
+                  <Moon className="h-4 w-4" />
+                  <span className="hidden sm:inline">Dark</span>
+                </>
+              ) : (
+                <>
+                  <Sun className="h-4 w-4" />
+                  <span className="hidden sm:inline">Light</span>
+                </>
+              )}
+            </Button>
+
             {/* View Mode Toggle */}
             <Button
               onClick={handleToggleViewMode}
