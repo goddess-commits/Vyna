@@ -26,24 +26,24 @@
   --popover: hsl(210 8% 99%);
   --popover-foreground: hsl(210 12% 16%);
   
-  /* === Lunar Monochrome Brand Colors === */
-  /* Primary - Sophisticated Navy */
-  --primary: hsl(220 30% 28%);
+  /* === Biotech/Futuristic Brand Colors === */
+  /* Primary - Vibrant Violet */
+  --primary: hsl(258 90% 66%);
   --primary-foreground: hsl(0 0% 100%);
-  --primary-hover: hsl(220 30% 20%);
-  --primary-muted: hsl(220 30% 28% / 0.12);
+  --primary-hover: hsl(258 90% 76%);
+  --primary-muted: hsl(258 90% 66% / 0.15);
   
-  /* Accent - Silver */
-  --accent: hsl(210 8% 65%);
-  --accent-foreground: hsl(210 12% 16%);
-  --accent-hover: hsl(210 8% 55%);
-  --accent-muted: hsl(210 8% 65% / 0.12);
+  /* Accent - Bright Cyan */
+  --accent: hsl(188 86% 53%);
+  --accent-foreground: hsl(0 0% 9%);
+  --accent-hover: hsl(188 86% 63%);
+  --accent-muted: hsl(188 86% 53% / 0.15);
   
-  /* Secondary Accent - Navy (matching) */
-  --accent-secondary: hsl(220 30% 28%);
+  /* Secondary Accent - Electric Pink */
+  --accent-secondary: hsl(330 81% 60%);
   --accent-secondary-foreground: hsl(0 0% 100%);
-  --accent-secondary-hover: hsl(220 30% 20%);
-  --accent-secondary-muted: hsl(220 30% 28% / 0.12);
+  --accent-secondary-hover: hsl(330 81% 70%);
+  --accent-secondary-muted: hsl(330 81% 60% / 0.15);
   
   /* === Semantic Colors === */
   /* Secondary - Neutral actions */
@@ -73,7 +73,7 @@
   --border-hover: hsl(210 10% 75%);
   --input: hsl(210 8% 99%);
   --input-border: hsl(210 8% 88%);
-  --ring: hsl(220 30% 28%);
+  --ring: hsl(258 90% 66%);
   
   /* === Typography System - Digital Atelier === */
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -108,17 +108,17 @@
   /* Legacy */
   --radius: var(--radius-xl);
   
-  /* === Elevation & Shadows - Lunar Monochrome === */
-  --shadow-xs: 0 1px 2px 0 hsl(220 30% 28% / 0.04);
-  --shadow-sm: 0 2px 4px -1px hsl(220 30% 28% / 0.06), 
+  /* === Elevation & Shadows - Biotech === */
+  --shadow-xs: 0 1px 2px 0 hsl(258 90% 66% / 0.05);
+  --shadow-sm: 0 2px 4px -1px hsl(258 90% 66% / 0.08), 
                0 1px 2px 0 hsl(210 12% 16% / 0.04);
-  --shadow-md: 0 4px 8px -2px hsl(220 30% 28% / 0.08), 
+  --shadow-md: 0 4px 8px -2px hsl(258 90% 66% / 0.1), 
                0 2px 4px -1px hsl(210 12% 16% / 0.05);
-  --shadow-lg: 0 8px 16px -4px hsl(220 30% 28% / 0.1), 
+  --shadow-lg: 0 8px 16px -4px hsl(258 90% 66% / 0.15), 
                0 4px 8px -2px hsl(210 12% 16% / 0.06);
-  --shadow-xl: 0 16px 32px -8px hsl(220 30% 28% / 0.12), 
+  --shadow-xl: 0 16px 32px -8px hsl(258 90% 66% / 0.2), 
                0 8px 16px -4px hsl(210 12% 16% / 0.08);
-  --shadow-2xl: 0 24px 48px -12px hsl(220 30% 28% / 0.14), 
+  --shadow-2xl: 0 24px 48px -12px hsl(258 90% 66% / 0.25), 
                 0 16px 32px -8px hsl(210 12% 16% / 0.1);
   
   /* === Motion System - Atelier === */
@@ -161,21 +161,21 @@
   --popover: hsl(210 10% 12%);
   --popover-foreground: hsl(210 8% 97%);
   
-  /* === Lunar Monochrome Brand Colors - Dark Mode === */
-  --primary: hsl(220 35% 45%);
+  /* === Biotech/Futuristic Brand Colors - Dark Mode === */
+  --primary: hsl(258 90% 66%);
   --primary-foreground: hsl(0 0% 100%);
-  --primary-hover: hsl(220 35% 55%);
-  --primary-muted: hsl(220 35% 45% / 0.18);
+  --primary-hover: hsl(258 90% 76%);
+  --primary-muted: hsl(258 90% 66% / 0.18);
   
-  --accent: hsl(210 10% 70%);
-  --accent-foreground: hsl(210 12% 8%);
-  --accent-hover: hsl(210 10% 78%);
-  --accent-muted: hsl(210 10% 70% / 0.18);
+  --accent: hsl(188 86% 53%);
+  --accent-foreground: hsl(0 0% 9%);
+  --accent-hover: hsl(188 86% 63%);
+  --accent-muted: hsl(188 86% 53% / 0.18);
   
-  --accent-secondary: hsl(220 35% 45%);
+  --accent-secondary: hsl(330 81% 60%);
   --accent-secondary-foreground: hsl(0 0% 100%);
-  --accent-secondary-hover: hsl(220 35% 55%);
-  --accent-secondary-muted: hsl(220 35% 45% / 0.18);
+  --accent-secondary-hover: hsl(330 81% 70%);
+  --accent-secondary-muted: hsl(330 81% 60% / 0.18);
   
   /* === Semantic Colors === */
   --secondary: hsl(210 10% 18%);
@@ -200,20 +200,20 @@
   --border-hover: hsl(210 10% 30%);
   --input: hsl(210 10% 12%);
   --input-border: hsl(210 10% 20%);
-  --ring: hsl(220 35% 45%);
+  --ring: hsl(258 90% 66%);
   
-  /* === Shadows - Darker with Navy Accent === */
+  /* === Shadows - Darker with Violet Accent === */
   --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
   --shadow-sm: 0 2px 4px -1px hsl(0 0% 0% / 0.4), 
-               0 1px 2px 0 hsl(220 35% 45% / 0.1);
+               0 1px 2px 0 hsl(258 90% 66% / 0.15);
   --shadow-md: 0 4px 8px -2px hsl(0 0% 0% / 0.5), 
-               0 2px 4px -1px hsl(220 35% 45% / 0.15);
+               0 2px 4px -1px hsl(258 90% 66% / 0.2);
   --shadow-lg: 0 8px 16px -4px hsl(0 0% 0% / 0.6), 
-               0 4px 8px -2px hsl(220 35% 45% / 0.2);
+               0 4px 8px -2px hsl(258 90% 66% / 0.25);
   --shadow-xl: 0 16px 32px -8px hsl(0 0% 0% / 0.7), 
-               0 8px 16px -4px hsl(220 35% 45% / 0.25);
+               0 8px 16px -4px hsl(258 90% 66% / 0.3);
   --shadow-2xl: 0 24px 48px -12px hsl(0 0% 0% / 0.8), 
-                0 16px 32px -8px hsl(220 35% 45% / 0.3);
+                0 16px 32px -8px hsl(258 90% 66% / 0.35);
   
   /* === Glass Morphism === */
   --glass-blur: blur(20px);

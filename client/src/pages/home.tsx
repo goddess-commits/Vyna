@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope } from "lucide-react";
+import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useBounties } from "@/hooks/use-bounties";
 import { useTheme } from "@/components/theme-provider";
 import { Link } from "wouter";
@@ -21,6 +22,8 @@ export default function Home() {
   const [currentVerticalIndex, setCurrentVerticalIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [typewriterText, setTypewriterText] = useState("");
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const { data: bounties, isLoading } = useBounties();
   const { theme, toggleTheme } = useTheme();
 
@@ -33,6 +36,14 @@ export default function Home() {
     window.addEventListener('resize', checkMobile);
     
     return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
   useEffect(() => {
@@ -101,58 +112,89 @@ export default function Home() {
 
   return (
     <div className={`${viewMode === 'vertical' ? 'min-h-screen overflow-hidden' : ''} bg-background relative`}>
-      {/* Animated Background Orbs - Lunar Monochrome */}
+      {/* Animated Background Orbs - Biotech */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: 'layout style paint' }}>
         <div 
           className="animated-bg-orb w-[500px] h-[500px] top-[-10%] right-[-10%]"
           style={{ 
-            background: 'hsl(220 30% 28%)',
+            background: 'hsl(258 90% 66%)',
             animationDelay: '0s'
           }}
         />
         <div 
           className="animated-bg-orb w-[400px] h-[400px] bottom-[-10%] left-[-10%]"
           style={{ 
-            background: 'hsl(210 8% 65%)',
+            background: 'hsl(188 86% 53%)',
             animationDelay: '-8s'
           }}
         />
         <div 
           className="animated-bg-orb w-[350px] h-[350px] top-[40%] left-[40%]"
           style={{ 
-            background: 'hsl(220 30% 38%)',
+            background: 'hsl(330 81% 60%)',
             animationDelay: '-16s'
           }}
         />
       </div>
 
-      {/* Navigation Header */}
-      <nav className="fixed top-0 left-0 right-0 glass border-b border-border z-50">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      {/* Floating Particles - Desktop Only */}
+      {!isMobile && (
+        <div className="fixed inset-0 pointer-events-none z-0">
+          {[...Array(20)].map((_, i) => (
+            <motion.div
+              key={i}
+              className="absolute w-1 h-1 bg-violet-400 rounded-full"
+              initial={{
+                x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000),
+                y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000),
+              }}
+              animate={{
+                x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000),
+                y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000),
+              }}
+              transition={{
+                duration: 15 + Math.random() * 15,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Interactive Cursor Glow - Desktop Only */}
+      {!isMobile && (
+        <motion.div
+          className="fixed w-96 h-96 rounded-full pointer-events-none mix-blend-screen z-0"
+          style={{
+            background: "radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%)",
+            left: mousePosition.x - 192,
+            top: mousePosition.y - 192,
+          }}
+        />
+      )}
+
+      {/* Navigation Header - Enhanced Glass Morphism */}
+      <nav className="fixed top-0 left-0 right-0 backdrop-blur-2xl bg-background/90 dark:bg-background/90 border-b-2 border-white/10 dark:border-white/10 shadow-xl z-50">
+        {/* Gradient overlay for depth */}
+        <div className="absolute inset-0 bg-gradient-to-r from-violet-500/5 via-transparent to-purple-500/5 pointer-events-none" />
+        
+        <div className="relative max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           {/* Brand */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <img src={vynaLogo} alt="Vyna Logo" className="w-8 h-8" />
-              <span className="text-xl font-bold gradient-text">Vyna</span>
+              <div className="relative">
+                <div className="absolute inset-0 bg-violet-500/20 blur-lg rounded-full" />
+                <img src={vynaLogo} alt="Vyna Logo" className="relative w-8 h-8" />
+              </div>
+              <span className="text-xl font-bold bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                Vyna
+              </span>
             </div>
           </div>
 
           {/* Actions */}
           <div className="flex items-center gap-3">
-            {/* Design Demo Link */}
-            <Link href="/demo/biotech">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-muted-foreground hover:text-foreground transition-all duration-200"
-                aria-label="View design demo"
-                data-testid="link-design-demo"
-              >
-                <Microscope className="h-4 w-4" />
-                <span className="hidden lg:inline">Demo</span>
-              </Button>
-            </Link>
-
             {/* Theme Toggle */}
             <Button
               onClick={toggleTheme}
@@ -212,6 +254,24 @@ export default function Home() {
               <Sparkles className="h-4 w-4" />
               Create Bounty
             </Button>
+
+            {/* User Dashboard Button */}
+            <motion.button
+              onClick={() => setIsDashboardOpen(true)}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="relative group"
+              aria-label="Open creator dashboard"
+              data-testid="button-open-dashboard"
+            >
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center border-2 border-violet-400/50 group-hover:border-violet-400 transition-all shadow-lg shadow-violet-500/30">
+                <User className="w-5 h-5 text-white" />
+              </div>
+              {/* Verified badge */}
+              <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-background flex items-center justify-center">
+                <div className="w-1.5 h-1.5 bg-white rounded-full" />
+              </div>
+            </motion.button>
           </div>
         </div>
       </nav>
@@ -320,6 +380,47 @@ export default function Home() {
               </div>
             </motion.div>
 
+            {/* Stats Dashboard */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: isMobile ? 0.2 : 0.8, delay: isMobile ? 0 : 0.4 }}
+              className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-16"
+            >
+              {[
+                { icon: Trophy, label: "Total Rewards", value: "$2.4M", change: "+24%", color: "violet" },
+                { icon: User, label: "Active Creators", value: "12.5K", change: "+18%", color: "cyan" },
+                { icon: TrendingUp, label: "Campaigns", value: "847", change: "+32%", color: "pink" },
+                { icon: Eye, label: "Total Views", value: "124M", change: "+45%", color: "purple" },
+              ].map((stat, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: isMobile ? 0.15 : 0.5, delay: isMobile ? 0 : 0.5 + index * 0.1 }}
+                  whileHover={{ y: -4 }}
+                  className="group relative"
+                  data-testid={`stat-${stat.label.toLowerCase().replace(/\s/g, '-')}`}
+                >
+                  <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/60 dark:bg-slate-900/60 border-2 border-white/10 hover:border-violet-400/50 transition-all duration-300 shadow-xl">
+                    {/* Frosted glass overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
+                    <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/15 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity duration-500`} />
+                    
+                    <div className="relative">
+                      <div className={`inline-flex p-2.5 rounded-xl bg-gradient-to-br from-${stat.color}-500 to-${stat.color}-600 mb-3 shadow-lg shadow-${stat.color}-500/30`}>
+                        <stat.icon className="w-5 h-5 text-white" />
+                      </div>
+                      
+                      <div className="text-sm text-slate-300 dark:text-slate-300 mb-1 font-medium">{stat.label}</div>
+                      <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
+                      <div className="text-xs text-emerald-400 font-mono font-semibold">{stat.change}</div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+
             {/* Feed Grid */}
             {isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -399,6 +500,156 @@ export default function Home() {
       <AnimatePresence>
         {isAddModalOpen && <AddCardModal onClose={handleCloseAddModal} />}
       </AnimatePresence>
+
+      {/* Creator Dashboard Modal */}
+      <Dialog open={isDashboardOpen} onOpenChange={setIsDashboardOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto backdrop-blur-2xl bg-background/95 dark:bg-slate-950/95 border-2 border-white/10" data-testid="dialog-creator-dashboard">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+              Creator Dashboard
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Profile & Theme */}
+            <div className="grid md:grid-cols-2 gap-4">
+              {/* Profile Card */}
+              <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/70 dark:bg-slate-900/70 border-2 border-white/10 shadow-lg" data-testid="card-profile">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
+                <div className="relative flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center border-2 border-violet-400/50">
+                    <User className="w-8 h-8 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-white">Creator Pro</h3>
+                    <p className="text-sm text-slate-400">creator@vyna.live</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Leaderboard Rank */}
+              <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-gradient-to-br from-yellow-500/15 to-orange-500/15 border-2 border-yellow-400/30 shadow-lg" data-testid="card-leaderboard-rank">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-2xl" />
+                <div className="relative flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-slate-300 mb-1">Leaderboard Rank</p>
+                    <p className="text-3xl font-bold text-yellow-400">#12</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-yellow-500/20">
+                    <Crown className="w-8 h-8 text-yellow-400" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Performance Metrics */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { label: "Total Views", value: "2.4M", icon: Eye, color: "violet" },
+                { label: "Engagement", value: "94%", icon: TrendingUp, color: "cyan" },
+                { label: "Bounties Won", value: "3", icon: Trophy, color: "emerald" },
+                { label: "Total Earnings", value: "$8.5K", icon: Award, color: "pink" }
+              ].map((metric, index) => (
+                <div
+                  key={index}
+                  className="relative p-4 rounded-xl backdrop-blur-2xl bg-slate-900/70 dark:bg-slate-900/70 border-2 border-white/10 shadow-lg"
+                  data-testid={`metric-${metric.label.toLowerCase().replace(/\s/g, '-')}`}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-xl" />
+                  <div className="relative">
+                    <metric.icon className={`w-5 h-5 text-${metric.color}-400 mb-2`} />
+                    <p className="text-xs text-slate-400 mb-1">{metric.label}</p>
+                    <p className="text-lg font-bold text-white">{metric.value}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Bounties Submitted */}
+            <div>
+              <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                <Play className="w-5 h-5 text-violet-400" />
+                Recent Submissions
+              </h3>
+              <div className="space-y-3">
+                {[
+                  { brand: "TechFlow", status: "pending", time: "2 hours ago", gradient: "from-violet-500 to-purple-600" },
+                  { brand: "FitLife", status: "reviewing", time: "1 day ago", gradient: "from-cyan-500 to-blue-600" },
+                  { brand: "GlowUp", status: "pending", time: "3 days ago", gradient: "from-pink-500 to-rose-600" },
+                ].map((bounty, index) => (
+                  <div
+                    key={index}
+                    className="relative p-4 rounded-xl backdrop-blur-2xl bg-slate-900/70 dark:bg-slate-900/70 border-2 border-white/10 hover:border-violet-400/50 transition-all shadow-lg"
+                    data-testid={`submitted-bounty-${index}`}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-xl" />
+                    <div className="relative flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${bounty.gradient} flex items-center justify-center`}>
+                          <Play className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-white">{bounty.brand}</h4>
+                          <p className="text-xs text-slate-400">{bounty.time}</p>
+                        </div>
+                      </div>
+                      <span className="px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-xs font-semibold">
+                        {bounty.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Bounties Won */}
+            <div>
+              <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-emerald-400" />
+                Winning Campaigns
+              </h3>
+              <div className="space-y-3">
+                {[
+                  { brand: "StyleHub", earnings: "$2,800", views: "1.2M", gradient: "from-purple-500 to-pink-600" },
+                  { brand: "TechGear", earnings: "$3,500", views: "890K", gradient: "from-blue-500 to-cyan-600" },
+                  { brand: "EcoLiving", earnings: "$2,200", views: "750K", gradient: "from-emerald-500 to-teal-600" },
+                ].map((bounty, index) => (
+                  <div
+                    key={index}
+                    className="relative p-4 rounded-xl backdrop-blur-2xl bg-slate-900/70 dark:bg-slate-900/70 border-2 border-white/10 hover:border-emerald-400/50 transition-all shadow-lg"
+                    data-testid={`won-bounty-${index}`}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-xl" />
+                    <div className="relative flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${bounty.gradient} flex items-center justify-center`}>
+                          <Award className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-white">{bounty.brand}</h4>
+                          <p className="text-xs text-slate-400">{bounty.views} views</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-bold text-emerald-400">{bounty.earnings}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Total Earnings Summary */}
+              <div className="relative mt-4 p-4 rounded-xl backdrop-blur-2xl bg-gradient-to-r from-emerald-500/15 to-teal-500/15 border-2 border-emerald-400/30 shadow-lg">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-xl" />
+                <div className="relative flex items-center justify-between">
+                  <span className="text-slate-200 font-semibold">Total Earnings</span>
+                  <span className="text-2xl font-bold text-emerald-400">$8,500</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
