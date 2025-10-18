@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, TrendingUp, Users, Zap, DollarSign, Play, Eye, Heart, Share2, Award, Star, Crown, ChevronRight } from "lucide-react";
+import { ArrowLeft, TrendingUp, Users, Zap, DollarSign, Play, Eye, Heart, Share2, Award, Star, Crown, ChevronRight, Settings, Trophy, Target, TrendingDown, Clock, CheckCircle2 } from "lucide-react";
 import vynaLogo from "@assets/Vyna.live Logomark (Colourk) 1_1760739666692.png";
 
 export default function VynaConceptDemo() {
@@ -420,32 +420,134 @@ export default function VynaConceptDemo() {
         </div>
       </section>
 
-      {/* Analytics Visualization */}
-      <section className="relative py-20 px-6">
+      {/* Creator Dashboard */}
+      <section className="relative py-20 px-6 bg-gradient-to-b from-transparent via-violet-950/10 to-transparent">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="text-4xl md:text-5xl font-bold mb-6">
-                Real-Time
-                <br />
-                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                  Campaign Analytics
-                </span>
-              </h2>
-              <p className="text-xl text-slate-400 mb-8 leading-relaxed">
-                Track performance metrics and optimize your bounty campaigns with AI-powered insights
-              </p>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-3">
+              <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+                Creator Dashboard
+              </span>
+            </h2>
+            <p className="text-slate-400">Your complete performance overview</p>
+          </motion.div>
 
+          {/* Profile & Settings Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+            className="mb-8"
+          >
+            <div className="relative p-8 rounded-2xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20">
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                {/* Profile Info */}
+                <div className="flex items-center gap-6">
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    className="relative"
+                  >
+                    <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-bold text-3xl">
+                      A
+                    </div>
+                    <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-emerald-500 border-4 border-slate-900 flex items-center justify-center">
+                      <CheckCircle2 className="w-4 h-4 text-white" />
+                    </div>
+                  </motion.div>
+
+                  <div>
+                    <h3 className="text-2xl font-bold text-white mb-1">Alex Johnson</h3>
+                    <p className="text-slate-400 mb-2">Professional Content Creator</p>
+                    <div className="flex items-center gap-4 text-sm">
+                      <span className="text-slate-500">Joined March 2024</span>
+                      <span className="text-violet-400 font-semibold">Verified Creator ✓</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Theme Settings */}
+                <div className="flex flex-col gap-3">
+                  <div className="text-sm text-slate-400 mb-1">Appearance</div>
+                  <div className="flex gap-2">
+                    <button 
+                      className="px-4 py-2 rounded-lg bg-slate-800 border border-violet-500/30 text-white font-semibold hover:border-violet-500/60 transition-all"
+                      data-testid="button-theme-light"
+                    >
+                      Light
+                    </button>
+                    <button 
+                      className="px-4 py-2 rounded-lg bg-gradient-to-r from-violet-500 to-purple-600 text-white font-semibold"
+                      data-testid="button-theme-dark"
+                    >
+                      Dark
+                    </button>
+                  </div>
+                  <button 
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/50 border border-violet-500/20 text-slate-300 text-sm hover:border-violet-500/40 transition-all"
+                    data-testid="button-profile-settings"
+                  >
+                    <Settings className="w-4 h-4" />
+                    Settings
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Leaderboard Placement */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1 }}
+            viewport={{ once: true }}
+            className="mb-8"
+          >
+            <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/30">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
+                    <Trophy className="w-8 h-8 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-white mb-1">Leaderboard Rank</h3>
+                    <p className="text-yellow-400">You're in the top 5% of creators!</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-5xl font-bold bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent">
+                    #12
+                  </div>
+                  <div className="text-sm text-emerald-400 font-semibold flex items-center gap-1 justify-end">
+                    <TrendingUp className="w-4 h-4" />
+                    +3 this week
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Performance Metrics */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            viewport={{ once: true }}
+            className="mb-8"
+          >
+            <h3 className="text-2xl font-bold text-white mb-4">Performance Analytics</h3>
+            <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20">
               <div className="space-y-6">
                 {[
-                  { label: "Conversion Rate", value: "94.2%", color: "bg-violet-500", max: 100 },
-                  { label: "Creator Satisfaction", value: "96.8%", color: "bg-cyan-500", max: 100 },
-                  { label: "Content Quality Score", value: "92.5%", color: "bg-pink-500", max: 100 },
+                  { label: "Content Quality Score", value: "96.8%", color: "bg-violet-500" },
+                  { label: "Engagement Rate", value: "94.2%", color: "bg-cyan-500" },
+                  { label: "Submission Success Rate", value: "92.5%", color: "bg-pink-500" },
                 ].map((metric, index) => (
                   <div key={index} className="space-y-2">
                     <div className="flex justify-between items-center">
@@ -458,7 +560,7 @@ export default function VynaConceptDemo() {
                       <motion.div
                         initial={{ width: 0 }}
                         whileInView={{ width: metric.value }}
-                        transition={{ duration: 1.5, delay: 0.2 + index * 0.1, ease: "easeOut" }}
+                        transition={{ duration: 1.5, delay: 0.3 + index * 0.1, ease: "easeOut" }}
                         viewport={{ once: true }}
                         className={`h-full ${metric.color} rounded-full relative`}
                       >
@@ -468,66 +570,101 @@ export default function VynaConceptDemo() {
                   </div>
                 ))}
               </div>
+            </div>
+          </motion.div>
+
+          {/* Bounties Submitted & Won */}
+          <div className="grid lg:grid-cols-2 gap-8 mb-8">
+            {/* Bounties Submitted */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              viewport={{ once: true }}
+            >
+              <h3 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+                <Target className="w-6 h-6 text-cyan-400" />
+                Bounties Submitted
+              </h3>
+              <div className="space-y-3">
+                {[
+                  { brand: "TechFlow", status: "pending", time: "2 hours ago", gradient: "from-violet-500 to-purple-600" },
+                  { brand: "FitLife", status: "reviewing", time: "1 day ago", gradient: "from-cyan-500 to-blue-600" },
+                  { brand: "GlowUp", status: "pending", time: "3 days ago", gradient: "from-pink-500 to-rose-600" },
+                ].map((bounty, index) => (
+                  <motion.div
+                    key={index}
+                    whileHover={{ x: 4 }}
+                    className="relative p-4 rounded-xl backdrop-blur-xl bg-slate-900/50 border border-violet-500/20 hover:border-violet-500/40 transition-all"
+                    data-testid={`submitted-bounty-${index}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${bounty.gradient} flex items-center justify-center`}>
+                          <Play className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-white">{bounty.brand}</h4>
+                          <p className="text-xs text-slate-400">{bounty.time}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-yellow-400" />
+                        <span className="text-sm font-semibold text-yellow-400 capitalize">{bounty.status}</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
             </motion.div>
 
+            {/* Bounties Won */}
             <motion.div
-              initial={{ opacity: 0, x: 40 }}
+              initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
               viewport={{ once: true }}
-              className="relative"
             >
-              {/* Animated Visualization */}
-              <div className="relative aspect-square">
-                {/* Rotating Rings */}
-                {[...Array(4)].map((_, i) => (
+              <h3 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+                <Trophy className="w-6 h-6 text-yellow-400" />
+                Bounties Won
+              </h3>
+              <div className="space-y-3">
+                {[
+                  { brand: "StyleHub", earnings: "$2,800", views: "1.2M", gradient: "from-purple-500 to-pink-600" },
+                  { brand: "TechGear", earnings: "$3,500", views: "890K", gradient: "from-blue-500 to-cyan-600" },
+                  { brand: "EcoLiving", earnings: "$2,200", views: "750K", gradient: "from-emerald-500 to-teal-600" },
+                ].map((bounty, index) => (
                   <motion.div
-                    key={i}
-                    className="absolute inset-0 border-2 border-violet-500/20 rounded-full"
-                    style={{ margin: `${i * 30}px` }}
-                    animate={{ rotate: i % 2 === 0 ? 360 : -360 }}
-                    transition={{
-                      duration: 20 + i * 10,
-                      repeat: Infinity,
-                      ease: "linear",
-                    }}
-                  />
-                ))}
-                
-                {/* Center Logo */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                  <motion.div
-                    animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
-                    transition={{ duration: 4, repeat: Infinity }}
+                    key={index}
+                    whileHover={{ x: 4 }}
+                    className="relative p-4 rounded-xl backdrop-blur-xl bg-slate-900/50 border border-emerald-500/20 hover:border-emerald-500/40 transition-all"
+                    data-testid={`won-bounty-${index}`}
                   >
-                    <img src={vynaLogo} alt="Vyna" className="w-24 h-24" />
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${bounty.gradient} flex items-center justify-center`}>
+                          <Award className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-white">{bounty.brand}</h4>
+                          <p className="text-xs text-slate-400">{bounty.views} views</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-bold text-emerald-400">{bounty.earnings}</div>
+                      </div>
+                    </div>
                   </motion.div>
-                </div>
+                ))}
+              </div>
 
-                {/* Orbiting Data Points */}
-                {[...Array(6)].map((_, i) => {
-                  const angle = (i * 360) / 6;
-                  const radius = 140;
-                  const x = radius * Math.cos((angle * Math.PI) / 180);
-                  const y = radius * Math.sin((angle * Math.PI) / 180);
-                  
-                  return (
-                    <motion.div
-                      key={i}
-                      className="absolute top-1/2 left-1/2 w-6 h-6 bg-gradient-to-br from-violet-400 to-pink-400 rounded-full border-2 border-white/30"
-                      style={{ x, y }}
-                      animate={{
-                        scale: [1, 1.3, 1],
-                        opacity: [0.6, 1, 0.6],
-                      }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                        delay: i * 0.3,
-                      }}
-                    />
-                  );
-                })}
+              {/* Total Earnings Summary */}
+              <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/30">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-300 font-semibold">Total Earnings</span>
+                  <span className="text-2xl font-bold text-emerald-400">$8,500</span>
+                </div>
               </div>
             </motion.div>
           </div>
