@@ -24,15 +24,8 @@ export default function Home() {
   const [typewriterText, setTypewriterText] = useState("");
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
-  const [ripples, setRipples] = useState<Array<{ x: number; y: number; id: number }>>([]);
-  const [scrollY, setScrollY] = useState(0);
-  const [hoveredStatIndex, setHoveredStatIndex] = useState<number | null>(null);
-  const [hoveredBountyIndex, setHoveredBountyIndex] = useState<number | null>(null);
-  const [expandedBountyIndex, setExpandedBountyIndex] = useState<number | null>(null);
-  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; color: string; vx: number; vy: number }>>([]);
   const { data: bounties, isLoading } = useBounties();
   const { theme, toggleTheme } = useTheme();
-  const rippleIdRef = useRef(0);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -45,84 +38,6 @@ export default function Home() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    if (isMobile) return;
-    
-    const handleClick = (e: MouseEvent) => {
-      const newRipple = { x: e.clientX, y: e.clientY, id: rippleIdRef.current++ };
-      setRipples(prev => [...prev, newRipple]);
-      
-      setTimeout(() => {
-        setRipples(prev => prev.filter(r => r.id !== newRipple.id));
-      }, 1500);
-    };
-    
-    window.addEventListener("click", handleClick);
-    return () => window.removeEventListener("click", handleClick);
-  }, [isMobile]);
-
-  // Particle animation and cleanup
-  useEffect(() => {
-    if (particles.length === 0) return;
-
-    const interval = setInterval(() => {
-      setParticles(prev => 
-        prev
-          .map(p => ({
-            ...p,
-            x: p.x + p.vx,
-            y: p.y + p.vy,
-            vy: p.vy + 0.5, // gravity
-          }))
-          .filter(p => p.y < window.innerHeight + 100) // remove offscreen particles
-      );
-    }, 16);
-
-    return () => clearInterval(interval);
-  }, [particles]);
-
-  const handleBountyClick = (e: React.MouseEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const colors = ['#a78bfa', '#22d3ee', '#f472b6', '#c084fc', '#60a5fa'];
-    
-    // Create 12 particles emanating from click point
-    const newParticles = Array.from({ length: 12 }, (_, i) => {
-      const angle = (i / 12) * Math.PI * 2;
-      const speed = 3 + Math.random() * 4;
-      
-      return {
-        id: Date.now() + i,
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-        color: colors[i % colors.length],
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 2, // initial upward velocity
-      };
-    });
-
-    setParticles(prev => [...prev, ...newParticles]);
-
-    // Clean up after 2 seconds
-    setTimeout(() => {
-      setParticles(prev => prev.filter(p => !newParticles.find(np => np.id === p.id)));
-    }, 2000);
-  };
 
   const particleConfigs = useMemo(() => {
     if (typeof window === 'undefined') return [];
@@ -313,89 +228,6 @@ export default function Home() {
         </div>
       )}
 
-      {/* Interactive Cursor Glow - Desktop Only */}
-      {!isMobile && (
-        <motion.div
-          className="fixed w-96 h-96 rounded-full pointer-events-none mix-blend-screen z-0"
-          style={{
-            background: "radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%)",
-            left: mousePosition.x - 192,
-            top: mousePosition.y - 192,
-          }}
-        />
-      )}
-
-      {/* Click Ripple Effects - Desktop Only */}
-      {!isMobile && (
-        <div className="fixed inset-0 pointer-events-none z-10">
-          <AnimatePresence>
-            {ripples.map((ripple) => (
-              <motion.div
-                key={ripple.id}
-                className="absolute rounded-full border-2 border-violet-400/50"
-                style={{
-                  left: ripple.x,
-                  top: ripple.y,
-                }}
-                initial={{ width: 0, height: 0, x: 0, y: 0, opacity: 1 }}
-                animate={{
-                  width: 300,
-                  height: 300,
-                  x: -150,
-                  y: -150,
-                  opacity: 0,
-                }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 1.5, ease: "easeOut" }}
-              />
-            ))}
-          </AnimatePresence>
-        </div>
-      )}
-
-      {/* Particle Burst Effects */}
-      <div className="fixed inset-0 pointer-events-none z-20">
-        {particles.map((particle) => (
-          <div
-            key={particle.id}
-            className="absolute rounded-full"
-            style={{
-              left: particle.x,
-              top: particle.y,
-              width: 8,
-              height: 8,
-              backgroundColor: particle.color,
-              boxShadow: `0 0 10px ${particle.color}`,
-              transform: 'translate(-50%, -50%)',
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Gradient Mesh Overlay */}
-      {!isMobile && (
-        <div className="fixed inset-0 pointer-events-none z-0 opacity-30">
-          <motion.div
-            className="absolute w-full h-full"
-            style={{
-              background: `
-                radial-gradient(at ${20 + (mousePosition.x / window.innerWidth) * 30}% ${30 + (mousePosition.y / window.innerHeight) * 20}%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
-                radial-gradient(at ${70 + (mousePosition.x / window.innerWidth) * 20}% ${60 + (mousePosition.y / window.innerHeight) * 30}%, rgba(34, 211, 238, 0.12) 0%, transparent 50%),
-                radial-gradient(at ${40 + (mousePosition.x / window.innerWidth) * 25}% ${80 + (mousePosition.y / window.innerHeight) * 15}%, rgba(236, 72, 153, 0.10) 0%, transparent 50%)
-              `,
-            }}
-            animate={{
-              opacity: [0.3, 0.5, 0.3],
-            }}
-            transition={{
-              duration: 8,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-        </div>
-      )}
-
       {/* Navigation Header - Enhanced Glass Morphism */}
       <nav className="fixed top-0 left-0 right-0 backdrop-blur-2xl bg-background/90 dark:bg-background/90 border-b-2 border-white/10 dark:border-white/10 shadow-xl z-50">
         {/* Gradient overlay for depth */}
@@ -555,12 +387,7 @@ export default function Home() {
         <main className="relative pt-24 pb-36 safe-area z-10">
           <div className="max-w-7xl mx-auto px-4">
             {/* Hero Section - Magazine Editorial Style */}
-            <motion.div 
-              initial={isMobile ? { opacity: 0 } : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: isMobile ? 0.15 : 0.35 }}
-              className="mb-24 pt-12 max-w-6xl mx-auto text-center"
-            >
+            <div className="mb-24 pt-12 max-w-6xl mx-auto text-center">
               {/* Eyebrow - Metadata Style */}
               <div className="flex items-center gap-3 mb-8 justify-center">
                 <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
@@ -595,38 +422,18 @@ export default function Home() {
                   Create Campaign
                 </Button>
               </div>
-            </motion.div>
+            </div>
 
             {/* Stats Dashboard */}
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: isMobile ? 0.2 : 0.8, delay: isMobile ? 0 : 0.4 }}
-              className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-16"
-            >
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
               {[
                 { icon: Trophy, label: "Total Rewards", value: "$2.4M", change: "+24%", color: "violet" },
                 { icon: User, label: "Active Creators", value: "12.5K", change: "+18%", color: "cyan" },
                 { icon: TrendingUp, label: "Campaigns", value: "847", change: "+32%", color: "pink" },
                 { icon: Eye, label: "Total Views", value: "124M", change: "+45%", color: "purple" },
               ].map((stat, index) => (
-                <motion.div
+                <div
                   key={index}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ 
-                    duration: isMobile ? 0.15 : 0.5, 
-                    delay: isMobile ? 0 : 0.5 + index * 0.1,
-                    type: "spring",
-                    stiffness: 100
-                  }}
-                  whileHover={!isMobile ? { 
-                    y: -8, 
-                    scale: 1.03,
-                    transition: { duration: 0.3 }
-                  } : {}}
-                  onHoverStart={() => setHoveredStatIndex(index)}
-                  onHoverEnd={() => setHoveredStatIndex(null)}
                   className="group relative overflow-hidden"
                   data-testid={`stat-${stat.label.toLowerCase().replace(/\s/g, '-')}`}
                 >
@@ -634,25 +441,6 @@ export default function Home() {
                     {/* Frosted glass overlay */}
                     <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 to-transparent rounded-2xl" />
                     <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/15 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity duration-500`} />
-                    
-                    {/* Glass Shimmer Effect */}
-                    {!isMobile && (
-                      <motion.div
-                        className="absolute inset-0 pointer-events-none z-10"
-                        initial={{ x: "-100%", skewX: -20 }}
-                        animate={hoveredStatIndex === index ? {
-                          x: "200%",
-                          transition: { 
-                            duration: 0.8,
-                            ease: "easeInOut"
-                          }
-                        } : { x: "-100%" }}
-                        style={{
-                          background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)",
-                          width: "50%",
-                        }}
-                      />
-                    )}
                     
                     <div className="relative">
                       <div className={`inline-flex p-2.5 rounded-xl bg-gradient-to-br from-${stat.color}-500 to-${stat.color}-600 mb-3 shadow-lg shadow-${stat.color}-500/30`}>
@@ -664,17 +452,12 @@ export default function Home() {
                       <div className="text-xs text-emerald-400 dark:text-emerald-400 font-mono font-semibold">{stat.change}</div>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </div>
 
             {/* Active Bounties */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: isMobile ? 0.2 : 0.8 }}
-              className="flex items-center justify-between mb-12 mt-8"
-            >
+            <div className="flex items-center justify-between mb-12 mt-8">
               <div>
                 <h2 className="text-4xl md:text-5xl font-bold mb-3">
                   <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
@@ -690,103 +473,17 @@ export default function Home() {
                 View All
                 <ChevronRight className="w-4 h-4" />
               </button>
-            </motion.div>
+            </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {bounties?.map((bounty, index) => (
-                <motion.div
+                <div
                   key={bounty.id}
-                  initial={!isMobile ? { 
-                    opacity: 0, 
-                    scale: 0.8, 
-                    filter: "blur(10px)" 
-                  } : {}}
-                  animate={!isMobile ? { 
-                    opacity: 1, 
-                    scale: 1, 
-                    filter: "blur(0px)",
-                    height: hoveredBountyIndex === index ? "auto" : "auto"
-                  } : {}}
-                  transition={!isMobile ? { 
-                    duration: 0.8, 
-                    delay: index * 0.15,
-                    type: "spring",
-                    stiffness: 100,
-                    damping: 15
-                  } : {}}
-                  whileHover={!isMobile ? { 
-                    y: -12,
-                    rotateX: 5,
-                    rotateY: 5,
-                    scale: 1.03,
-                    transition: { duration: 0.3 }
-                  } : {}}
-                  style={!isMobile ? { 
-                    perspective: 1000,
-                    transformStyle: "preserve-3d"
-                  } : {}}
                   className="group relative cursor-pointer"
-                  onHoverStart={() => {
-                    if (!isMobile) {
-                      setHoveredBountyIndex(index);
-                    }
-                  }}
-                  onHoverEnd={() => {
-                    if (!isMobile) {
-                      setHoveredBountyIndex(null);
-                    }
-                  }}
-                  onClick={(e) => {
-                    // Toggle accordion on touch devices or click
-                    if (expandedBountyIndex === index) {
-                      setExpandedBountyIndex(null);
-                    } else {
-                      setExpandedBountyIndex(index);
-                      handleBountyClick(e);
-                    }
-                  }}
-                  onDoubleClick={() => {
-                    // Double click/tap opens the full modal
-                    handleExpandBounty(bounty);
-                  }}
+                  onClick={() => handleExpandBounty(bounty)}
                   data-testid={`bounty-card-${bounty.id}`}
                 >
                   <div className="relative h-full rounded-2xl backdrop-blur-2xl bg-card/90 dark:bg-slate-900/70 border-2 border-border/50 dark:border-white/10 group-hover:border-violet-400/80 transition-all duration-300 overflow-hidden shadow-2xl group-hover:shadow-violet-500/50 group-hover:shadow-2xl">
-                    {/* Liquid Fill Animation */}
-                    <motion.div
-                      className="absolute bottom-0 left-0 right-0 pointer-events-none z-0"
-                      initial={{ scaleY: 0 }}
-                      animate={(hoveredBountyIndex === index || expandedBountyIndex === index) ? {
-                        scaleY: 1,
-                        transition: {
-                          duration: 0.6,
-                          ease: "easeOut"
-                        }
-                      } : { scaleY: 0 }}
-                      style={{
-                        transformOrigin: "bottom",
-                        background: "linear-gradient(to top, rgba(139, 92, 246, 0.15), rgba(168, 85, 247, 0.1), transparent)",
-                        height: "100%",
-                      }}
-                    />
-
-                    {/* Glow Pulse Effect */}
-                    <motion.div 
-                      className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 pointer-events-none"
-                      style={{
-                        background: "linear-gradient(45deg, rgba(139, 92, 246, 0.3), rgba(168, 85, 247, 0.3), rgba(192, 132, 252, 0.3))",
-                        filter: "blur(20px)",
-                      }}
-                      animate={{
-                        scale: [1, 1.05, 1],
-                        opacity: [0, 0.6, 0],
-                      }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      }}
-                    />
                     
                     {/* Frosted glass shine */}
                     <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 via-transparent to-transparent opacity-50" />
@@ -849,49 +546,6 @@ export default function Home() {
                         </div>
                       </div>
 
-                      {/* Accordion Expanded Content */}
-                      <AnimatePresence>
-                        {(hoveredBountyIndex === index || expandedBountyIndex === index) && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ 
-                              height: "auto", 
-                              opacity: 1,
-                              transition: {
-                                height: { duration: 0.4, ease: "easeOut" },
-                                opacity: { duration: 0.3, delay: 0.1 }
-                              }
-                            }}
-                            exit={{ 
-                              height: 0, 
-                              opacity: 0,
-                              transition: {
-                                height: { duration: 0.3, ease: "easeIn" },
-                                opacity: { duration: 0.2 }
-                              }
-                            }}
-                            className="overflow-hidden mb-4"
-                          >
-                            <div className="pt-4 border-t border-border/30">
-                              <div className="space-y-3">
-                                <div className="flex items-center justify-between text-xs">
-                                  <span className="text-muted-foreground">Deadline</span>
-                                  <span className="font-semibold text-foreground">7 days left</span>
-                                </div>
-                                <div className="flex items-center justify-between text-xs">
-                                  <span className="text-muted-foreground">Success Rate</span>
-                                  <span className="font-semibold text-emerald-400">92%</span>
-                                </div>
-                                <div className="flex items-center justify-between text-xs">
-                                  <span className="text-muted-foreground">Avg. Completion</span>
-                                  <span className="font-semibold text-foreground">3.2 days</span>
-                                </div>
-                              </div>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
                       {/* CTA */}
                       <button 
                         className="w-full py-3 rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 font-semibold hover:shadow-lg transition-all duration-300 hover:scale-105"
@@ -904,17 +558,12 @@ export default function Home() {
                     {/* Animated Border */}
                     <div className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-violet-500 to-purple-600 w-0 group-hover:w-full transition-all duration-300" />
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
 
             {/* Top Creators Leaderboard */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: isMobile ? 0.2 : 0.8 }}
-              className="mt-24 mb-16 text-center"
-            >
+            <div className="mt-24 mb-16 text-center">
               <h2 className="text-4xl md:text-5xl font-bold mb-3">
                 <span className="bg-gradient-to-r from-yellow-400 via-orange-400 to-pink-400 bg-clip-text text-transparent">
                   Top Creators
@@ -928,34 +577,8 @@ export default function Home() {
                   { rank: 2, name: "Marcus Rodriguez", earnings: "$38,200", bounties: 24, engagement: "96%" },
                   { rank: 3, name: "Aisha Patel", earnings: "$35,800", bounties: 22, engagement: "95%" }
                 ].map((creator, index) => (
-                  <motion.div
+                  <div
                     key={creator.rank}
-                    initial={{ 
-                      opacity: 0, 
-                      x: -60 - (index * 20),
-                      y: 40 + (index * 10)
-                    }}
-                    animate={{ 
-                      opacity: 1, 
-                      x: 0,
-                      y: 0
-                    }}
-                    transition={{ 
-                      duration: isMobile ? 0.3 : 0.7, 
-                      delay: isMobile ? 0 : index * 0.2,
-                      type: "spring",
-                      stiffness: 80,
-                      damping: 12
-                    }}
-                    whileHover={!isMobile ? {
-                      x: 16,
-                      scale: 1.02,
-                      transition: { 
-                        type: "spring",
-                        stiffness: 400,
-                        damping: 10
-                      }
-                    } : {}}
                     className="group relative"
                     data-testid={`creator-rank-${creator.rank}`}
                   >
@@ -999,18 +622,13 @@ export default function Home() {
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
 
             {/* CTA Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: isMobile ? 0.2 : 0.8 }}
-              className="mt-32 mb-16 max-w-4xl mx-auto text-center"
-            >
+            <div className="mt-32 mb-16 max-w-4xl mx-auto text-center">
               <div className="relative p-16 rounded-3xl backdrop-blur-2xl bg-gradient-to-br from-violet-500/20 to-pink-500/20 border-2 border-border/50 dark:border-white/10 shadow-2xl shadow-violet-500/20">
                 {/* Multi-layer glass effect */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/20 dark:from-white/10 via-transparent to-transparent rounded-3xl" />
@@ -1044,7 +662,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </main>
       )}
