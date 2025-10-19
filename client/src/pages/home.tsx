@@ -347,10 +347,10 @@ export default function Home() {
                 <div className="h-px flex-1 bg-border max-w-[80px]" />
               </div>
               
-              {/* Hero Headline - Display Font, Centered */}
-              <h1 className="font-display text-6xl md:text-7xl lg:text-8xl font-semibold mb-12 leading-[1.1] text-foreground max-w-4xl mx-auto">
-                Craft high-converting ads with{' '}
-                <span className="italic gradient-text">authentic creator content</span>
+              {/* Hero Headline - Modern Font, Centered */}
+              <h1 className="font-sans text-4xl md:text-5xl lg:text-6xl font-bold mb-12 leading-tight text-foreground max-w-4xl mx-auto tracking-tight">
+                Create high-converting ads with{' '}
+                <span className="gradient-text">our studio</span>
               </h1>
               
               {/* CTAs - Centered Layout */}
