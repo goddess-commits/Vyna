@@ -26,6 +26,7 @@ export default function Home() {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [ripples, setRipples] = useState<Array<{ x: number; y: number; id: number }>>([]);
   const [scrollY, setScrollY] = useState(0);
+  const [hoveredStatIndex, setHoveredStatIndex] = useState<number | null>(null);
   const { data: bounties, isLoading } = useBounties();
   const { theme, toggleTheme } = useTheme();
   const rippleIdRef = useRef(0);
@@ -555,30 +556,34 @@ export default function Home() {
                     scale: 1.03,
                     transition: { duration: 0.3 }
                   } : {}}
+                  onHoverStart={() => setHoveredStatIndex(index)}
+                  onHoverEnd={() => setHoveredStatIndex(null)}
                   className="group relative overflow-hidden"
                   data-testid={`stat-${stat.label.toLowerCase().replace(/\s/g, '-')}`}
                 >
-                  <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-card/80 dark:bg-slate-900/60 border-2 border-border/50 dark:border-white/10 group-hover:border-violet-400/60 transition-all duration-300 shadow-xl group-hover:shadow-violet-500/30">
+                  <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-card/80 dark:bg-slate-900/60 border-2 border-border/50 dark:border-white/10 group-hover:border-violet-400/60 transition-all duration-300 shadow-xl group-hover:shadow-violet-500/30 overflow-hidden">
                     {/* Frosted glass overlay */}
                     <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 to-transparent rounded-2xl" />
                     <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/15 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity duration-500`} />
                     
                     {/* Glass Shimmer Effect */}
-                    <motion.div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100"
-                      initial={{ x: "-100%", skewX: -20 }}
-                      whileHover={{
-                        x: "200%",
-                        transition: { 
-                          duration: 0.8,
-                          ease: "easeInOut"
-                        }
-                      }}
-                      style={{
-                        background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)",
-                        width: "50%",
-                      }}
-                    />
+                    {!isMobile && (
+                      <motion.div
+                        className="absolute inset-0 pointer-events-none z-10"
+                        initial={{ x: "-100%", skewX: -20 }}
+                        animate={hoveredStatIndex === index ? {
+                          x: "200%",
+                          transition: { 
+                            duration: 0.8,
+                            ease: "easeInOut"
+                          }
+                        } : { x: "-100%" }}
+                        style={{
+                          background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)",
+                          width: "50%",
+                        }}
+                      />
+                    )}
                     
                     <div className="relative">
                       <div className={`inline-flex p-2.5 rounded-xl bg-gradient-to-br from-${stat.color}-500 to-${stat.color}-600 mb-3 shadow-lg shadow-${stat.color}-500/30`}>
@@ -622,23 +627,23 @@ export default function Home() {
               {bounties?.map((bounty, index) => (
                 <motion.div
                   key={bounty.id}
-                  initial={{ 
+                  initial={!isMobile ? { 
                     opacity: 0, 
                     scale: 0.8, 
                     filter: "blur(10px)" 
-                  }}
-                  animate={{ 
+                  } : {}}
+                  animate={!isMobile ? { 
                     opacity: 1, 
                     scale: 1, 
                     filter: "blur(0px)" 
-                  }}
-                  transition={{ 
-                    duration: isMobile ? 0.3 : 0.8, 
-                    delay: isMobile ? 0 : index * 0.15,
+                  } : {}}
+                  transition={!isMobile ? { 
+                    duration: 0.8, 
+                    delay: index * 0.15,
                     type: "spring",
                     stiffness: 100,
                     damping: 15
-                  }}
+                  } : {}}
                   whileHover={!isMobile ? { 
                     y: -12,
                     rotateX: 5,
@@ -646,10 +651,10 @@ export default function Home() {
                     scale: 1.03,
                     transition: { duration: 0.3 }
                   } : {}}
-                  style={{ 
+                  style={!isMobile ? { 
                     perspective: 1000,
                     transformStyle: "preserve-3d"
-                  }}
+                  } : {}}
                   className="group relative cursor-pointer"
                   onClick={() => handleExpandBounty(bounty)}
                   data-testid={`bounty-card-${bounty.id}`}
