@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star, DollarSign, Heart, Share2, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -24,8 +24,11 @@ export default function Home() {
   const [typewriterText, setTypewriterText] = useState("");
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+  const [ripples, setRipples] = useState<Array<{ x: number; y: number; id: number }>>([]);
+  const [scrollY, setScrollY] = useState(0);
   const { data: bounties, isLoading } = useBounties();
   const { theme, toggleTheme } = useTheme();
+  const rippleIdRef = useRef(0);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -45,6 +48,30 @@ export default function Home() {
     window.addEventListener("mousemove", handleMouseMove);
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (isMobile) return;
+    
+    const handleClick = (e: MouseEvent) => {
+      const newRipple = { x: e.clientX, y: e.clientY, id: rippleIdRef.current++ };
+      setRipples(prev => [...prev, newRipple]);
+      
+      setTimeout(() => {
+        setRipples(prev => prev.filter(r => r.id !== newRipple.id));
+      }, 1500);
+    };
+    
+    window.addEventListener("click", handleClick);
+    return () => window.removeEventListener("click", handleClick);
+  }, [isMobile]);
 
   useEffect(() => {
     const text = "Welcome to Vyna";
@@ -112,53 +139,81 @@ export default function Home() {
 
   return (
     <div className={`${viewMode === 'vertical' ? 'min-h-screen overflow-hidden' : ''} bg-background relative`}>
-      {/* Animated Background Orbs - Biotech */}
+      {/* Animated Background Orbs - Biotech with Parallax */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: 'layout style paint' }}>
-        <div 
+        <motion.div 
           className="animated-bg-orb w-[500px] h-[500px] top-[-10%] right-[-10%]"
           style={{ 
             background: 'hsl(258 90% 66%)',
-            animationDelay: '0s'
+            animationDelay: '0s',
+            y: scrollY * 0.3
           }}
         />
-        <div 
+        <motion.div 
           className="animated-bg-orb w-[400px] h-[400px] bottom-[-10%] left-[-10%]"
           style={{ 
             background: 'hsl(188 86% 53%)',
-            animationDelay: '-8s'
+            animationDelay: '-8s',
+            y: scrollY * 0.5
           }}
         />
-        <div 
+        <motion.div 
           className="animated-bg-orb w-[350px] h-[350px] top-[40%] left-[40%]"
           style={{ 
             background: 'hsl(330 81% 60%)',
-            animationDelay: '-16s'
+            animationDelay: '-16s',
+            y: scrollY * 0.2
           }}
         />
       </div>
 
-      {/* Floating Particles - Desktop Only */}
+      {/* Enhanced Floating Particles - Desktop Only */}
       {!isMobile && (
         <div className="fixed inset-0 pointer-events-none z-0">
-          {[...Array(20)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute w-1 h-1 bg-violet-400 rounded-full"
-              initial={{
-                x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000),
-                y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000),
-              }}
-              animate={{
-                x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000),
-                y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000),
-              }}
-              transition={{
-                duration: 15 + Math.random() * 15,
-                repeat: Infinity,
-                ease: "linear",
-              }}
-            />
-          ))}
+          {[...Array(60)].map((_, i) => {
+            const size = 1 + Math.random() * 3;
+            const startX = Math.random() * window.innerWidth;
+            const startY = Math.random() * window.innerHeight;
+            const endX = startX + (Math.random() - 0.5) * 400;
+            const endY = startY + (Math.random() - 0.5) * 400;
+            const opacity = 0.2 + Math.random() * 0.6;
+            const duration = 8 + Math.random() * 12;
+            const colors = [
+              'bg-violet-400',
+              'bg-cyan-400',
+              'bg-pink-400',
+              'bg-purple-400',
+              'bg-blue-400'
+            ];
+            
+            return (
+              <motion.div
+                key={i}
+                className={`absolute ${colors[i % colors.length]} rounded-full blur-[0.5px]`}
+                style={{
+                  width: `${size}px`,
+                  height: `${size}px`,
+                  opacity: opacity,
+                }}
+                initial={{
+                  x: startX,
+                  y: startY,
+                }}
+                animate={{
+                  x: [startX, endX, startX],
+                  y: [startY, endY, startY],
+                  scale: [1, 1.5, 1],
+                  opacity: [opacity, opacity * 1.5, opacity],
+                }}
+                transition={{
+                  duration: duration,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: i * 0.1,
+                }}
+              />
+            );
+          })}
         </div>
       )}
 
@@ -172,6 +227,58 @@ export default function Home() {
             top: mousePosition.y - 192,
           }}
         />
+      )}
+
+      {/* Click Ripple Effects - Desktop Only */}
+      {!isMobile && (
+        <div className="fixed inset-0 pointer-events-none z-10">
+          <AnimatePresence>
+            {ripples.map((ripple) => (
+              <motion.div
+                key={ripple.id}
+                className="absolute rounded-full border-2 border-violet-400/50"
+                style={{
+                  left: ripple.x,
+                  top: ripple.y,
+                }}
+                initial={{ width: 0, height: 0, x: 0, y: 0, opacity: 1 }}
+                animate={{
+                  width: 300,
+                  height: 300,
+                  x: -150,
+                  y: -150,
+                  opacity: 0,
+                }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.5, ease: "easeOut" }}
+              />
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Gradient Mesh Overlay */}
+      {!isMobile && (
+        <div className="fixed inset-0 pointer-events-none z-0 opacity-30">
+          <motion.div
+            className="absolute w-full h-full"
+            style={{
+              background: `
+                radial-gradient(at ${20 + (mousePosition.x / window.innerWidth) * 30}% ${30 + (mousePosition.y / window.innerHeight) * 20}%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(at ${70 + (mousePosition.x / window.innerWidth) * 20}% ${60 + (mousePosition.y / window.innerHeight) * 30}%, rgba(34, 211, 238, 0.12) 0%, transparent 50%),
+                radial-gradient(at ${40 + (mousePosition.x / window.innerWidth) * 25}% ${80 + (mousePosition.y / window.innerHeight) * 15}%, rgba(236, 72, 153, 0.10) 0%, transparent 50%)
+              `,
+            }}
+            animate={{
+              opacity: [0.3, 0.5, 0.3],
+            }}
+            transition={{
+              duration: 8,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          />
+        </div>
       )}
 
       {/* Navigation Header - Enhanced Glass Morphism */}
