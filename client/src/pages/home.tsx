@@ -298,17 +298,6 @@ export default function Home() {
               )}
             </Button>
 
-            {/* Create Bounty Button - Desktop */}
-            <Button
-              onClick={handleAddBounty}
-              size="sm"
-              className="hidden md:flex gradient-glass text-white px-4 gap-2"
-              data-testid="button-create-bounty-nav"
-            >
-              <Sparkles className="h-4 w-4" />
-              Create Bounty
-            </Button>
-
             {/* User Dashboard Button */}
             <motion.button
               onClick={() => setIsDashboardOpen(true)}
