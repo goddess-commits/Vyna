@@ -27,6 +27,8 @@ export default function Home() {
   const [ripples, setRipples] = useState<Array<{ x: number; y: number; id: number }>>([]);
   const [scrollY, setScrollY] = useState(0);
   const [hoveredStatIndex, setHoveredStatIndex] = useState<number | null>(null);
+  const [hoveredBountyIndex, setHoveredBountyIndex] = useState<number | null>(null);
+  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; color: string; vx: number; vy: number }>>([]);
   const { data: bounties, isLoading } = useBounties();
   const { theme, toggleTheme } = useTheme();
   const rippleIdRef = useRef(0);
@@ -73,6 +75,55 @@ export default function Home() {
     window.addEventListener("click", handleClick);
     return () => window.removeEventListener("click", handleClick);
   }, [isMobile]);
+
+  // Particle animation and cleanup
+  useEffect(() => {
+    if (particles.length === 0) return;
+
+    const interval = setInterval(() => {
+      setParticles(prev => 
+        prev
+          .map(p => ({
+            ...p,
+            x: p.x + p.vx,
+            y: p.y + p.vy,
+            vy: p.vy + 0.5, // gravity
+          }))
+          .filter(p => p.y < window.innerHeight + 100) // remove offscreen particles
+      );
+    }, 16);
+
+    return () => clearInterval(interval);
+  }, [particles]);
+
+  const handleBountyClick = (e: React.MouseEvent) => {
+    if (isMobile) return;
+    
+    const rect = e.currentTarget.getBoundingClientRect();
+    const colors = ['#a78bfa', '#22d3ee', '#f472b6', '#c084fc', '#60a5fa'];
+    
+    // Create 12 particles emanating from click point
+    const newParticles = Array.from({ length: 12 }, (_, i) => {
+      const angle = (i / 12) * Math.PI * 2;
+      const speed = 3 + Math.random() * 4;
+      
+      return {
+        id: Date.now() + i,
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        color: colors[i % colors.length],
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2, // initial upward velocity
+      };
+    });
+
+    setParticles(prev => [...prev, ...newParticles]);
+
+    // Clean up after 2 seconds
+    setTimeout(() => {
+      setParticles(prev => prev.filter(p => !newParticles.find(np => np.id === p.id)));
+    }, 2000);
+  };
 
   const particleConfigs = useMemo(() => {
     if (typeof window === 'undefined') return [];
@@ -300,6 +351,27 @@ export default function Home() {
               />
             ))}
           </AnimatePresence>
+        </div>
+      )}
+
+      {/* Particle Burst Effects - Desktop Only */}
+      {!isMobile && (
+        <div className="fixed inset-0 pointer-events-none z-20">
+          {particles.map((particle) => (
+            <div
+              key={particle.id}
+              className="absolute rounded-full"
+              style={{
+                left: particle.x,
+                top: particle.y,
+                width: 8,
+                height: 8,
+                backgroundColor: particle.color,
+                boxShadow: `0 0 10px ${particle.color}`,
+                transform: 'translate(-50%, -50%)',
+              }}
+            />
+          ))}
         </div>
       )}
 
@@ -635,7 +707,8 @@ export default function Home() {
                   animate={!isMobile ? { 
                     opacity: 1, 
                     scale: 1, 
-                    filter: "blur(0px)" 
+                    filter: "blur(0px)",
+                    height: hoveredBountyIndex === index ? "auto" : "auto"
                   } : {}}
                   transition={!isMobile ? { 
                     duration: 0.8, 
@@ -656,10 +729,35 @@ export default function Home() {
                     transformStyle: "preserve-3d"
                   } : {}}
                   className="group relative cursor-pointer"
-                  onClick={() => handleExpandBounty(bounty)}
+                  onHoverStart={() => !isMobile && setHoveredBountyIndex(index)}
+                  onHoverEnd={() => !isMobile && setHoveredBountyIndex(null)}
+                  onClick={(e) => {
+                    handleBountyClick(e);
+                    handleExpandBounty(bounty);
+                  }}
                   data-testid={`bounty-card-${bounty.id}`}
                 >
                   <div className="relative h-full rounded-2xl backdrop-blur-2xl bg-card/90 dark:bg-slate-900/70 border-2 border-border/50 dark:border-white/10 group-hover:border-violet-400/80 transition-all duration-300 overflow-hidden shadow-2xl group-hover:shadow-violet-500/50 group-hover:shadow-2xl">
+                    {/* Liquid Fill Animation */}
+                    {!isMobile && (
+                      <motion.div
+                        className="absolute bottom-0 left-0 right-0 pointer-events-none z-0"
+                        initial={{ scaleY: 0 }}
+                        animate={hoveredBountyIndex === index ? {
+                          scaleY: 1,
+                          transition: {
+                            duration: 0.6,
+                            ease: "easeOut"
+                          }
+                        } : { scaleY: 0 }}
+                        style={{
+                          transformOrigin: "bottom",
+                          background: "linear-gradient(to top, rgba(139, 92, 246, 0.15), rgba(168, 85, 247, 0.1), transparent)",
+                          height: "100%",
+                        }}
+                      />
+                    )}
+
                     {/* Glow Pulse Effect */}
                     <motion.div 
                       className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 pointer-events-none"
@@ -738,6 +836,49 @@ export default function Home() {
                           <div className="text-sm font-bold text-foreground">2.4M</div>
                         </div>
                       </div>
+
+                      {/* Accordion Expanded Content */}
+                      <AnimatePresence>
+                        {!isMobile && hoveredBountyIndex === index && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ 
+                              height: "auto", 
+                              opacity: 1,
+                              transition: {
+                                height: { duration: 0.4, ease: "easeOut" },
+                                opacity: { duration: 0.3, delay: 0.1 }
+                              }
+                            }}
+                            exit={{ 
+                              height: 0, 
+                              opacity: 0,
+                              transition: {
+                                height: { duration: 0.3, ease: "easeIn" },
+                                opacity: { duration: 0.2 }
+                              }
+                            }}
+                            className="overflow-hidden mb-4"
+                          >
+                            <div className="pt-4 border-t border-border/30">
+                              <div className="space-y-3">
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="text-muted-foreground">Deadline</span>
+                                  <span className="font-semibold text-foreground">7 days left</span>
+                                </div>
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="text-muted-foreground">Success Rate</span>
+                                  <span className="font-semibold text-emerald-400">92%</span>
+                                </div>
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="text-muted-foreground">Avg. Completion</span>
+                                  <span className="font-semibold text-foreground">3.2 days</span>
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
 
                       {/* CTA */}
                       <button 
