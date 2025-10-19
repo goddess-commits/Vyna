@@ -337,29 +337,24 @@ export default function Home() {
               initial={isMobile ? { opacity: 0 } : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: isMobile ? 0.15 : 0.35 }}
-              className="mb-24 pt-12 max-w-6xl"
+              className="mb-24 pt-12 max-w-6xl mx-auto text-center"
             >
               {/* Eyebrow - Metadata Style */}
-              <div className="flex items-center gap-3 mb-8">
+              <div className="flex items-center gap-3 mb-8 justify-center">
                 <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                   {typewriterText}
                 </span>
                 <div className="h-px flex-1 bg-border max-w-[80px]" />
               </div>
               
-              {/* Hero Headline - Display Font, Left-Aligned */}
-              <h1 className="font-display text-6xl md:text-7xl lg:text-8xl font-semibold mb-8 leading-[1.1] text-foreground max-w-4xl">
+              {/* Hero Headline - Display Font, Centered */}
+              <h1 className="font-display text-6xl md:text-7xl lg:text-8xl font-semibold mb-12 leading-[1.1] text-foreground max-w-4xl mx-auto">
                 Craft high-converting ads with{' '}
                 <span className="italic gradient-text">authentic creator content</span>
               </h1>
               
-              {/* Subheadline - Refined Typography */}
-              <p className="text-xl md:text-2xl text-foreground/70 max-w-2xl mb-12 leading-relaxed">
-                Launch UGC bounty campaigns that transform creators into your brand's most powerful advocates
-              </p>
-              
-              {/* CTAs - Asymmetric Layout */}
-              <div className="flex items-center gap-6 flex-wrap">
+              {/* CTAs - Centered Layout */}
+              <div className="flex items-center gap-6 flex-wrap justify-center">
                 <Button
                   size="lg"
                   className="gradient-glass text-white px-10 py-7 text-base font-medium h-auto"
