@@ -28,6 +28,7 @@ export default function Home() {
   const [scrollY, setScrollY] = useState(0);
   const [hoveredStatIndex, setHoveredStatIndex] = useState<number | null>(null);
   const [hoveredBountyIndex, setHoveredBountyIndex] = useState<number | null>(null);
+  const [expandedBountyIndex, setExpandedBountyIndex] = useState<number | null>(null);
   const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; color: string; vx: number; vy: number }>>([]);
   const { data: bounties, isLoading } = useBounties();
   const { theme, toggleTheme } = useTheme();
@@ -97,8 +98,6 @@ export default function Home() {
   }, [particles]);
 
   const handleBountyClick = (e: React.MouseEvent) => {
-    if (isMobile) return;
-    
     const rect = e.currentTarget.getBoundingClientRect();
     const colors = ['#a78bfa', '#22d3ee', '#f472b6', '#c084fc', '#60a5fa'];
     
@@ -354,26 +353,24 @@ export default function Home() {
         </div>
       )}
 
-      {/* Particle Burst Effects - Desktop Only */}
-      {!isMobile && (
-        <div className="fixed inset-0 pointer-events-none z-20">
-          {particles.map((particle) => (
-            <div
-              key={particle.id}
-              className="absolute rounded-full"
-              style={{
-                left: particle.x,
-                top: particle.y,
-                width: 8,
-                height: 8,
-                backgroundColor: particle.color,
-                boxShadow: `0 0 10px ${particle.color}`,
-                transform: 'translate(-50%, -50%)',
-              }}
-            />
-          ))}
-        </div>
-      )}
+      {/* Particle Burst Effects */}
+      <div className="fixed inset-0 pointer-events-none z-20">
+        {particles.map((particle) => (
+          <div
+            key={particle.id}
+            className="absolute rounded-full"
+            style={{
+              left: particle.x,
+              top: particle.y,
+              width: 8,
+              height: 8,
+              backgroundColor: particle.color,
+              boxShadow: `0 0 10px ${particle.color}`,
+              transform: 'translate(-50%, -50%)',
+            }}
+          />
+        ))}
+      </div>
 
       {/* Gradient Mesh Overlay */}
       {!isMobile && (
@@ -730,15 +727,26 @@ export default function Home() {
                   } : {}}
                   className="group relative cursor-pointer"
                   onHoverStart={() => {
-                    console.log('Hover start on bounty:', index, 'isMobile:', isMobile);
-                    setHoveredBountyIndex(index);
+                    if (!isMobile) {
+                      setHoveredBountyIndex(index);
+                    }
                   }}
                   onHoverEnd={() => {
-                    console.log('Hover end on bounty:', index);
-                    setHoveredBountyIndex(null);
+                    if (!isMobile) {
+                      setHoveredBountyIndex(null);
+                    }
                   }}
                   onClick={(e) => {
-                    handleBountyClick(e);
+                    // Toggle accordion on touch devices or click
+                    if (expandedBountyIndex === index) {
+                      setExpandedBountyIndex(null);
+                    } else {
+                      setExpandedBountyIndex(index);
+                      handleBountyClick(e);
+                    }
+                  }}
+                  onDoubleClick={() => {
+                    // Double click/tap opens the full modal
                     handleExpandBounty(bounty);
                   }}
                   data-testid={`bounty-card-${bounty.id}`}
@@ -748,7 +756,7 @@ export default function Home() {
                     <motion.div
                       className="absolute bottom-0 left-0 right-0 pointer-events-none z-0"
                       initial={{ scaleY: 0 }}
-                      animate={hoveredBountyIndex === index ? {
+                      animate={(hoveredBountyIndex === index || expandedBountyIndex === index) ? {
                         scaleY: 1,
                         transition: {
                           duration: 0.6,
@@ -843,7 +851,7 @@ export default function Home() {
 
                       {/* Accordion Expanded Content */}
                       <AnimatePresence>
-                        {hoveredBountyIndex === index && (
+                        {(hoveredBountyIndex === index || expandedBountyIndex === index) && (
                           <motion.div
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ 
