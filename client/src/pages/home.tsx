@@ -229,7 +229,7 @@ export default function Home() {
       )}
 
       {/* Navigation Header - Enhanced Glass Morphism */}
-      <nav className="fixed top-0 left-0 right-0 backdrop-blur-3xl bg-white/60 dark:bg-slate-900/60 border-b-2 border-white/20 dark:border-white/10 shadow-2xl z-50">
+      <nav className="fixed top-0 left-0 right-0 backdrop-blur-3xl bg-white/30 dark:bg-slate-900/30 border-b-2 border-white/30 dark:border-white/20 shadow-2xl z-50">
         {/* Gradient overlay for depth */}
         <div className="absolute inset-0 bg-gradient-to-r from-violet-500/5 via-white/5 to-purple-500/5 pointer-events-none" />
         
@@ -405,7 +405,7 @@ export default function Home() {
                   onClick={handleAddBounty}
                   size="lg"
                   variant="outline"
-                  className="px-10 py-7 text-base font-medium h-auto backdrop-blur-xl bg-white/30 dark:bg-slate-900/30 border-2 border-white/30 dark:border-white/20 hover:border-violet-400/60 hover:bg-white/40 dark:hover:bg-slate-900/40 transition-all duration-300 shadow-lg"
+                  className="px-10 py-7 text-base font-medium h-auto backdrop-blur-2xl bg-white/20 dark:bg-slate-900/20 border-2 border-white/40 dark:border-white/30 hover:border-violet-400/60 hover:bg-white/30 dark:hover:bg-slate-900/30 transition-all duration-300 shadow-lg"
                   data-testid="button-create-bounty-hero"
                 >
                   Create Campaign
@@ -426,7 +426,7 @@ export default function Home() {
                   className="group relative overflow-hidden"
                   data-testid={`stat-${stat.label.toLowerCase().replace(/\s/g, '-')}`}
                 >
-                  <div className="relative p-6 rounded-2xl backdrop-blur-3xl bg-white/40 dark:bg-slate-900/40 border-2 border-white/20 dark:border-white/10 group-hover:border-violet-400/70 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/40 overflow-hidden">
+                  <div className="relative p-6 rounded-2xl backdrop-blur-3xl bg-white/20 dark:bg-slate-900/20 border-2 border-white/30 dark:border-white/20 group-hover:border-violet-400/70 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/40 overflow-hidden">
                     {/* Frosted glass overlay */}
                     <div className="absolute inset-0 bg-gradient-to-br from-white/20 dark:from-white/5 via-transparent to-transparent rounded-2xl pointer-events-none" />
                     <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/20 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity duration-500 pointer-events-none`} />
@@ -472,7 +472,7 @@ export default function Home() {
                   onClick={() => handleExpandBounty(bounty)}
                   data-testid={`bounty-card-${bounty.id}`}
                 >
-                  <div className="relative h-full rounded-2xl backdrop-blur-3xl bg-white/50 dark:bg-slate-900/50 border-2 border-white/20 dark:border-white/10 group-hover:border-violet-400/80 transition-all duration-300 overflow-hidden shadow-2xl group-hover:shadow-violet-500/60">
+                  <div className="relative h-full rounded-2xl backdrop-blur-3xl bg-white/30 dark:bg-slate-900/30 border-2 border-white/30 dark:border-white/20 group-hover:border-violet-400/80 transition-all duration-300 overflow-hidden shadow-2xl group-hover:shadow-violet-500/60">
                     
                     {/* Frosted glass shine */}
                     <div className="absolute inset-0 bg-gradient-to-br from-white/20 dark:from-white/8 via-transparent to-transparent pointer-events-none" />
@@ -521,15 +521,15 @@ export default function Home() {
 
                       {/* Stats Row */}
                       <div className="grid grid-cols-3 gap-3 mb-4">
-                        <div className="text-center p-2 rounded-lg backdrop-blur-xl bg-white/30 dark:bg-slate-800/40 border border-white/20">
+                        <div className="text-center p-2 rounded-lg backdrop-blur-2xl bg-white/20 dark:bg-slate-800/20 border border-white/30 dark:border-white/20">
                           <div className="text-xs text-muted-foreground">Creators</div>
                           <div className="text-sm font-bold text-foreground">{bounty.currentParticipants || 0}</div>
                         </div>
-                        <div className="text-center p-2 rounded-lg backdrop-blur-xl bg-white/30 dark:bg-slate-800/40 border border-white/20">
+                        <div className="text-center p-2 rounded-lg backdrop-blur-2xl bg-white/20 dark:bg-slate-800/20 border border-white/30 dark:border-white/20">
                           <div className="text-xs text-muted-foreground">Max</div>
                           <div className="text-sm font-bold text-foreground">{bounty.maxParticipants || '∞'}</div>
                         </div>
-                        <div className="text-center p-2 rounded-lg backdrop-blur-xl bg-white/30 dark:bg-slate-800/40 border border-white/20">
+                        <div className="text-center p-2 rounded-lg backdrop-blur-2xl bg-white/20 dark:bg-slate-800/20 border border-white/30 dark:border-white/20">
                           <div className="text-xs text-muted-foreground">Views</div>
                           <div className="text-sm font-bold text-foreground">2.4M</div>
                         </div>
@@ -571,7 +571,7 @@ export default function Home() {
                     className="group relative"
                     data-testid={`creator-rank-${creator.rank}`}
                   >
-                    <div className="relative p-6 rounded-2xl backdrop-blur-3xl bg-white/40 dark:bg-slate-900/40 border-2 border-white/20 dark:border-white/10 group-hover:border-violet-400/80 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/50">
+                    <div className="relative p-6 rounded-2xl backdrop-blur-3xl bg-white/20 dark:bg-slate-900/20 border-2 border-white/30 dark:border-white/20 group-hover:border-violet-400/80 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/50">
                       {/* Frosted glass overlay */}
                       <div className="absolute inset-0 bg-gradient-to-br from-white/20 dark:from-white/8 via-transparent to-transparent rounded-2xl pointer-events-none" />
                       
