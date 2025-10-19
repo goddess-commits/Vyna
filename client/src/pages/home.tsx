@@ -729,8 +729,14 @@ export default function Home() {
                     transformStyle: "preserve-3d"
                   } : {}}
                   className="group relative cursor-pointer"
-                  onHoverStart={() => !isMobile && setHoveredBountyIndex(index)}
-                  onHoverEnd={() => !isMobile && setHoveredBountyIndex(null)}
+                  onHoverStart={() => {
+                    console.log('Hover start on bounty:', index, 'isMobile:', isMobile);
+                    setHoveredBountyIndex(index);
+                  }}
+                  onHoverEnd={() => {
+                    console.log('Hover end on bounty:', index);
+                    setHoveredBountyIndex(null);
+                  }}
                   onClick={(e) => {
                     handleBountyClick(e);
                     handleExpandBounty(bounty);
@@ -739,24 +745,22 @@ export default function Home() {
                 >
                   <div className="relative h-full rounded-2xl backdrop-blur-2xl bg-card/90 dark:bg-slate-900/70 border-2 border-border/50 dark:border-white/10 group-hover:border-violet-400/80 transition-all duration-300 overflow-hidden shadow-2xl group-hover:shadow-violet-500/50 group-hover:shadow-2xl">
                     {/* Liquid Fill Animation */}
-                    {!isMobile && (
-                      <motion.div
-                        className="absolute bottom-0 left-0 right-0 pointer-events-none z-0"
-                        initial={{ scaleY: 0 }}
-                        animate={hoveredBountyIndex === index ? {
-                          scaleY: 1,
-                          transition: {
-                            duration: 0.6,
-                            ease: "easeOut"
-                          }
-                        } : { scaleY: 0 }}
-                        style={{
-                          transformOrigin: "bottom",
-                          background: "linear-gradient(to top, rgba(139, 92, 246, 0.15), rgba(168, 85, 247, 0.1), transparent)",
-                          height: "100%",
-                        }}
-                      />
-                    )}
+                    <motion.div
+                      className="absolute bottom-0 left-0 right-0 pointer-events-none z-0"
+                      initial={{ scaleY: 0 }}
+                      animate={hoveredBountyIndex === index ? {
+                        scaleY: 1,
+                        transition: {
+                          duration: 0.6,
+                          ease: "easeOut"
+                        }
+                      } : { scaleY: 0 }}
+                      style={{
+                        transformOrigin: "bottom",
+                        background: "linear-gradient(to top, rgba(139, 92, 246, 0.15), rgba(168, 85, 247, 0.1), transparent)",
+                        height: "100%",
+                      }}
+                    />
 
                     {/* Glow Pulse Effect */}
                     <motion.div 
@@ -839,7 +843,7 @@ export default function Home() {
 
                       {/* Accordion Expanded Content */}
                       <AnimatePresence>
-                        {!isMobile && hoveredBountyIndex === index && (
+                        {hoveredBountyIndex === index && (
                           <motion.div
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ 
