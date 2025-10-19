@@ -746,14 +746,36 @@ export default function Home() {
                 ].map((creator, index) => (
                   <motion.div
                     key={creator.rank}
-                    initial={{ opacity: 0, x: -40 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: isMobile ? 0.2 : 0.6, delay: isMobile ? 0 : index * 0.1 }}
-                    whileHover={{ x: 8 }}
+                    initial={{ 
+                      opacity: 0, 
+                      x: -60 - (index * 20),
+                      y: 40 + (index * 10)
+                    }}
+                    animate={{ 
+                      opacity: 1, 
+                      x: 0,
+                      y: 0
+                    }}
+                    transition={{ 
+                      duration: isMobile ? 0.3 : 0.7, 
+                      delay: isMobile ? 0 : index * 0.2,
+                      type: "spring",
+                      stiffness: 80,
+                      damping: 12
+                    }}
+                    whileHover={!isMobile ? {
+                      x: 16,
+                      scale: 1.02,
+                      transition: { 
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 10
+                      }
+                    } : {}}
                     className="group relative"
                     data-testid={`creator-rank-${creator.rank}`}
                   >
-                    <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-card/80 dark:bg-slate-900/70 border-2 border-border/50 dark:border-white/10 hover:border-violet-400/50 transition-all duration-300 shadow-2xl">
+                    <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-card/80 dark:bg-slate-900/70 border-2 border-border/50 dark:border-white/10 group-hover:border-violet-400/70 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/30">
                       {/* Frosted glass overlay */}
                       <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 to-transparent rounded-2xl" />
                       
