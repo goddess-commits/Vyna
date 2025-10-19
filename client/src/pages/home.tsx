@@ -397,9 +397,9 @@ export default function Home() {
                   className="group relative"
                   data-testid={`stat-${stat.label.toLowerCase().replace(/\s/g, '-')}`}
                 >
-                  <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/60 dark:bg-slate-900/60 border-2 border-white/10 hover:border-violet-400/50 transition-all duration-300 shadow-xl">
+                  <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-card/80 dark:bg-slate-900/60 border-2 border-border/50 dark:border-white/10 hover:border-violet-400/50 transition-all duration-300 shadow-xl">
                     {/* Frosted glass overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 to-transparent rounded-2xl" />
                     <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/15 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity duration-500`} />
                     
                     <div className="relative">
@@ -407,9 +407,9 @@ export default function Home() {
                         <stat.icon className="w-5 h-5 text-white" />
                       </div>
                       
-                      <div className="text-sm text-slate-300 dark:text-slate-300 mb-1 font-medium">{stat.label}</div>
-                      <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
-                      <div className="text-xs text-emerald-400 font-mono font-semibold">{stat.change}</div>
+                      <div className="text-sm text-muted-foreground mb-1 font-medium">{stat.label}</div>
+                      <div className="text-2xl font-bold text-foreground mb-1">{stat.value}</div>
+                      <div className="text-xs text-emerald-400 dark:text-emerald-400 font-mono font-semibold">{stat.change}</div>
                     </div>
                   </div>
                 </motion.div>
@@ -429,7 +429,7 @@ export default function Home() {
                     Active Bounties
                   </span>
                 </h2>
-                <p className="text-slate-400">High-value campaigns waiting for creators</p>
+                <p className="text-muted-foreground">High-value campaigns waiting for creators</p>
               </div>
               <button 
                 className="hidden md:flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full font-semibold hover:shadow-lg hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105"
@@ -452,9 +452,9 @@ export default function Home() {
                   onClick={() => handleExpandBounty(bounty)}
                   data-testid={`bounty-card-${bounty.id}`}
                 >
-                  <div className="relative h-full rounded-2xl backdrop-blur-2xl bg-slate-900/70 border-2 border-white/10 hover:border-violet-400/60 transition-all duration-300 overflow-hidden shadow-2xl shadow-black/40">
+                  <div className="relative h-full rounded-2xl backdrop-blur-2xl bg-card/90 dark:bg-slate-900/70 border-2 border-border/50 dark:border-white/10 hover:border-violet-400/60 transition-all duration-300 overflow-hidden shadow-2xl">
                     {/* Frosted glass shine */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent opacity-50" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 via-transparent to-transparent opacity-50" />
                     
                     {/* Image Header */}
                     <div className="relative h-48 overflow-hidden">
@@ -466,14 +466,14 @@ export default function Home() {
                       
                       {/* Category Badge */}
                       <div className="absolute top-4 left-4">
-                        <div className="px-3 py-1.5 rounded-full backdrop-blur-xl bg-black/50 border-2 border-white/20 text-xs font-semibold text-white shadow-lg">
+                        <div className="px-3 py-1.5 rounded-full backdrop-blur-xl bg-foreground/70 dark:bg-black/50 border-2 border-white/20 text-xs font-semibold text-white shadow-lg">
                           UGC Campaign
                         </div>
                       </div>
 
                       {/* Engagement Score */}
                       <div className="absolute top-4 right-4">
-                        <div className="flex items-center gap-1 px-3 py-1.5 rounded-full backdrop-blur-xl bg-black/50 border-2 border-emerald-400/40 text-xs font-bold text-emerald-400 shadow-lg shadow-emerald-500/20">
+                        <div className="flex items-center gap-1 px-3 py-1.5 rounded-full backdrop-blur-xl bg-foreground/70 dark:bg-black/50 border-2 border-emerald-400/40 text-xs font-bold text-emerald-400 shadow-lg shadow-emerald-500/20">
                           <Zap className="w-3 h-3" />
                           94%
                         </div>
@@ -490,27 +490,27 @@ export default function Home() {
                         </div>
                       </div>
 
-                      <h4 className="text-xl font-bold text-white mb-2 group-hover:text-violet-400 transition-colors">
+                      <h4 className="text-xl font-bold text-foreground mb-2 group-hover:text-violet-400 transition-colors">
                         {bounty.title}
                       </h4>
 
-                      <p className="text-slate-400 text-sm mb-4 line-clamp-2">
+                      <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
                         {bounty.description}
                       </p>
 
                       {/* Stats Row */}
                       <div className="grid grid-cols-3 gap-3 mb-4">
-                        <div className="text-center p-2 rounded-lg bg-slate-800/50">
-                          <div className="text-xs text-slate-400">Creators</div>
-                          <div className="text-sm font-bold text-white">{bounty.currentParticipants || 0}</div>
+                        <div className="text-center p-2 rounded-lg bg-muted/50 dark:bg-slate-800/50">
+                          <div className="text-xs text-muted-foreground">Creators</div>
+                          <div className="text-sm font-bold text-foreground">{bounty.currentParticipants || 0}</div>
                         </div>
-                        <div className="text-center p-2 rounded-lg bg-slate-800/50">
-                          <div className="text-xs text-slate-400">Max</div>
-                          <div className="text-sm font-bold text-white">{bounty.maxParticipants || '∞'}</div>
+                        <div className="text-center p-2 rounded-lg bg-muted/50 dark:bg-slate-800/50">
+                          <div className="text-xs text-muted-foreground">Max</div>
+                          <div className="text-sm font-bold text-foreground">{bounty.maxParticipants || '∞'}</div>
                         </div>
-                        <div className="text-center p-2 rounded-lg bg-slate-800/50">
-                          <div className="text-xs text-slate-400">Views</div>
-                          <div className="text-sm font-bold text-white">2.4M</div>
+                        <div className="text-center p-2 rounded-lg bg-muted/50 dark:bg-slate-800/50">
+                          <div className="text-xs text-muted-foreground">Views</div>
+                          <div className="text-sm font-bold text-foreground">2.4M</div>
                         </div>
                       </div>
 
@@ -542,7 +542,7 @@ export default function Home() {
                   Top Creators
                 </span>
               </h2>
-              <p className="text-slate-400 mb-12">This month's highest earners</p>
+              <p className="text-muted-foreground mb-12">This month's highest earners</p>
 
               <div className="max-w-4xl mx-auto space-y-4">
                 {[
@@ -559,9 +559,9 @@ export default function Home() {
                     className="group relative"
                     data-testid={`creator-rank-${creator.rank}`}
                   >
-                    <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-slate-900/70 border-2 border-white/10 hover:border-violet-400/50 transition-all duration-300 shadow-2xl shadow-black/30">
+                    <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-card/80 dark:bg-slate-900/70 border-2 border-border/50 dark:border-white/10 hover:border-violet-400/50 transition-all duration-300 shadow-2xl">
                       {/* Frosted glass overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl" />
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 to-transparent rounded-2xl" />
                       
                       {/* Rank Badge */}
                       <div className="absolute -left-3 top-1/2 -translate-y-1/2 z-10">
@@ -580,21 +580,21 @@ export default function Home() {
                             {creator.name.charAt(0)}
                           </div>
                           <div>
-                            <h3 className="text-lg font-bold text-white group-hover:text-violet-400 transition-colors">
+                            <h3 className="text-lg font-bold text-foreground group-hover:text-violet-400 transition-colors">
                               {creator.name}
                             </h3>
-                            <p className="text-sm text-slate-400">{creator.bounties} bounties completed</p>
+                            <p className="text-sm text-muted-foreground">{creator.bounties} bounties completed</p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-6">
                           <div className="text-right">
-                            <div className="text-sm text-slate-400">Earnings</div>
-                            <div className="text-xl font-bold text-emerald-400">{creator.earnings}</div>
+                            <div className="text-sm text-muted-foreground">Earnings</div>
+                            <div className="text-xl font-bold text-emerald-400 dark:text-emerald-400">{creator.earnings}</div>
                           </div>
                           <div className="text-right">
-                            <div className="text-sm text-slate-400">Engagement</div>
-                            <div className="text-xl font-bold text-violet-400">{creator.engagement}</div>
+                            <div className="text-sm text-muted-foreground">Engagement</div>
+                            <div className="text-xl font-bold text-violet-400 dark:text-violet-400">{creator.engagement}</div>
                           </div>
                         </div>
                       </div>
@@ -611,20 +611,20 @@ export default function Home() {
               transition={{ duration: isMobile ? 0.2 : 0.8 }}
               className="mt-32 mb-16 max-w-4xl mx-auto text-center"
             >
-              <div className="relative p-16 rounded-3xl backdrop-blur-2xl bg-gradient-to-br from-violet-500/20 to-pink-500/20 border-2 border-white/10 shadow-2xl shadow-violet-500/20">
+              <div className="relative p-16 rounded-3xl backdrop-blur-2xl bg-gradient-to-br from-violet-500/20 to-pink-500/20 border-2 border-border/50 dark:border-white/10 shadow-2xl shadow-violet-500/20">
                 {/* Multi-layer glass effect */}
-                <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent rounded-3xl" />
+                <div className="absolute inset-0 bg-gradient-to-br from-white/20 dark:from-white/10 via-transparent to-transparent rounded-3xl" />
                 <div className="absolute inset-0 bg-gradient-to-tl from-violet-500/10 via-transparent to-pink-500/10 rounded-3xl" />
                 
                 <div className="relative">
-                  <h2 className="text-5xl md:text-6xl font-bold mb-6">
+                  <h2 className="text-5xl md:text-6xl font-bold mb-6 text-foreground">
                     Ready to Launch
                     <br />
                     <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
                       Your Campaign?
                     </span>
                   </h2>
-                  <p className="text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
+                  <p className="text-xl text-foreground/80 dark:text-slate-300 mb-10 max-w-2xl mx-auto">
                     Join thousands of brands and creators transforming UGC advertising
                   </p>
                   <div className="flex flex-col sm:flex-row gap-4 justify-center">

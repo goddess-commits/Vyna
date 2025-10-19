@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import url('https://fonts.cdnfonts.com/css/kollektif');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,24 +8,24 @@
   /* ===== VYNA DIGITAL ATELIER DESIGN SYSTEM ===== */
   
   /* === Elevation System - Light Mode - Lunar Monochrome === */
-  /* Base: Cool silver-gray */
-  --background: hsl(210 8% 97%);
-  --foreground: hsl(210 12% 16%);
+  /* Base: Clean white with dark text for maximum contrast */
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(210 12% 12%);
   
   /* Surface: Cards and elevated content */
-  --surface: hsl(210 8% 99%);
-  --surface-foreground: hsl(210 12% 16%);
+  --surface: hsl(210 8% 98%);
+  --surface-foreground: hsl(210 12% 12%);
   
-  /* Glass: Semi-transparent overlays with blur */
-  --glass-base: hsl(210 8% 99% / 0.7);
-  --glass-foreground: hsl(210 12% 16%);
-  --glass-border: hsl(210 8% 88%);
+  /* Glass: Semi-transparent overlays with blur - Optimized for light mode */
+  --glass-base: hsl(0 0% 100% / 0.8);
+  --glass-foreground: hsl(210 12% 12%);
+  --glass-border: hsl(210 8% 85%);
   
   /* Legacy mappings for compatibility */
-  --card: hsl(210 8% 99%);
-  --card-foreground: hsl(210 12% 16%);
-  --popover: hsl(210 8% 99%);
-  --popover-foreground: hsl(210 12% 16%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(210 12% 12%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(210 12% 12%);
   
   /* === Biotech/Futuristic Brand Colors === */
   /* Primary - Vibrant Violet */
@@ -47,13 +48,13 @@
   
   /* === Semantic Colors === */
   /* Secondary - Neutral actions */
-  --secondary: hsl(210 8% 92%);
-  --secondary-foreground: hsl(210 12% 16%);
-  --secondary-hover: hsl(210 8% 88%);
+  --secondary: hsl(210 8% 94%);
+  --secondary-foreground: hsl(210 12% 12%);
+  --secondary-hover: hsl(210 8% 90%);
   
   /* Muted - Subtle backgrounds and disabled states */
-  --muted: hsl(210 8% 92%);
-  --muted-foreground: hsl(210 10% 50%);
+  --muted: hsl(210 8% 94%);
+  --muted-foreground: hsl(210 10% 40%);
   
   /* Destructive - Error and delete actions */
   --destructive: hsl(0 84% 60%);
@@ -69,16 +70,16 @@
   --warning-foreground: hsl(0 0% 9%);
   
   /* === Border & Input === */
-  --border: hsl(210 8% 88%);
-  --border-hover: hsl(210 10% 75%);
-  --input: hsl(210 8% 99%);
-  --input-border: hsl(210 8% 88%);
+  --border: hsl(210 8% 85%);
+  --border-hover: hsl(210 10% 70%);
+  --input: hsl(0 0% 100%);
+  --input-border: hsl(210 8% 85%);
   --ring: hsl(258 90% 66%);
   
   /* === Typography System - Digital Atelier === */
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-mono: 'IBM Plex Mono', 'SF Mono', 'Menlo', monospace;
+  --font-sans: 'Kollektif', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-mono: 'SF Mono', 'Menlo', monospace;
   
   /* Font weights */
   --font-normal: 400;
