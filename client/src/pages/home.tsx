@@ -544,15 +544,41 @@ export default function Home() {
                   key={index}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: isMobile ? 0.15 : 0.5, delay: isMobile ? 0 : 0.5 + index * 0.1 }}
-                  whileHover={{ y: -4 }}
-                  className="group relative"
+                  transition={{ 
+                    duration: isMobile ? 0.15 : 0.5, 
+                    delay: isMobile ? 0 : 0.5 + index * 0.1,
+                    type: "spring",
+                    stiffness: 100
+                  }}
+                  whileHover={!isMobile ? { 
+                    y: -8, 
+                    scale: 1.03,
+                    transition: { duration: 0.3 }
+                  } : {}}
+                  className="group relative overflow-hidden"
                   data-testid={`stat-${stat.label.toLowerCase().replace(/\s/g, '-')}`}
                 >
-                  <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-card/80 dark:bg-slate-900/60 border-2 border-border/50 dark:border-white/10 hover:border-violet-400/50 transition-all duration-300 shadow-xl">
+                  <div className="relative p-6 rounded-2xl backdrop-blur-2xl bg-card/80 dark:bg-slate-900/60 border-2 border-border/50 dark:border-white/10 group-hover:border-violet-400/60 transition-all duration-300 shadow-xl group-hover:shadow-violet-500/30">
                     {/* Frosted glass overlay */}
                     <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 to-transparent rounded-2xl" />
                     <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/15 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity duration-500`} />
+                    
+                    {/* Glass Shimmer Effect */}
+                    <motion.div
+                      className="absolute inset-0 opacity-0 group-hover:opacity-100"
+                      initial={{ x: "-100%", skewX: -20 }}
+                      whileHover={{
+                        x: "200%",
+                        transition: { 
+                          duration: 0.8,
+                          ease: "easeInOut"
+                        }
+                      }}
+                      style={{
+                        background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)",
+                        width: "50%",
+                      }}
+                    />
                     
                     <div className="relative">
                       <div className={`inline-flex p-2.5 rounded-xl bg-gradient-to-br from-${stat.color}-500 to-${stat.color}-600 mb-3 shadow-lg shadow-${stat.color}-500/30`}>
