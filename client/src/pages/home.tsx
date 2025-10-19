@@ -596,15 +596,57 @@ export default function Home() {
               {bounties?.map((bounty, index) => (
                 <motion.div
                   key={bounty.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: isMobile ? 0.2 : 0.6, delay: isMobile ? 0 : index * 0.1 }}
-                  whileHover={{ y: -8, scale: 1.02 }}
+                  initial={{ 
+                    opacity: 0, 
+                    scale: 0.8, 
+                    filter: "blur(10px)" 
+                  }}
+                  animate={{ 
+                    opacity: 1, 
+                    scale: 1, 
+                    filter: "blur(0px)" 
+                  }}
+                  transition={{ 
+                    duration: isMobile ? 0.3 : 0.8, 
+                    delay: isMobile ? 0 : index * 0.15,
+                    type: "spring",
+                    stiffness: 100,
+                    damping: 15
+                  }}
+                  whileHover={!isMobile ? { 
+                    y: -12,
+                    rotateX: 5,
+                    rotateY: 5,
+                    scale: 1.03,
+                    transition: { duration: 0.3 }
+                  } : {}}
+                  style={{ 
+                    perspective: 1000,
+                    transformStyle: "preserve-3d"
+                  }}
                   className="group relative cursor-pointer"
                   onClick={() => handleExpandBounty(bounty)}
                   data-testid={`bounty-card-${bounty.id}`}
                 >
-                  <div className="relative h-full rounded-2xl backdrop-blur-2xl bg-card/90 dark:bg-slate-900/70 border-2 border-border/50 dark:border-white/10 hover:border-violet-400/60 transition-all duration-300 overflow-hidden shadow-2xl">
+                  <div className="relative h-full rounded-2xl backdrop-blur-2xl bg-card/90 dark:bg-slate-900/70 border-2 border-border/50 dark:border-white/10 group-hover:border-violet-400/80 transition-all duration-300 overflow-hidden shadow-2xl group-hover:shadow-violet-500/50 group-hover:shadow-2xl">
+                    {/* Glow Pulse Effect */}
+                    <motion.div 
+                      className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 pointer-events-none"
+                      style={{
+                        background: "linear-gradient(45deg, rgba(139, 92, 246, 0.3), rgba(168, 85, 247, 0.3), rgba(192, 132, 252, 0.3))",
+                        filter: "blur(20px)",
+                      }}
+                      animate={{
+                        scale: [1, 1.05, 1],
+                        opacity: [0, 0.6, 0],
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                    />
+                    
                     {/* Frosted glass shine */}
                     <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 via-transparent to-transparent opacity-50" />
                     
