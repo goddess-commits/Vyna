@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star, DollarSign, Heart, Share2, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -73,6 +73,40 @@ export default function Home() {
     return () => window.removeEventListener("click", handleClick);
   }, [isMobile]);
 
+  const particleConfigs = useMemo(() => {
+    if (typeof window === 'undefined') return [];
+    
+    const colors = [
+      'bg-violet-400',
+      'bg-cyan-400',
+      'bg-pink-400',
+      'bg-purple-400',
+      'bg-blue-400'
+    ];
+    
+    return [...Array(60)].map((_, i) => {
+      const size = 1 + Math.random() * 3;
+      const startX = Math.random() * window.innerWidth;
+      const startY = Math.random() * window.innerHeight;
+      const endX = startX + (Math.random() - 0.5) * 400;
+      const endY = startY + (Math.random() - 0.5) * 400;
+      const opacity = 0.2 + Math.random() * 0.6;
+      const duration = 8 + Math.random() * 12;
+      
+      return {
+        id: i,
+        size,
+        startX,
+        startY,
+        endX,
+        endY,
+        opacity,
+        duration,
+        color: colors[i % colors.length],
+      };
+    });
+  }, []);
+
   useEffect(() => {
     const text = "Welcome to Vyna";
     let index = 0;
@@ -141,79 +175,90 @@ export default function Home() {
     <div className={`${viewMode === 'vertical' ? 'min-h-screen overflow-hidden' : ''} bg-background relative`}>
       {/* Animated Background Orbs - Biotech with Parallax */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" style={{ contain: 'layout style paint' }}>
-        <motion.div 
-          className="animated-bg-orb w-[500px] h-[500px] top-[-10%] right-[-10%]"
-          style={{ 
-            background: 'hsl(258 90% 66%)',
-            animationDelay: '0s',
-            y: scrollY * 0.3
-          }}
-        />
-        <motion.div 
-          className="animated-bg-orb w-[400px] h-[400px] bottom-[-10%] left-[-10%]"
-          style={{ 
-            background: 'hsl(188 86% 53%)',
-            animationDelay: '-8s',
-            y: scrollY * 0.5
-          }}
-        />
-        <motion.div 
-          className="animated-bg-orb w-[350px] h-[350px] top-[40%] left-[40%]"
-          style={{ 
-            background: 'hsl(330 81% 60%)',
-            animationDelay: '-16s',
-            y: scrollY * 0.2
-          }}
-        />
+        {!isMobile ? (
+          <>
+            <motion.div 
+              className="animated-bg-orb w-[500px] h-[500px] top-[-10%] right-[-10%]"
+              style={{ 
+                background: 'hsl(258 90% 66%)',
+                animationDelay: '0s',
+                y: scrollY * 0.3
+              }}
+            />
+            <motion.div 
+              className="animated-bg-orb w-[400px] h-[400px] bottom-[-10%] left-[-10%]"
+              style={{ 
+                background: 'hsl(188 86% 53%)',
+                animationDelay: '-8s',
+                y: scrollY * 0.5
+              }}
+            />
+            <motion.div 
+              className="animated-bg-orb w-[350px] h-[350px] top-[40%] left-[40%]"
+              style={{ 
+                background: 'hsl(330 81% 60%)',
+                animationDelay: '-16s',
+                y: scrollY * 0.2
+              }}
+            />
+          </>
+        ) : (
+          <>
+            <div 
+              className="animated-bg-orb w-[500px] h-[500px] top-[-10%] right-[-10%]"
+              style={{ 
+                background: 'hsl(258 90% 66%)',
+                animationDelay: '0s'
+              }}
+            />
+            <div 
+              className="animated-bg-orb w-[400px] h-[400px] bottom-[-10%] left-[-10%]"
+              style={{ 
+                background: 'hsl(188 86% 53%)',
+                animationDelay: '-8s'
+              }}
+            />
+            <div 
+              className="animated-bg-orb w-[350px] h-[350px] top-[40%] left-[40%]"
+              style={{ 
+                background: 'hsl(330 81% 60%)',
+                animationDelay: '-16s'
+              }}
+            />
+          </>
+        )}
       </div>
 
       {/* Enhanced Floating Particles - Desktop Only */}
       {!isMobile && (
         <div className="fixed inset-0 pointer-events-none z-0">
-          {[...Array(60)].map((_, i) => {
-            const size = 1 + Math.random() * 3;
-            const startX = Math.random() * window.innerWidth;
-            const startY = Math.random() * window.innerHeight;
-            const endX = startX + (Math.random() - 0.5) * 400;
-            const endY = startY + (Math.random() - 0.5) * 400;
-            const opacity = 0.2 + Math.random() * 0.6;
-            const duration = 8 + Math.random() * 12;
-            const colors = [
-              'bg-violet-400',
-              'bg-cyan-400',
-              'bg-pink-400',
-              'bg-purple-400',
-              'bg-blue-400'
-            ];
-            
-            return (
-              <motion.div
-                key={i}
-                className={`absolute ${colors[i % colors.length]} rounded-full blur-[0.5px]`}
-                style={{
-                  width: `${size}px`,
-                  height: `${size}px`,
-                  opacity: opacity,
-                }}
-                initial={{
-                  x: startX,
-                  y: startY,
-                }}
-                animate={{
-                  x: [startX, endX, startX],
-                  y: [startY, endY, startY],
-                  scale: [1, 1.5, 1],
-                  opacity: [opacity, opacity * 1.5, opacity],
-                }}
-                transition={{
-                  duration: duration,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: i * 0.1,
-                }}
-              />
-            );
-          })}
+          {particleConfigs.map((particle) => (
+            <motion.div
+              key={particle.id}
+              className={`absolute ${particle.color} rounded-full blur-[0.5px]`}
+              style={{
+                width: `${particle.size}px`,
+                height: `${particle.size}px`,
+                opacity: particle.opacity,
+              }}
+              initial={{
+                x: particle.startX,
+                y: particle.startY,
+              }}
+              animate={{
+                x: [particle.startX, particle.endX, particle.startX],
+                y: [particle.startY, particle.endY, particle.startY],
+                scale: [1, 1.5, 1],
+                opacity: [particle.opacity, particle.opacity * 1.5, particle.opacity],
+              }}
+              transition={{
+                duration: particle.duration,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: particle.id * 0.1,
+              }}
+            />
+          ))}
         </div>
       )}
 
