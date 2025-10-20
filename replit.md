@@ -40,46 +40,134 @@ The application features a minimalist modern glass morphism design with ultra-tr
 
 **Overview**: Integrated AI-powered video generation studio allowing users to create UGC ads directly within the platform using text-to-video AI models.
 
-**Recommended Tech Stack**:
-- **Primary Video AI**: Google Veo 3 Fast ($0.10/sec video-only, $0.15/sec with audio) - best price-to-quality ratio
-- **Image Generation**: Seedream 4 via Kie.ai ($0.0175/image) for thumbnails and storyboards
-- **Backup Options**: MiniMax Wan 2.5 (~$0.30/5sec), Sora 2 ($0.10-$0.15/sec)
-- **Free Alternatives**: Hugging Face Inference API (Stable Diffusion, FLUX.1), Together AI (3 months unlimited FLUX.1), Replicate ($5 free credits)
+**Tech Stack Strategy**:
+
+**PHASE 1: Immediate Prototype (100% Free - No Credit Card Required)**
+- **Image Generation**: 
+  - Primary: Hugging Face Inference API (Stable Diffusion XL, FLUX.1-dev)
+  - Backup: Together AI (3 months unlimited FLUX.1 access)
+  - Use Case: Ad thumbnails, storyboards, static image ads
+  - Cost: $0 (rate-limited but sufficient for testing)
+  
+- **Video Generation**:
+  - Primary: Tavus API (free tier with AI avatars and lip sync)
+  - Alternative: Hugging Face (LTX-Video, AnimateDiff, Stable Video Diffusion)
+  - Fallback: Replicate ($5 free credits for 14 days)
+  - Use Case: Avatar-based video ads, simple animations
+  - Cost: $0 (free tier with limits)
+
+**PHASE 2: Production Deployment (Paid - Best Price-to-Quality)**
+- **Primary Video AI**: Google Veo 3 Fast ($0.10/sec video-only, $0.15/sec with audio)
+  - Best balance of cost, speed, and quality
+  - Official API = reliable uptime
+  - 720p/1080p output with native audio
+  
+- **Image Generation**: Seedream 4 via Kie.ai ($0.0175/image)
+  - Cheapest high-quality option
+  - 4K resolution support
+  - 2-second generation time
+  
+- **Backup Video Options**: 
+  - MiniMax Wan 2.5 (~$0.30/5sec via Novita AI)
+  - Sora 2 ($0.10-$0.15/sec via Kie.ai or third-party)
+  
+- **Hybrid Approach**: Keep Hugging Face as free backup for non-critical generations
 
 **Database Schema Extensions**:
 - `videoProjects` table: Stores video generation requests, AI model settings, status, cost tracking
 - `userCredits` table: Credit balance system for cost management and monetization
 
 **Key Features**:
-1. Multi-model AI selector (Veo 3 Fast, Wan 2.5, Sora 2)
-2. Real-time cost estimator with live pricing
-3. Prompt editor with AI suggestions
-4. Duration/resolution controls (720p, 1080p)
-5. Audio generation toggle
-6. Credit balance display and management
-7. Video generation history/library
-8. Download and sharing capabilities
+1. **Multi-model AI selector** with free and paid options
+   - Free tier: Hugging Face (images), Tavus (videos)
+   - Paid tier: Veo 3 Fast, Wan 2.5, Sora 2, Seedream 4
+2. **Real-time cost estimator** with live pricing (shows $0.00 for free models)
+3. **Prompt editor** with AI suggestions and templates
+4. **Duration/resolution controls** (720p, 1080p for paid; optimized for free)
+5. **Audio generation toggle** (free with Tavus, paid with Veo 3)
+6. **Credit balance display** with free tier allowances
+7. **Video/image generation history** and library
+8. **Download and sharing** capabilities with watermark options
+9. **Model comparison** showing free vs. paid quality/speed differences
+10. **Batch generation** queue for efficient processing
 
-**Cost Structure**:
+**Cost Structure (Production with Veo 3 Fast)**:
 - **Light Usage**: 10 videos/month × 10 sec = $10.00
 - **Medium Usage**: 50 videos/month × 10 sec = $50.00
 - **Heavy Usage**: 200 videos/month × 10 sec = $200.00
 
 **Monetization Strategy**:
-- Free tier: $5 credits (50 seconds of video)
-- Creator tier: $20/month (200 seconds)
-- Pro tier: $50/month (500 seconds + priority)
-- Enterprise: Custom pricing
-- Profit margin: 50% (charge $0.20/sec, cost $0.10/sec)
+- **Free Tier**: 
+  - Unlimited Hugging Face image generation (rate-limited)
+  - 10 Tavus avatar videos/month
+  - Watermarked outputs
+  - Community support
+  
+- **Starter Tier ($9.99/month)**:
+  - $5 generation credits (50 seconds Veo 3 Fast video)
+  - 100 Seedream 4 images
+  - Remove watermarks
+  - Email support
+  
+- **Creator Tier ($29.99/month)**:
+  - $25 generation credits (250 seconds video)
+  - 500 images
+  - Priority queue
+  - Batch generation
+  - Template library access
+  
+- **Pro Tier ($99.99/month)**:
+  - $80 generation credits (800 seconds video)
+  - Unlimited images
+  - Fastest queue priority
+  - API access
+  - Custom branding
+  - Phone support
+  
+- **Enterprise**: Custom pricing with volume discounts
+
+**Profit Margins**:
+- Video (Veo 3 Fast): Cost $0.10/sec → Charge $0.20/sec = 50% margin
+- Images (Seedream 4): Cost $0.0175 → Charge $0.05 = 65% margin
+- Free tier users: Lead generation → convert to paid (10-15% conversion rate typical)
 
 **Implementation Phases**:
-1. **Week 1**: Database schema extension, Google Cloud setup, Veo 3 Fast API integration, credit management
-2. **Week 2**: Studio UI with glass morphism design, prompt editor, model selector, real-time cost estimation
-3. **Week 3**: Video history/library, download/sharing, prompt templates, admin analytics
-4. **Week 4**: Webhook notifications, caching, batch generation, performance optimization
 
-**API Integration Notes**:
-- Use Replit's secret management for API keys
-- Implement background job queue for video processing
-- Store generated videos in Replit Object Storage
-- Set up webhooks for async generation status updates
+**SPRINT 1 - MVP (Free Tools Only) - 1 Week**:
+1. Database schema: Add `videoProjects`, `imageProjects`, `userCredits` tables
+2. Hugging Face Integration: Image generation (Stable Diffusion XL, FLUX.1)
+3. Basic Studio UI: Prompt editor, model selector, generation history
+4. Free tier management: Rate limiting, usage tracking
+5. Deliverable: Working image generation studio with free tools
+
+**SPRINT 2 - Video & Enhanced UI - 1 Week**:
+1. Tavus API integration: Avatar-based video generation
+2. Enhanced Studio UI: Glass morphism design, real-time previews
+3. Template system: Pre-built prompts for common ad types
+4. User dashboard: Generation history, favorites, downloads
+5. Deliverable: Full free-tier studio with images + videos
+
+**SPRINT 3 - Paid Features Foundation - 1 Week**:
+1. Google Cloud setup for Veo 3 Fast
+2. Kie.ai integration for Seedream 4
+3. Credit system: Balance tracking, deduction logic, top-up flow
+4. Tier system: Free, Starter, Creator, Pro feature gates
+5. Cost estimator: Real-time pricing calculator
+6. Deliverable: Hybrid free/paid model ready
+
+**SPRINT 4 - Production & Polish - 1 Week**:
+1. Payment integration (Stripe): Subscription management, credits purchase
+2. Advanced features: Batch generation, video editing, remix tools
+3. Admin dashboard: Usage analytics, cost tracking, user management
+4. Performance optimization: Caching, CDN, background jobs
+5. Webhook system: Generation status notifications
+6. Deliverable: Production-ready platform
+
+**Technical Implementation Notes**:
+- **API Keys**: Store in Replit Secrets (HF_TOKEN, TAVUS_API_KEY, GOOGLE_CLOUD_KEY, KIE_AI_KEY)
+- **Background Processing**: Use job queue for async video/image generation
+- **Storage**: Replit Object Storage for generated media files
+- **Webhooks**: Real-time status updates for long-running generations
+- **Fallback Logic**: Auto-switch to backup providers on failures
+- **Rate Limiting**: Implement per-user quotas based on tier
+- **Watermarking**: Add Vyna branding to free tier outputs (removable for paid)
