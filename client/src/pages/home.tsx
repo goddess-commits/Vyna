@@ -229,7 +229,7 @@ export default function Home() {
       )}
 
       {/* Navigation Header - Enhanced Glass Morphism */}
-      <nav className="fixed top-0 left-0 right-0 backdrop-blur-3xl bg-white/30 dark:bg-slate-900/30 border-b-2 border-white/30 dark:border-white/20 shadow-2xl z-50">
+      <nav className="fixed top-0 left-0 right-0 backdrop-blur-xl bg-white/15 dark:bg-slate-900/15 border-b-2 border-white/30 dark:border-white/20 shadow-2xl z-50">
         {/* Gradient overlay for depth */}
         <div className="absolute inset-0 bg-gradient-to-r from-violet-500/5 via-white/5 to-purple-500/5 pointer-events-none" />
         
@@ -395,7 +395,7 @@ export default function Home() {
               <div className="flex items-center gap-6 flex-wrap justify-center">
                 <Button
                   size="lg"
-                  className="px-10 py-7 text-base font-medium h-auto backdrop-blur-xl bg-gradient-to-r from-violet-500/90 to-purple-600/90 border-2 border-white/20 text-white hover:shadow-2xl hover:shadow-violet-500/60 transition-all duration-300 hover:scale-105"
+                  className="px-10 py-7 text-base font-medium h-auto backdrop-blur-md bg-gradient-to-r from-violet-500/80 to-purple-600/80 border-2 border-white/20 text-white hover:shadow-2xl hover:shadow-violet-500/60 transition-all duration-300 hover:scale-105"
                   data-testid="button-explore-bounties"
                 >
                   Explore Bounties
@@ -405,7 +405,7 @@ export default function Home() {
                   onClick={handleAddBounty}
                   size="lg"
                   variant="outline"
-                  className="px-10 py-7 text-base font-medium h-auto backdrop-blur-2xl bg-white/20 dark:bg-slate-900/20 border-2 border-white/40 dark:border-white/30 hover:border-violet-400/60 hover:bg-white/30 dark:hover:bg-slate-900/30 transition-all duration-300 shadow-lg"
+                  className="px-10 py-7 text-base font-medium h-auto backdrop-blur-lg bg-white/10 dark:bg-slate-900/10 border-2 border-white/40 dark:border-white/30 hover:border-violet-400/60 hover:bg-white/20 dark:hover:bg-slate-900/20 transition-all duration-300 shadow-lg"
                   data-testid="button-create-bounty-hero"
                 >
                   Create Campaign
@@ -426,9 +426,9 @@ export default function Home() {
                   className="group relative overflow-hidden"
                   data-testid={`stat-${stat.label.toLowerCase().replace(/\s/g, '-')}`}
                 >
-                  <div className="relative p-6 rounded-2xl backdrop-blur-3xl bg-white/20 dark:bg-slate-900/20 border-2 border-white/30 dark:border-white/20 group-hover:border-violet-400/70 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/40 overflow-hidden">
+                  <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-white/10 dark:bg-slate-900/10 border-2 border-white/30 dark:border-white/20 group-hover:border-violet-400/70 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/40 overflow-hidden">
                     {/* Frosted glass overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/20 dark:from-white/5 via-transparent to-transparent rounded-2xl pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 via-transparent to-transparent rounded-2xl pointer-events-none" />
                     <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/20 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity duration-500 pointer-events-none`} />
                     
                     <div className="relative">
@@ -456,7 +456,7 @@ export default function Home() {
                 <p className="text-muted-foreground">High-value campaigns waiting for creators</p>
               </div>
               <button 
-                className="hidden md:flex items-center gap-2 px-6 py-3 backdrop-blur-xl bg-gradient-to-r from-violet-500/90 to-purple-600/90 border-2 border-white/20 rounded-full font-semibold text-white hover:shadow-xl hover:shadow-violet-500/60 transition-all duration-300 hover:scale-105"
+                className="hidden md:flex items-center gap-2 px-6 py-3 backdrop-blur-md bg-gradient-to-r from-violet-500/80 to-purple-600/80 border-2 border-white/20 rounded-full font-semibold text-white hover:shadow-xl hover:shadow-violet-500/60 transition-all duration-300 hover:scale-105"
                 data-testid="button-view-all-bounties"
               >
                 View All
@@ -472,10 +472,10 @@ export default function Home() {
                   onClick={() => handleExpandBounty(bounty)}
                   data-testid={`bounty-card-${bounty.id}`}
                 >
-                  <div className="relative h-full rounded-2xl backdrop-blur-3xl bg-white/30 dark:bg-slate-900/30 border-2 border-white/30 dark:border-white/20 group-hover:border-violet-400/80 transition-all duration-300 overflow-hidden shadow-2xl group-hover:shadow-violet-500/60">
+                  <div className="relative h-full rounded-2xl backdrop-blur-xl bg-white/15 dark:bg-slate-900/15 border-2 border-white/30 dark:border-white/20 group-hover:border-violet-400/80 transition-all duration-300 overflow-hidden shadow-2xl group-hover:shadow-violet-500/60">
                     
                     {/* Frosted glass shine */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/20 dark:from-white/8 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 via-transparent to-transparent pointer-events-none" />
                     
                     {/* Image Header */}
                     <div className="relative h-48 overflow-hidden">
@@ -487,14 +487,14 @@ export default function Home() {
                       
                       {/* Category Badge */}
                       <div className="absolute top-4 left-4">
-                        <div className="px-3 py-1.5 rounded-full backdrop-blur-2xl bg-white/60 dark:bg-black/60 border-2 border-white/30 text-xs font-semibold text-foreground dark:text-white shadow-xl">
+                        <div className="px-3 py-1.5 rounded-full backdrop-blur-md bg-white/40 dark:bg-black/40 border-2 border-white/30 text-xs font-semibold text-foreground dark:text-white shadow-xl">
                           UGC Campaign
                         </div>
                       </div>
 
                       {/* Engagement Score */}
                       <div className="absolute top-4 right-4">
-                        <div className="flex items-center gap-1 px-3 py-1.5 rounded-full backdrop-blur-2xl bg-white/60 dark:bg-black/60 border-2 border-emerald-400/50 text-xs font-bold text-emerald-500 dark:text-emerald-400 shadow-xl shadow-emerald-500/30">
+                        <div className="flex items-center gap-1 px-3 py-1.5 rounded-full backdrop-blur-md bg-white/40 dark:bg-black/40 border-2 border-emerald-400/50 text-xs font-bold text-emerald-500 dark:text-emerald-400 shadow-xl shadow-emerald-500/30">
                           <Zap className="w-3 h-3" />
                           94%
                         </div>
@@ -521,15 +521,15 @@ export default function Home() {
 
                       {/* Stats Row */}
                       <div className="grid grid-cols-3 gap-3 mb-4">
-                        <div className="text-center p-2 rounded-lg backdrop-blur-2xl bg-white/20 dark:bg-slate-800/20 border border-white/30 dark:border-white/20">
+                        <div className="text-center p-2 rounded-lg backdrop-blur-lg bg-white/10 dark:bg-slate-800/10 border border-white/30 dark:border-white/20">
                           <div className="text-xs text-muted-foreground">Creators</div>
                           <div className="text-sm font-bold text-foreground">{bounty.currentParticipants || 0}</div>
                         </div>
-                        <div className="text-center p-2 rounded-lg backdrop-blur-2xl bg-white/20 dark:bg-slate-800/20 border border-white/30 dark:border-white/20">
+                        <div className="text-center p-2 rounded-lg backdrop-blur-lg bg-white/10 dark:bg-slate-800/10 border border-white/30 dark:border-white/20">
                           <div className="text-xs text-muted-foreground">Max</div>
                           <div className="text-sm font-bold text-foreground">{bounty.maxParticipants || '∞'}</div>
                         </div>
-                        <div className="text-center p-2 rounded-lg backdrop-blur-2xl bg-white/20 dark:bg-slate-800/20 border border-white/30 dark:border-white/20">
+                        <div className="text-center p-2 rounded-lg backdrop-blur-lg bg-white/10 dark:bg-slate-800/10 border border-white/30 dark:border-white/20">
                           <div className="text-xs text-muted-foreground">Views</div>
                           <div className="text-sm font-bold text-foreground">2.4M</div>
                         </div>
@@ -537,7 +537,7 @@ export default function Home() {
 
                       {/* CTA */}
                       <button 
-                        className="w-full py-3 rounded-xl backdrop-blur-xl bg-gradient-to-r from-violet-500/90 to-purple-600/90 border-2 border-white/20 font-semibold text-white hover:shadow-xl hover:shadow-violet-500/60 transition-all duration-300 hover:scale-105"
+                        className="w-full py-3 rounded-xl backdrop-blur-md bg-gradient-to-r from-violet-500/80 to-purple-600/80 border-2 border-white/20 font-semibold text-white hover:shadow-xl hover:shadow-violet-500/60 transition-all duration-300 hover:scale-105"
                         data-testid={`button-start-bounty-${bounty.id}`}
                       >
                         Start Bounty
@@ -571,9 +571,9 @@ export default function Home() {
                     className="group relative"
                     data-testid={`creator-rank-${creator.rank}`}
                   >
-                    <div className="relative p-6 rounded-2xl backdrop-blur-3xl bg-white/20 dark:bg-slate-900/20 border-2 border-white/30 dark:border-white/20 group-hover:border-violet-400/80 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/50">
+                    <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-white/10 dark:bg-slate-900/10 border-2 border-white/30 dark:border-white/20 group-hover:border-violet-400/80 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/50">
                       {/* Frosted glass overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-white/20 dark:from-white/8 via-transparent to-transparent rounded-2xl pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/10 dark:from-white/5 via-transparent to-transparent rounded-2xl pointer-events-none" />
                       
                       {/* Rank Badge */}
                       <div className="absolute -left-3 top-1/2 -translate-y-1/2 z-10">
