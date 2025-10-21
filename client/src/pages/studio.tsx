@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { ImageProject, UserCredits } from "@shared/schema";
+import type { ImageProject, VideoProject, UserCredits } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, Download, Trash2, Star } from "lucide-react";
+import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon } from "lucide-react";
 import { Link } from "wouter";
 
 const AVAILABLE_MODELS = [
@@ -26,6 +27,7 @@ const AVAILABLE_MODELS = [
 
 export default function Studio() {
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState<"image" | "video">("image");
   const [prompt, setPrompt] = useState("");
   const [negativePrompt, setNegativePrompt] = useState("");
   const [selectedModel, setSelectedModel] = useState(AVAILABLE_MODELS[0].id);
@@ -125,10 +127,12 @@ export default function Studio() {
       <nav className="relative z-10 border-b border-white/10 dark:border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <Link href="/">
-              <a className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-cyan-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity" data-testid="link-home">
-                Vyna Studio
-              </a>
+            <Link 
+              href="/" 
+              className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-cyan-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity" 
+              data-testid="link-home"
+            >
+              Vyna Studio
             </Link>
             <div className="flex items-center gap-4">
               <div className="text-sm text-slate-600 dark:text-slate-400" data-testid="text-credits">
@@ -140,9 +144,30 @@ export default function Studio() {
       </nav>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left Column - Prompt Editor */}
-          <div className="space-y-6">
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "image" | "video")} className="w-full">
+          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8 bg-white/20 dark:bg-slate-800/20 backdrop-blur-md border border-white/20 dark:border-white/10 rounded-2xl p-1">
+            <TabsTrigger 
+              value="image" 
+              className="rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-lg"
+              data-testid="tab-image"
+            >
+              <ImageIcon className="w-4 h-4 mr-2" />
+              Images
+            </TabsTrigger>
+            <TabsTrigger 
+              value="video" 
+              className="rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-lg"
+              data-testid="tab-video"
+            >
+              <VideoIcon className="w-4 h-4 mr-2" />
+              Videos
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="image" className="mt-0">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Left Column - Prompt Editor */}
+              <div className="space-y-6">
             <Card className="backdrop-blur-xl bg-white/10 dark:bg-slate-900/10 border-2 border-white/10 dark:border-white/5 rounded-3xl shadow-2xl">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
@@ -356,6 +381,14 @@ export default function Studio() {
             </Card>
           </div>
         </div>
+          </TabsContent>
+
+          <TabsContent value="video" className="mt-0">
+            <div className="text-center py-12 text-slate-500 dark:text-slate-400">
+              Video generation coming soon...
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
