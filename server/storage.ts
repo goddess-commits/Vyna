@@ -5,9 +5,15 @@ import {
   type InsertParticipant,
   type LeaderboardEntry,
   type InsertLeaderboard,
+  type ImageProject,
+  type InsertImageProject,
+  type UserCredits,
+  type InsertUserCredits,
   bounties,
   participants,
-  leaderboard
+  leaderboard,
+  imageProjects,
+  userCredits
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, lt } from "drizzle-orm";
@@ -31,6 +37,20 @@ export interface IStorage {
   getBountyLeaderboard(bountyId: string): Promise<LeaderboardEntry[]>;
   updateParticipantScore(bountyId: string, participantId: string, scoreIncrement: number): Promise<LeaderboardEntry | undefined>;
   getParticipantScore(bountyId: string, participantId: string): Promise<LeaderboardEntry | undefined>;
+  
+  // Image Project operations
+  createImageProject(projectData: InsertImageProject): Promise<ImageProject>;
+  getImageProject(id: string): Promise<ImageProject | undefined>;
+  getUserImageProjects(userId: string): Promise<ImageProject[]>;
+  updateImageProject(id: string, updates: Partial<ImageProject>): Promise<ImageProject | undefined>;
+  deleteImageProject(id: string): Promise<boolean>;
+  toggleImageFavorite(id: string): Promise<ImageProject | undefined>;
+  
+  // User Credits operations
+  getUserCredits(userId: string): Promise<UserCredits | undefined>;
+  createUserCredits(creditsData: InsertUserCredits): Promise<UserCredits>;
+  updateUserCredits(userId: string, updates: Partial<UserCredits>): Promise<UserCredits | undefined>;
+  incrementImageGenerationCount(userId: string): Promise<UserCredits | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -277,6 +297,101 @@ export class DatabaseStorage implements IStorage {
         eq(leaderboard.participantId, participantId)
       ));
     return entry || undefined;
+  }
+
+  // Image Project operations
+  async createImageProject(projectData: InsertImageProject): Promise<ImageProject> {
+    const [project] = await db.insert(imageProjects).values(projectData).returning();
+    return project;
+  }
+
+  async getImageProject(id: string): Promise<ImageProject | undefined> {
+    const [project] = await db.select().from(imageProjects).where(eq(imageProjects.id, id));
+    return project || undefined;
+  }
+
+  async getUserImageProjects(userId: string): Promise<ImageProject[]> {
+    return await db
+      .select()
+      .from(imageProjects)
+      .where(eq(imageProjects.userId, userId))
+      .orderBy(desc(imageProjects.createdAt));
+  }
+
+  async updateImageProject(id: string, updates: Partial<ImageProject>): Promise<ImageProject | undefined> {
+    const [project] = await db
+      .update(imageProjects)
+      .set(updates)
+      .where(eq(imageProjects.id, id))
+      .returning();
+    return project || undefined;
+  }
+
+  async deleteImageProject(id: string): Promise<boolean> {
+    const result = await db.delete(imageProjects).where(eq(imageProjects.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async toggleImageFavorite(id: string): Promise<ImageProject | undefined> {
+    try {
+      const project = await this.getImageProject(id);
+      if (!project) return undefined;
+
+      const [updated] = await db
+        .update(imageProjects)
+        .set({ isFavorite: project.isFavorite === 1 ? 0 : 1 })
+        .where(eq(imageProjects.id, id))
+        .returning();
+      return updated || undefined;
+    } catch (error) {
+      console.error("Error toggling favorite:", error);
+      return undefined;
+    }
+  }
+
+  // User Credits operations
+  async getUserCredits(userId: string): Promise<UserCredits | undefined> {
+    const [credits] = await db.select().from(userCredits).where(eq(userCredits.userId, userId));
+    return credits || undefined;
+  }
+
+  async createUserCredits(creditsData: InsertUserCredits): Promise<UserCredits> {
+    const [credits] = await db.insert(userCredits).values(creditsData).returning();
+    return credits;
+  }
+
+  async updateUserCredits(userId: string, updates: Partial<UserCredits>): Promise<UserCredits | undefined> {
+    const updateData: any = { ...updates, updatedAt: new Date() };
+    
+    const [credits] = await db
+      .update(userCredits)
+      .set(updateData)
+      .where(eq(userCredits.userId, userId))
+      .returning();
+    return credits || undefined;
+  }
+
+  async incrementImageGenerationCount(userId: string): Promise<UserCredits | undefined> {
+    try {
+      // Get or create user credits
+      let credits = await this.getUserCredits(userId);
+      if (!credits) {
+        credits = await this.createUserCredits({ userId, tier: "free" });
+      }
+
+      const [updated] = await db
+        .update(userCredits)
+        .set({
+          imageGenerationsCount: sql`${userCredits.imageGenerationsCount} + 1`,
+          updatedAt: new Date()
+        })
+        .where(eq(userCredits.userId, userId))
+        .returning();
+      return updated || undefined;
+    } catch (error) {
+      console.error("Error incrementing generation count:", error);
+      return undefined;
+    }
   }
 }
 
