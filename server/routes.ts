@@ -1,8 +1,9 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBountySchema, insertParticipantSchema } from "@shared/schema";
+import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema } from "@shared/schema";
 import { z } from "zod";
+import { generateImage } from "./services/huggingface";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -197,6 +198,125 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(bounties);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch cards" });
+    }
+  });
+
+  // VYNA AD CREATOR - STUDIO ROUTES
+
+  // Generate image
+  app.post("/api/studio/generate", async (req, res) => {
+    try {
+      const { prompt, negativePrompt, model = "stabilityai/stable-diffusion-xl-base-1.0" } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ message: "Prompt is required" });
+      }
+
+      // For now, use a hardcoded userId (will be replaced with auth in future)
+      const userId = "demo-user";
+
+      // Check rate limiting for free tier
+      const credits = await storage.getUserCredits(userId);
+      if (!credits) {
+        await storage.createUserCredits({ userId, tier: "free" });
+      }
+
+      // Create project record
+      const project = await storage.createImageProject({
+        userId,
+        prompt,
+        negativePrompt: negativePrompt || null,
+        model,
+      });
+
+      // Start async image generation
+      generateImage(prompt, negativePrompt, model, project.id)
+        .then(async (imageUrl) => {
+          await storage.updateImageProject(project.id, {
+            status: "completed",
+            imageUrl,
+            completedAt: new Date(),
+          });
+          await storage.incrementImageGenerationCount(userId);
+        })
+        .catch(async (error) => {
+          console.error("Image generation error:", error);
+          await storage.updateImageProject(project.id, {
+            status: "failed",
+            errorMessage: error.message,
+          });
+        });
+
+      res.status(201).json(project);
+    } catch (error) {
+      console.error("Generate image error:", error);
+      res.status(500).json({ message: "Failed to start image generation" });
+    }
+  });
+
+  // Get user's image projects
+  app.get("/api/studio/projects", async (req, res) => {
+    try {
+      const userId = "demo-user"; // Hardcoded for now
+      const projects = await storage.getUserImageProjects(userId);
+      res.json(projects);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch projects" });
+    }
+  });
+
+  // Get single project
+  app.get("/api/studio/projects/:id", async (req, res) => {
+    try {
+      const project = await storage.getImageProject(req.params.id);
+      if (!project) {
+        return res.status(404).json({ message: "Project not found" });
+      }
+      res.json(project);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch project" });
+    }
+  });
+
+  // Delete project
+  app.delete("/api/studio/projects/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteImageProject(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Project not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete project" });
+    }
+  });
+
+  // Toggle favorite
+  app.patch("/api/studio/projects/:id/favorite", async (req, res) => {
+    try {
+      const project = await storage.toggleImageFavorite(req.params.id);
+      if (!project) {
+        return res.status(404).json({ message: "Project not found" });
+      }
+      res.json(project);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to toggle favorite" });
+    }
+  });
+
+  // Get user credits
+  app.get("/api/studio/credits", async (req, res) => {
+    try {
+      const userId = "demo-user"; // Hardcoded for now
+      let credits = await storage.getUserCredits(userId);
+      
+      if (!credits) {
+        credits = await storage.createUserCredits({ userId, tier: "free" });
+      }
+      
+      res.json(credits);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch credits" });
     }
   });
 
