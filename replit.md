@@ -6,13 +6,21 @@ Vyna is a full-stack social media feed application designed to help brands enhan
 
 ## Recent Changes
 
+**October 21, 2025 - Studio Embedded Integration**
+- ✅ Restructured studio as an embedded feature within bounty participation flow
+- ✅ Created reusable StudioWidget component for flexible embedding
+- ✅ Integrated studio into fullscreen bounty card's "Studio" tab
+- ✅ Removed studio from main navigation (now accessed via bounty interface)
+- ✅ Added "Open in new window" option for expanded studio experience
+- ✅ Maintained standalone `/studio` route for external window functionality
+- Status: **LIVE** - Studio now embedded within app workflow
+
 **October 21, 2025 - Vyna Ad Creator Sprint 1 MVP Completed**
 - ✅ Implemented AI image generation studio at `/studio` route
 - ✅ Integrated Hugging Face API for free AI image generation (Stable Diffusion XL, FLUX.1-schnell)
 - ✅ Built complete database schema: `imageProjects`, `videoProjects`, `userCredits` tables
 - ✅ Created Studio UI with glass morphism design, prompt editor, model selector, and generation history
 - ✅ Implemented rate limiting (100 images free tier) and usage tracking
-- ✅ Added Studio navigation link to main app header
 - ✅ Tested and verified end-to-end image generation flow
 - Status: **LIVE** - Image generation fully functional with HF_TOKEN configured
 
