@@ -7,12 +7,15 @@ import {
   type InsertLeaderboard,
   type ImageProject,
   type InsertImageProject,
+  type VideoProject,
+  type InsertVideoProject,
   type UserCredits,
   type InsertUserCredits,
   bounties,
   participants,
   leaderboard,
   imageProjects,
+  videoProjects,
   userCredits
 } from "@shared/schema";
 import { db } from "./db";
@@ -46,11 +49,20 @@ export interface IStorage {
   deleteImageProject(id: string): Promise<boolean>;
   toggleImageFavorite(id: string): Promise<ImageProject | undefined>;
   
+  // Video Project operations
+  createVideoProject(projectData: InsertVideoProject): Promise<VideoProject>;
+  getVideoProject(id: string): Promise<VideoProject | undefined>;
+  getUserVideoProjects(userId: string): Promise<VideoProject[]>;
+  updateVideoProject(id: string, updates: Partial<VideoProject>): Promise<VideoProject | undefined>;
+  deleteVideoProject(id: string): Promise<boolean>;
+  toggleVideoFavorite(id: string): Promise<VideoProject | undefined>;
+  
   // User Credits operations
   getUserCredits(userId: string): Promise<UserCredits | undefined>;
   createUserCredits(creditsData: InsertUserCredits): Promise<UserCredits>;
   updateUserCredits(userId: string, updates: Partial<UserCredits>): Promise<UserCredits | undefined>;
   incrementImageGenerationCount(userId: string): Promise<UserCredits | undefined>;
+  incrementVideoGenerationCount(userId: string): Promise<UserCredits | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -349,6 +361,56 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  // Video Project operations
+  async createVideoProject(projectData: InsertVideoProject): Promise<VideoProject> {
+    const [project] = await db.insert(videoProjects).values(projectData).returning();
+    return project;
+  }
+
+  async getVideoProject(id: string): Promise<VideoProject | undefined> {
+    const [project] = await db.select().from(videoProjects).where(eq(videoProjects.id, id));
+    return project || undefined;
+  }
+
+  async getUserVideoProjects(userId: string): Promise<VideoProject[]> {
+    return await db
+      .select()
+      .from(videoProjects)
+      .where(eq(videoProjects.userId, userId))
+      .orderBy(desc(videoProjects.createdAt));
+  }
+
+  async updateVideoProject(id: string, updates: Partial<VideoProject>): Promise<VideoProject | undefined> {
+    const [project] = await db
+      .update(videoProjects)
+      .set(updates)
+      .where(eq(videoProjects.id, id))
+      .returning();
+    return project || undefined;
+  }
+
+  async deleteVideoProject(id: string): Promise<boolean> {
+    const result = await db.delete(videoProjects).where(eq(videoProjects.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async toggleVideoFavorite(id: string): Promise<VideoProject | undefined> {
+    try {
+      const project = await this.getVideoProject(id);
+      if (!project) return undefined;
+
+      const [updated] = await db
+        .update(videoProjects)
+        .set({ isFavorite: project.isFavorite === 1 ? 0 : 1 })
+        .where(eq(videoProjects.id, id))
+        .returning();
+      return updated || undefined;
+    } catch (error) {
+      console.error("Error toggling favorite:", error);
+      return undefined;
+    }
+  }
+
   // User Credits operations
   async getUserCredits(userId: string): Promise<UserCredits | undefined> {
     const [credits] = await db.select().from(userCredits).where(eq(userCredits.userId, userId));
@@ -390,6 +452,29 @@ export class DatabaseStorage implements IStorage {
       return updated || undefined;
     } catch (error) {
       console.error("Error incrementing generation count:", error);
+      return undefined;
+    }
+  }
+
+  async incrementVideoGenerationCount(userId: string): Promise<UserCredits | undefined> {
+    try {
+      // Get or create user credits
+      let credits = await this.getUserCredits(userId);
+      if (!credits) {
+        credits = await this.createUserCredits({ userId, tier: "free" });
+      }
+
+      const [updated] = await db
+        .update(userCredits)
+        .set({
+          videoGenerationsCount: sql`${userCredits.videoGenerationsCount} + 1`,
+          updatedAt: new Date()
+        })
+        .where(eq(userCredits.userId, userId))
+        .returning();
+      return updated || undefined;
+    } catch (error) {
+      console.error("Error incrementing video generation count:", error);
       return undefined;
     }
   }
