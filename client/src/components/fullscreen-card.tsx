@@ -2,8 +2,11 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { ArrowLeft, Bookmark, Share2, Trophy, Users, Calendar, DollarSign, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Bounty } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
+import type { Bounty, LeaderboardEntry, Participant } from "@shared/schema";
 import StudioWidget from "@/components/studio-widget";
+
+type LeaderboardWithParticipant = LeaderboardEntry & { participant: Participant };
 
 // Helper functions for video URL parsing
 const getYouTubeVideoId = (url: string): string => {
@@ -26,6 +29,12 @@ interface FullscreenCardProps {
 export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps) {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [activeTab, setActiveTab] = useState<'join' | 'studio' | 'leaderboard'>('join');
+
+  // Fetch leaderboard with participant details
+  const { data: leaderboardData = [], isLoading: leaderboardLoading } = useQuery<LeaderboardWithParticipant[]>({
+    queryKey: [`/api/bounties/${bounty.id}/leaderboard?includeParticipants=true`],
+    refetchInterval: 10000, // Refresh every 10 seconds for real-time updates
+  });
 
   const handleOpenStudioExternal = () => {
     window.open('/studio', '_blank', 'noopener,noreferrer');
@@ -333,92 +342,68 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                 <div className="flex items-center justify-between mb-8">
                   <h3 className="text-2xl font-bold text-foreground">Leaderboard</h3>
                   <div className="text-sm text-muted-foreground font-medium">
-                    <span className="tabular-nums">{bounty.currentParticipants}</span> participants
+                    <span className="tabular-nums">{leaderboardData.length}</span> {leaderboardData.length === 1 ? 'participant' : 'participants'}
                   </div>
                 </div>
                 
-                <div className="space-y-4">
-                  {/* Top 3 with glass effects */}
-                  <div className="glass rounded-lg p-5 border border-yellow-500/30 bg-gradient-to-r from-yellow-500/10 to-transparent shadow-md">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 gradient-accent rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
-                          1
-                        </div>
-                        <div>
-                          <p className="font-semibold text-foreground">@topperformer</p>
-                          <p className="text-sm text-muted-foreground"><span className="tabular-nums">150</span> actions completed</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-foreground text-lg tabular-nums">1,500 pts</p>
-                        <p className="text-sm text-primary font-semibold">Leading</p>
-                      </div>
-                    </div>
+                {leaderboardLoading ? (
+                  <div className="text-center py-12">
+                    <div className="w-16 h-16 mx-auto mb-4 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+                    <p className="text-muted-foreground">Loading leaderboard...</p>
                   </div>
-                  
-                  <div className="glass rounded-lg p-5 border border-border shadow-sm">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-bold text-lg">
-                          2
-                        </div>
-                        <div>
-                          <p className="font-semibold text-foreground">@runner_up</p>
-                          <p className="text-sm text-muted-foreground"><span className="tabular-nums">120</span> actions completed</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-foreground text-lg tabular-nums">1,200 pts</p>
-                        <p className="text-sm text-muted-foreground tabular-nums">-300 pts</p>
-                      </div>
-                    </div>
+                ) : leaderboardData.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Trophy className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+                    <p className="text-muted-foreground text-lg">No participants yet. Be the first to join!</p>
                   </div>
-                  
-                  <div className="glass rounded-lg p-5 border border-border shadow-sm">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-bold text-lg">
-                          3
-                        </div>
-                        <div>
-                          <p className="font-semibold text-foreground">@third_place</p>
-                          <p className="text-sm text-muted-foreground"><span className="tabular-nums">95</span> actions completed</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-foreground text-lg tabular-nums">950 pts</p>
-                        <p className="text-sm text-muted-foreground tabular-nums">-550 pts</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Others */}
-                  <div className="pt-4">
-                    <div className="space-y-3">
-                      {[
-                        { rank: 4, username: '@challenger', points: 720, actions: 72 },
-                        { rank: 5, username: '@grinder', points: 680, actions: 68 },
-                        { rank: 6, username: '@newbie', points: 450, actions: 45 }
-                      ].map((participant) => (
-                        <div key={participant.rank} className="flex items-center justify-between p-4 glass rounded-lg border border-border/50">
-                          <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-semibold">
-                              {participant.rank}
+                ) : (
+                  <div className="space-y-4">
+                    {leaderboardData.map((entry, index) => {
+                      const rank = index + 1;
+                      const isTopThree = rank <= 3;
+                      const isFirst = rank === 1;
+                      const leadingScore = leaderboardData[0]?.currentScore || 0;
+                      const scoreDiff = leadingScore - entry.currentScore;
+                      
+                      return (
+                        <div 
+                          key={entry.id} 
+                          className={`glass rounded-lg p-5 border shadow-md ${
+                            isFirst 
+                              ? 'border-yellow-500/30 bg-gradient-to-r from-yellow-500/10 to-transparent' 
+                              : 'border-border shadow-sm'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                              <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shadow-md ${
+                                isFirst 
+                                  ? 'gradient-accent text-white' 
+                                  : 'bg-muted text-muted-foreground'
+                              }`}>
+                                {rank}
+                              </div>
+                              <div>
+                                <p className="font-semibold text-foreground">{entry.participant.username}</p>
+                                <p className="text-sm text-muted-foreground">
+                                  <span className="tabular-nums">{entry.actionsCompleted}</span> {entry.actionsCompleted === 1 ? 'action' : 'actions'} completed
+                                </p>
+                              </div>
                             </div>
-                            <div>
-                              <p className="font-medium text-foreground">{participant.username}</p>
-                              <p className="text-sm text-muted-foreground tabular-nums">{participant.actions} actions</p>
+                            <div className="text-right">
+                              <p className="font-bold text-foreground text-lg tabular-nums">{entry.currentScore} pts</p>
+                              {isFirst ? (
+                                <p className="text-sm text-primary font-semibold">Leading</p>
+                              ) : scoreDiff > 0 ? (
+                                <p className="text-sm text-muted-foreground tabular-nums">-{scoreDiff} pts</p>
+                              ) : null}
                             </div>
                           </div>
-                          <div className="text-right">
-                            <p className="font-semibold text-foreground tabular-nums">{participant.points} pts</p>
-                          </div>
                         </div>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>

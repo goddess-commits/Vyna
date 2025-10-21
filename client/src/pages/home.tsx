@@ -3,6 +3,7 @@ import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, Use
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useBounties } from "@/hooks/use-bounties";
+import { useStats, useTopCreators } from "@/hooks/use-stats";
 import { useTheme } from "@/components/theme-provider";
 import { Link } from "wouter";
 import FeedCard from "@/components/feed-card";
@@ -15,6 +16,31 @@ import vynaLogo from "@assets/Vyna.live Logomark (Colourk) 1_1760739666692.png";
 
 type ViewMode = 'landscape' | 'vertical';
 
+// Helper function to format numbers into human-readable format
+const formatNumber = (num: number): string => {
+  if (num >= 1000000) {
+    return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  }
+  if (num >= 1000) {
+    return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  }
+  return num.toString();
+};
+
+// Helper function to format currency
+const formatCurrency = (amount: string): string => {
+  const num = parseFloat(amount);
+  if (isNaN(num) || num === 0) return '$0';
+  
+  if (num >= 1000000) {
+    return '$' + (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  }
+  if (num >= 1000) {
+    return '$' + (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  }
+  return '$' + num.toFixed(0);
+};
+
 export default function Home() {
   const [selectedBounty, setSelectedBounty] = useState<Bounty | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -25,6 +51,8 @@ export default function Home() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const { data: bounties, isLoading } = useBounties();
+  const { data: stats } = useStats();
+  const { data: topCreators = [] } = useTopCreators(3);
   const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
@@ -416,10 +444,30 @@ export default function Home() {
             {/* Stats Dashboard */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
               {[
-                { icon: Trophy, label: "Total Rewards", value: "$2.4M", change: "+24%", color: "violet" },
-                { icon: User, label: "Active Creators", value: "12.5K", change: "+18%", color: "cyan" },
-                { icon: TrendingUp, label: "Campaigns", value: "847", change: "+32%", color: "pink" },
-                { icon: Eye, label: "Total Views", value: "124M", change: "+45%", color: "purple" },
+                { 
+                  icon: Trophy, 
+                  label: "Total Rewards", 
+                  value: stats ? formatCurrency(stats.totalRewards) : "$0", 
+                  color: "violet" 
+                },
+                { 
+                  icon: User, 
+                  label: "Active Creators", 
+                  value: stats ? formatNumber(stats.activeCreators) : "0", 
+                  color: "cyan" 
+                },
+                { 
+                  icon: TrendingUp, 
+                  label: "Campaigns", 
+                  value: stats ? stats.totalCampaigns.toString() : "0", 
+                  color: "pink" 
+                },
+                { 
+                  icon: Eye, 
+                  label: "Total Views", 
+                  value: stats ? formatNumber(stats.totalViews) : "0", 
+                  color: "purple" 
+                },
               ].map((stat, index) => (
                 <div
                   key={index}
@@ -437,8 +485,7 @@ export default function Home() {
                       </div>
                       
                       <div className="text-sm text-muted-foreground mb-1 font-medium">{stat.label}</div>
-                      <div className="text-2xl font-bold text-foreground mb-1">{stat.value}</div>
-                      <div className="text-xs text-emerald-400 dark:text-emerald-400 font-mono font-semibold">{stat.change}</div>
+                      <div className="text-2xl font-bold text-foreground">{stat.value}</div>
                     </div>
                   </div>
                 </div>
@@ -531,7 +578,7 @@ export default function Home() {
                         </div>
                         <div className="text-center p-2 rounded-lg backdrop-blur-lg bg-white/30 dark:bg-slate-800/10 border border-slate-200/50 dark:border-white/20">
                           <div className="text-xs text-muted-foreground">Views</div>
-                          <div className="text-sm font-bold text-foreground">2.4M</div>
+                          <div className="text-sm font-bold text-foreground">{formatNumber(bounty.views || 0)}</div>
                         </div>
                       </div>
 
@@ -558,62 +605,68 @@ export default function Home() {
                   Top Creators
                 </span>
               </h2>
-              <p className="text-muted-foreground mb-12">This month's highest earners</p>
+              <p className="text-muted-foreground mb-12">Platform's highest earners</p>
 
-              <div className="max-w-4xl mx-auto space-y-4">
-                {[
-                  { rank: 1, name: "Sarah Chen", earnings: "$42,500", bounties: 28, engagement: "98%" },
-                  { rank: 2, name: "Marcus Rodriguez", earnings: "$38,200", bounties: 24, engagement: "96%" },
-                  { rank: 3, name: "Aisha Patel", earnings: "$35,800", bounties: 22, engagement: "95%" }
-                ].map((creator, index) => (
-                  <div
-                    key={creator.rank}
-                    className="group relative"
-                    data-testid={`creator-rank-${creator.rank}`}
-                  >
-                    <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-white/30 dark:bg-slate-900/10 border-2 border-slate-200/60 dark:border-white/20 group-hover:border-violet-400/80 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/50">
-                      {/* Frosted glass overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-white/40 dark:from-white/5 via-transparent to-transparent rounded-2xl pointer-events-none" />
-                      
-                      {/* Rank Badge */}
-                      <div className="absolute -left-3 top-1/2 -translate-y-1/2 z-10">
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shadow-xl ${
-                          creator.rank === 1 ? 'bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-yellow-500/50' :
-                          creator.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-900 shadow-slate-400/50' :
-                          'bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-orange-500/50'
-                        }`}>
-                          {creator.rank === 1 ? <Crown className="w-6 h-6" /> : creator.rank}
+              {topCreators.length === 0 ? (
+                <div className="max-w-4xl mx-auto p-12 rounded-2xl backdrop-blur-xl bg-white/20 dark:bg-slate-900/10 border-2 border-slate-200/40 dark:border-white/10">
+                  <Trophy className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+                  <p className="text-muted-foreground text-lg">No creators yet. Be the first to join a bounty!</p>
+                </div>
+              ) : (
+                <div className="max-w-4xl mx-auto space-y-4">
+                  {topCreators.map((creator, index) => {
+                    const rank = index + 1;
+                    return (
+                      <div
+                        key={creator.participantId}
+                        className="group relative"
+                        data-testid={`creator-rank-${rank}`}
+                      >
+                        <div className="relative p-6 rounded-2xl backdrop-blur-xl bg-white/30 dark:bg-slate-900/10 border-2 border-slate-200/60 dark:border-white/20 group-hover:border-violet-400/80 transition-all duration-300 shadow-2xl group-hover:shadow-violet-500/50">
+                          {/* Frosted glass overlay */}
+                          <div className="absolute inset-0 bg-gradient-to-br from-white/40 dark:from-white/5 via-transparent to-transparent rounded-2xl pointer-events-none" />
+                          
+                          {/* Rank Badge */}
+                          <div className="absolute -left-3 top-1/2 -translate-y-1/2 z-10">
+                            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shadow-xl ${
+                              rank === 1 ? 'bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-yellow-500/50' :
+                              rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-900 shadow-slate-400/50' :
+                              'bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-orange-500/50'
+                            }`}>
+                              {rank === 1 ? <Crown className="w-6 h-6" /> : rank}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between pl-8">
+                            <div className="flex items-center gap-4">
+                              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
+                                {creator.username.charAt(0).toUpperCase()}
+                              </div>
+                              <div>
+                                <h3 className="text-lg font-bold text-foreground group-hover:text-violet-400 transition-colors">
+                                  {creator.username}
+                                </h3>
+                                <p className="text-sm text-muted-foreground">{creator.bountiesCompleted} {creator.bountiesCompleted === 1 ? 'bounty' : 'bounties'} completed</p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-6">
+                              <div className="text-right">
+                                <div className="text-sm text-muted-foreground">Earnings</div>
+                                <div className="text-xl font-bold text-emerald-400 dark:text-emerald-400">{formatCurrency(creator.totalEarnings)}</div>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-sm text-muted-foreground">Score</div>
+                                <div className="text-xl font-bold text-violet-400 dark:text-violet-400">{formatNumber(creator.totalScore)}</div>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </div>
-
-                      <div className="flex items-center justify-between pl-8">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
-                            {creator.name.charAt(0)}
-                          </div>
-                          <div>
-                            <h3 className="text-lg font-bold text-foreground group-hover:text-violet-400 transition-colors">
-                              {creator.name}
-                            </h3>
-                            <p className="text-sm text-muted-foreground">{creator.bounties} bounties completed</p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-6">
-                          <div className="text-right">
-                            <div className="text-sm text-muted-foreground">Earnings</div>
-                            <div className="text-xl font-bold text-emerald-400 dark:text-emerald-400">{creator.earnings}</div>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-sm text-muted-foreground">Engagement</div>
-                            <div className="text-xl font-bold text-violet-400 dark:text-violet-400">{creator.engagement}</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* CTA Section */}
