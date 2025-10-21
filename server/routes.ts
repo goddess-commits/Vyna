@@ -216,9 +216,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = "demo-user";
 
       // Check rate limiting for free tier
-      const credits = await storage.getUserCredits(userId);
+      let credits = await storage.getUserCredits(userId);
       if (!credits) {
-        await storage.createUserCredits({ userId, tier: "free" });
+        credits = await storage.createUserCredits({ userId, tier: "free" });
+      }
+
+      // Enforce free tier rate limits (100 images max for demo/testing)
+      const FREE_TIER_LIMIT = 100;
+      if (credits.tier === "free" && credits.imageGenerationsCount >= FREE_TIER_LIMIT) {
+        return res.status(429).json({ 
+          message: `Free tier limit reached (${FREE_TIER_LIMIT} images). Upgrade to continue generating images.` 
+        });
       }
 
       // Create project record

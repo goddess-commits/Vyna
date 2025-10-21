@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star, DollarSign, Heart, Share2, ChevronRight } from "lucide-react";
+import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star, DollarSign, Heart, Share2, ChevronRight, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useBounties } from "@/hooks/use-bounties";
@@ -249,6 +249,20 @@ export default function Home() {
 
           {/* Actions */}
           <div className="flex items-center gap-3">
+            {/* AI Studio Link */}
+            <Link href="/studio">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="gap-2 text-muted-foreground hover:text-foreground transition-all duration-200"
+                aria-label="Open AI Studio"
+                data-testid="button-studio-link"
+              >
+                <Wand2 className="h-4 w-4" />
+                <span className="hidden sm:inline">Studio</span>
+              </Button>
+            </Link>
+
             {/* Theme Toggle */}
             <Button
               onClick={toggleTheme}
