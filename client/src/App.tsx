@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import Home from "@/pages/home";
+import Studio from "@/pages/studio";
 import BiotechDemo from "@/pages/biotech-demo";
 import VynaConceptDemo from "@/pages/vyna-concept-demo";
 import NotFound from "@/pages/not-found";
@@ -13,6 +14,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/studio" component={Studio} />
       <Route path="/demo/biotech" component={BiotechDemo} />
       <Route path="/demo/vyna-concept" component={VynaConceptDemo} />
       <Route component={NotFound} />
