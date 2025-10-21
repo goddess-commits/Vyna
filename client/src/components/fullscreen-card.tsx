@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { ArrowLeft, Bookmark, Share2, Trophy, Users, Calendar, DollarSign, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Bounty } from "@shared/schema";
+import StudioWidget from "@/components/studio-widget";
 
 // Helper functions for video URL parsing
 const getYouTubeVideoId = (url: string): string => {
@@ -25,6 +26,10 @@ interface FullscreenCardProps {
 export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps) {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [activeTab, setActiveTab] = useState<'join' | 'studio' | 'leaderboard'>('join');
+
+  const handleOpenStudioExternal = () => {
+    window.open('/studio', '_blank', 'noopener,noreferrer');
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -319,13 +324,7 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
 
             {activeTab === 'studio' && (
               <div>
-                <div className="text-center py-16">
-                  <div className="w-20 h-20 glass gradient-accent rounded-full flex items-center justify-center mx-auto mb-6 border border-primary/20 shadow-lg">
-                    <Play className="h-10 w-10 text-white" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-foreground mb-3">Studio</h3>
-                  <p className="text-muted-foreground">Studio content coming soon...</p>
-                </div>
+                <StudioWidget embedded={true} onOpenExternal={handleOpenStudioExternal} />
               </div>
             )}
 
