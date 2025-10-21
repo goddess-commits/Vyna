@@ -1,9 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema } from "@shared/schema";
+import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, insertVideoProjectSchema } from "@shared/schema";
 import { z } from "zod";
 import { generateImage } from "./services/huggingface";
+import { generateVideo, getVideoStatus, getStockReplicas } from "./services/tavus";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -325,6 +326,160 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(credits);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch credits" });
+    }
+  });
+
+  // VIDEO GENERATION ROUTES
+
+  // Get stock replicas/avatars
+  app.get("/api/studio/replicas", async (req, res) => {
+    try {
+      const replicas = await getStockReplicas();
+      res.json(replicas);
+    } catch (error) {
+      console.error("Get replicas error:", error);
+      res.status(500).json({ message: "Failed to fetch avatars" });
+    }
+  });
+
+  // Generate video
+  app.post("/api/studio/video/generate", async (req, res) => {
+    try {
+      const { replicaId, script, videoName } = req.body;
+      
+      if (!replicaId || !script) {
+        return res.status(400).json({ message: "Replica ID and script are required" });
+      }
+
+      const userId = "demo-user";
+
+      // Check rate limiting for free tier
+      let credits = await storage.getUserCredits(userId);
+      if (!credits) {
+        credits = await storage.createUserCredits({ userId, tier: "free" });
+      }
+
+      // Enforce free tier rate limits (5 minutes = 300 seconds of video for free tier)
+      const FREE_TIER_VIDEO_LIMIT_SECONDS = 300;
+      if (credits.tier === "free" && credits.videoGenerationsCount >= FREE_TIER_VIDEO_LIMIT_SECONDS) {
+        return res.status(429).json({ 
+          message: `Free tier limit reached (${FREE_TIER_VIDEO_LIMIT_SECONDS} seconds). Upgrade to continue generating videos.` 
+        });
+      }
+
+      // Create video project record
+      const project = await storage.createVideoProject({
+        userId,
+        prompt: script,
+        negativePrompt: null,
+        model: "tavus",
+        duration: Math.min(Math.ceil(script.length / 10), 60), // Estimate duration: ~10 chars per second, max 60s
+        resolution: "720p",
+        withAudio: 1,
+      });
+
+      // Start async video generation
+      generateVideo(replicaId, script, videoName || `Vyna Video ${project.id}`, project.id)
+        .then(async (videoData: any) => {
+          // Save Tavus video ID for polling
+          await storage.updateVideoProject(project.id, {
+            status: "processing",
+            videoUrl: videoData.video_id, // Store video_id temporarily
+          });
+        })
+        .catch(async (error: any) => {
+          console.error("Video generation error:", error);
+          await storage.updateVideoProject(project.id, {
+            status: "failed",
+            errorMessage: error.message,
+          });
+        });
+
+      res.status(201).json(project);
+    } catch (error) {
+      console.error("Generate video error:", error);
+      res.status(500).json({ message: "Failed to start video generation" });
+    }
+  });
+
+  // Get user's video projects
+  app.get("/api/studio/video/projects", async (req, res) => {
+    try {
+      const userId = "demo-user";
+      const projects = await storage.getUserVideoProjects(userId);
+      res.json(projects);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch video projects" });
+    }
+  });
+
+  // Poll video status (check with Tavus and update project)
+  app.get("/api/studio/video/projects/:id/status", async (req, res) => {
+    try {
+      const project = await storage.getVideoProject(req.params.id);
+      if (!project) {
+        return res.status(404).json({ message: "Video project not found" });
+      }
+
+      // If already completed or failed, return as is
+      if (project.status === "completed" || project.status === "failed") {
+        return res.json(project);
+      }
+
+      // If processing, check Tavus status
+      if (project.videoUrl && project.status === "processing") {
+        try {
+          const tavusVideo = await getVideoStatus(project.videoUrl);
+          
+          if (tavusVideo.status === "completed" && tavusVideo.download_url) {
+            const updated = await storage.updateVideoProject(project.id, {
+              status: "completed",
+              videoUrl: tavusVideo.download_url,
+              completedAt: new Date(),
+            });
+            await storage.incrementVideoGenerationCount(project.userId);
+            return res.json(updated);
+          } else if (tavusVideo.status === "failed") {
+            const updated = await storage.updateVideoProject(project.id, {
+              status: "failed",
+              errorMessage: "Video generation failed",
+            });
+            return res.json(updated);
+          }
+        } catch (error) {
+          console.error("Error checking Tavus status:", error);
+        }
+      }
+
+      res.json(project);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to check video status" });
+    }
+  });
+
+  // Delete video project
+  app.delete("/api/studio/video/projects/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteVideoProject(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Video project not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete video project" });
+    }
+  });
+
+  // Toggle video favorite
+  app.patch("/api/studio/video/projects/:id/favorite", async (req, res) => {
+    try {
+      const project = await storage.toggleVideoFavorite(req.params.id);
+      if (!project) {
+        return res.status(404).json({ message: "Video project not found" });
+      }
+      res.json(project);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to toggle favorite" });
     }
   });
 
