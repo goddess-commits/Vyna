@@ -7,6 +7,9 @@ import { z } from "zod";
 // Enums
 export const bountyStatusEnum = pgEnum("bounty_status", ["active", "completed", "expired"]);
 export const participantStatusEnum = pgEnum("participant_status", ["active", "completed", "disqualified"]);
+export const projectStatusEnum = pgEnum("project_status", ["pending", "processing", "completed", "failed"]);
+export const projectTypeEnum = pgEnum("project_type", ["image", "video"]);
+export const userTierEnum = pgEnum("user_tier", ["free", "starter", "creator", "pro", "enterprise"]);
 
 // Bounties Table
 export const bounties = pgTable("bounties", {
@@ -138,3 +141,84 @@ export const insertCardSchema = createInsertSchema(cards).pick({
 
 export type InsertCard = z.infer<typeof insertCardSchema>;
 export type Card = typeof cards.$inferSelect;
+
+// User Credits Table
+export const userCredits = pgTable("user_credits", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: text("user_id").notNull().unique(), // For future auth integration
+  tier: userTierEnum("tier").notNull().default("free"),
+  imageCredits: integer("image_credits").notNull().default(0),
+  videoCredits: integer("video_credits").notNull().default(0), // in seconds
+  imageGenerationsCount: integer("image_generations_count").notNull().default(0),
+  videoGenerationsCount: integer("video_generations_count").notNull().default(0),
+  lastResetAt: timestamp("last_reset_at").notNull().default(sql`now()`),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+  updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
+});
+
+// Image Projects Table
+export const imageProjects = pgTable("image_projects", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: text("user_id").notNull(), // For future auth integration
+  prompt: text("prompt").notNull(),
+  negativePrompt: text("negative_prompt"),
+  model: text("model").notNull(), // e.g., "stabilityai/stable-diffusion-xl-base-1.0"
+  status: projectStatusEnum("status").notNull().default("pending"),
+  imageUrl: text("image_url"),
+  errorMessage: text("error_message"),
+  isFavorite: integer("is_favorite").notNull().default(0), // 0 = false, 1 = true
+  cost: decimal("cost", { precision: 10, scale: 4 }).notNull().default("0"), // $0 for free tier
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+  completedAt: timestamp("completed_at"),
+});
+
+// Video Projects Table (for Sprint 2)
+export const videoProjects = pgTable("video_projects", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: text("user_id").notNull(),
+  prompt: text("prompt").notNull(),
+  negativePrompt: text("negative_prompt"),
+  model: text("model").notNull(), // e.g., "tavus", "veo-3-fast"
+  duration: integer("duration").notNull().default(5), // in seconds
+  resolution: text("resolution").notNull().default("720p"),
+  withAudio: integer("with_audio").notNull().default(0),
+  status: projectStatusEnum("status").notNull().default("pending"),
+  videoUrl: text("video_url"),
+  thumbnailUrl: text("thumbnail_url"),
+  errorMessage: text("error_message"),
+  isFavorite: integer("is_favorite").notNull().default(0),
+  cost: decimal("cost", { precision: 10, scale: 4 }).notNull().default("0"),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+  completedAt: timestamp("completed_at"),
+});
+
+// Insert Schemas
+export const insertUserCreditsSchema = createInsertSchema(userCredits).pick({
+  userId: true,
+  tier: true,
+});
+
+export const insertImageProjectSchema = createInsertSchema(imageProjects).pick({
+  userId: true,
+  prompt: true,
+  negativePrompt: true,
+  model: true,
+});
+
+export const insertVideoProjectSchema = createInsertSchema(videoProjects).pick({
+  userId: true,
+  prompt: true,
+  negativePrompt: true,
+  model: true,
+  duration: true,
+  resolution: true,
+  withAudio: true,
+});
+
+// Types
+export type InsertUserCredits = z.infer<typeof insertUserCreditsSchema>;
+export type UserCredits = typeof userCredits.$inferSelect;
+export type InsertImageProject = z.infer<typeof insertImageProjectSchema>;
+export type ImageProject = typeof imageProjects.$inferSelect;
+export type InsertVideoProject = z.infer<typeof insertVideoProjectSchema>;
+export type VideoProject = typeof videoProjects.$inferSelect;
