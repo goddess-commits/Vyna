@@ -5,6 +5,7 @@ import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, 
 import { z } from "zod";
 import { generateImage } from "./services/huggingface";
 import { generateVideo, getVideoStatus, getStockReplicas } from "./services/tavus";
+import { requireApiKey, aiGenerationLimiter, sanitizeError } from "./middleware/security";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -46,18 +47,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create new bounty
-  app.post("/api/bounties", async (req, res) => {
+  // Create new bounty (protected endpoint)
+  app.post("/api/bounties", requireApiKey, async (req, res) => {
     try {
-      console.log("Received bounty data:", JSON.stringify(req.body, null, 2));
       const validatedData = insertBountySchema.parse(req.body);
-      console.log("Validated bounty data:", JSON.stringify(validatedData, null, 2));
       const bounty = await storage.createBounty(validatedData as any);
       res.status(201).json(bounty);
     } catch (error) {
-      console.error("Bounty creation error:", error);
       if (error instanceof z.ZodError) {
-        console.error("Detailed Zod validation errors:", JSON.stringify(error.errors, null, 2));
         return res.status(400).json({ 
           message: "Invalid bounty data", 
           errors: error.errors.map(err => ({
@@ -67,12 +64,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }))
         });
       }
-      res.status(500).json({ message: "Failed to create bounty" });
+      res.status(500).json({ message: sanitizeError(error) });
     }
   });
 
-  // Update bounty
-  app.put("/api/bounties/:id", async (req, res) => {
+  // Update bounty (protected endpoint)
+  app.put("/api/bounties/:id", requireApiKey, async (req, res) => {
     try {
       const validatedData = insertBountySchema.partial().parse(req.body);
       const bounty = await storage.updateBounty(req.params.id, validatedData as any);
@@ -87,12 +84,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           errors: error.errors 
         });
       }
-      res.status(500).json({ message: "Failed to update bounty" });
+      res.status(500).json({ message: sanitizeError(error) });
     }
   });
 
-  // Delete bounty
-  app.delete("/api/bounties/:id", async (req, res) => {
+  // Delete bounty (protected endpoint)
+  app.delete("/api/bounties/:id", requireApiKey, async (req, res) => {
     try {
       const success = await storage.deleteBounty(req.params.id);
       if (!success) {
@@ -100,7 +97,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       res.status(204).send();
     } catch (error) {
-      res.status(500).json({ message: "Failed to delete bounty" });
+      res.status(500).json({ message: sanitizeError(error) });
     }
   });
 
@@ -109,17 +106,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Join a bounty
   app.post("/api/bounties/:id/join", async (req, res) => {
     try {
-      const { username, email } = req.body;
-      
-      if (!username || !email) {
-        return res.status(400).json({ message: "Username and email are required" });
-      }
-
-      const participantData = {
+      // Validate input using Zod schema
+      const participantData = insertParticipantSchema.parse({
         bountyId: req.params.id,
-        username,
-        email,
-      };
+        username: req.body.username,
+        email: req.body.email,
+      });
 
       const participant = await storage.joinBounty(participantData);
       
@@ -131,7 +123,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.status(201).json(participant);
     } catch (error) {
-      res.status(500).json({ message: "Failed to join bounty" });
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid participant data", 
+          errors: error.errors.map(err => ({
+            field: err.path.join('.'),
+            message: err.message,
+          }))
+        });
+      }
+      res.status(500).json({ message: sanitizeError(error) });
     }
   });
 
@@ -249,8 +250,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // VYNA AD CREATOR - STUDIO ROUTES
 
-  // Generate image
-  app.post("/api/studio/generate", async (req, res) => {
+  // Generate image (rate limited)
+  app.post("/api/studio/generate", aiGenerationLimiter, async (req, res) => {
     try {
       const { prompt, negativePrompt, model = "stabilityai/stable-diffusion-xl-base-1.0" } = req.body;
       
@@ -294,17 +295,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.incrementImageGenerationCount(userId);
         })
         .catch(async (error: any) => {
-          console.error("Image generation error:", error);
           await storage.updateImageProject(project.id, {
             status: "failed",
-            errorMessage: error.message,
+            errorMessage: error.message || "Image generation failed",
           });
         });
 
       res.status(201).json(project);
     } catch (error) {
-      console.error("Generate image error:", error);
-      res.status(500).json({ message: "Failed to start image generation" });
+      res.status(500).json({ message: sanitizeError(error) });
     }
   });
 
@@ -382,13 +381,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const replicas = await getStockReplicas();
       res.json(replicas);
     } catch (error) {
-      console.error("Get replicas error:", error);
-      res.status(500).json({ message: "Failed to fetch avatars" });
+      res.status(500).json({ message: sanitizeError(error) });
     }
   });
 
-  // Generate video
-  app.post("/api/studio/video/generate", async (req, res) => {
+  // Generate video (rate limited)
+  app.post("/api/studio/video/generate", aiGenerationLimiter, async (req, res) => {
     try {
       const { replicaId, script, videoName } = req.body;
       
@@ -433,17 +431,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         })
         .catch(async (error: any) => {
-          console.error("Video generation error:", error);
           await storage.updateVideoProject(project.id, {
             status: "failed",
-            errorMessage: error.message,
+            errorMessage: error.message || "Video generation failed",
           });
         });
 
       res.status(201).json(project);
     } catch (error) {
-      console.error("Generate video error:", error);
-      res.status(500).json({ message: "Failed to start video generation" });
+      res.status(500).json({ message: sanitizeError(error) });
     }
   });
 
@@ -492,7 +488,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return res.json(updated);
           }
         } catch (error) {
-          console.error("Error checking Tavus status:", error);
+          // Log error server-side only, don't expose to client
         }
       }
 
