@@ -22,6 +22,7 @@ export const bounties = pgTable("bounties", {
   expiryDate: timestamp("expiry_date").notNull(),
   maxParticipants: integer("max_participants"), // null means unlimited
   currentParticipants: integer("current_participants").notNull().default(0),
+  views: integer("views").notNull().default(0),
   status: bountyStatusEnum("status").notNull().default("active"),
   brandName: text("brand_name").notNull(),
   brandLogo: text("brand_logo"),

@@ -29,6 +29,7 @@ export interface IStorage {
   updateBounty(id: string, updates: Partial<InsertBounty>): Promise<Bounty | undefined>;
   deleteBounty(id: string): Promise<boolean>;
   deleteExpiredBounties(): Promise<number>;
+  incrementBountyViews(id: string): Promise<Bounty | undefined>;
   
   // Participant operations
   joinBounty(participantData: InsertParticipant): Promise<Participant | null>;
@@ -38,8 +39,25 @@ export interface IStorage {
   
   // Leaderboard operations
   getBountyLeaderboard(bountyId: string): Promise<LeaderboardEntry[]>;
+  getBountyLeaderboardWithParticipants(bountyId: string): Promise<Array<LeaderboardEntry & { participant: Participant }>>;
   updateParticipantScore(bountyId: string, participantId: string, scoreIncrement: number): Promise<LeaderboardEntry | undefined>;
   getParticipantScore(bountyId: string, participantId: string): Promise<LeaderboardEntry | undefined>;
+  
+  // Stats and Analytics operations
+  getPlatformStats(): Promise<{
+    totalRewards: string;
+    activeCreators: number;
+    totalCampaigns: number;
+    totalViews: number;
+  }>;
+  getTopCreators(limit?: number): Promise<Array<{
+    participantId: string;
+    username: string;
+    email: string;
+    totalEarnings: string;
+    bountiesCompleted: number;
+    totalScore: number;
+  }>>;
   
   // Image Project operations
   createImageProject(projectData: InsertImageProject): Promise<ImageProject>;
@@ -180,6 +198,23 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  async incrementBountyViews(id: string): Promise<Bounty | undefined> {
+    try {
+      const [bounty] = await db
+        .update(bounties)
+        .set({ 
+          views: sql`${bounties.views} + 1`,
+          updatedAt: new Date()
+        })
+        .where(eq(bounties.id, id))
+        .returning();
+      return bounty || undefined;
+    } catch (error) {
+      console.error("Error incrementing bounty views:", error);
+      return undefined;
+    }
+  }
+
   // Participant operations
   async joinBounty(participantData: InsertParticipant): Promise<Participant | null> {
     try {
@@ -279,6 +314,25 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(leaderboard.currentScore));
   }
 
+  async getBountyLeaderboardWithParticipants(bountyId: string): Promise<Array<LeaderboardEntry & { participant: Participant }>> {
+    const results = await db
+      .select({
+        id: leaderboard.id,
+        bountyId: leaderboard.bountyId,
+        participantId: leaderboard.participantId,
+        currentScore: leaderboard.currentScore,
+        actionsCompleted: leaderboard.actionsCompleted,
+        lastActionAt: leaderboard.lastActionAt,
+        participant: participants,
+      })
+      .from(leaderboard)
+      .innerJoin(participants, eq(leaderboard.participantId, participants.id))
+      .where(eq(leaderboard.bountyId, bountyId))
+      .orderBy(desc(leaderboard.currentScore));
+    
+    return results;
+  }
+
   async updateParticipantScore(bountyId: string, participantId: string, scoreIncrement: number): Promise<LeaderboardEntry | undefined> {
     try {
       const [entry] = await db
@@ -309,6 +363,108 @@ export class DatabaseStorage implements IStorage {
         eq(leaderboard.participantId, participantId)
       ));
     return entry || undefined;
+  }
+
+  // Stats and Analytics operations
+  async getPlatformStats(): Promise<{
+    totalRewards: string;
+    activeCreators: number;
+    totalCampaigns: number;
+    totalViews: number;
+  }> {
+    try {
+      // Get total rewards from all active bounties
+      const [rewardsResult] = await db
+        .select({ 
+          total: sql<string>`COALESCE(SUM(CAST(${bounties.prizePool} AS DECIMAL)), 0)::text` 
+        })
+        .from(bounties)
+        .where(eq(bounties.status, "active"));
+
+      // Get count of unique participants (active creators)
+      const [creatorsResult] = await db
+        .select({ 
+          count: sql<number>`COUNT(DISTINCT ${participants.email})` 
+        })
+        .from(participants)
+        .where(eq(participants.status, "active"));
+
+      // Get total number of bounties
+      const [campaignsResult] = await db
+        .select({ 
+          count: sql<number>`COUNT(*)` 
+        })
+        .from(bounties);
+
+      // Get total views across all bounties
+      const [viewsResult] = await db
+        .select({ 
+          total: sql<number>`COALESCE(SUM(${bounties.views}), 0)` 
+        })
+        .from(bounties);
+
+      return {
+        totalRewards: rewardsResult?.total || "0",
+        activeCreators: Number(creatorsResult?.count) || 0,
+        totalCampaigns: Number(campaignsResult?.count) || 0,
+        totalViews: Number(viewsResult?.total) || 0,
+      };
+    } catch (error) {
+      console.error("Error getting platform stats:", error);
+      return {
+        totalRewards: "0",
+        activeCreators: 0,
+        totalCampaigns: 0,
+        totalViews: 0,
+      };
+    }
+  }
+
+  async getTopCreators(limit: number = 10): Promise<Array<{
+    participantId: string;
+    username: string;
+    email: string;
+    totalEarnings: string;
+    bountiesCompleted: number;
+    totalScore: number;
+  }>> {
+    try {
+      const results = await db
+        .select({
+          participantId: participants.id,
+          username: participants.username,
+          email: participants.email,
+          totalScore: sql<number>`COALESCE(SUM(${leaderboard.currentScore}), 0)`,
+          bountiesCompleted: sql<number>`COUNT(DISTINCT ${leaderboard.bountyId})`,
+          totalEarnings: sql<string>`COALESCE(SUM(
+            CAST(${bounties.prizePool} AS DECIMAL) * 
+            (CAST(${leaderboard.currentScore} AS DECIMAL) / NULLIF(
+              (SELECT SUM(l2.current_score) 
+               FROM ${leaderboard} l2 
+               WHERE l2.bounty_id = ${leaderboard.bountyId}), 0
+            ))
+          ), 0)::text`,
+        })
+        .from(participants)
+        .leftJoin(leaderboard, eq(participants.id, leaderboard.participantId))
+        .leftJoin(bounties, eq(leaderboard.bountyId, bounties.id))
+        .where(eq(participants.status, "active"))
+        .groupBy(participants.id, participants.username, participants.email)
+        .orderBy(desc(sql`COALESCE(SUM(${leaderboard.currentScore}), 0)`))
+        .limit(limit);
+
+      return results.map(r => ({
+        participantId: r.participantId,
+        username: r.username,
+        email: r.email,
+        totalEarnings: r.totalEarnings || "0",
+        bountiesCompleted: Number(r.bountiesCompleted) || 0,
+        totalScore: Number(r.totalScore) || 0,
+      }));
+    } catch (error) {
+      console.error("Error getting top creators:", error);
+      return [];
+    }
   }
 
   // Image Project operations

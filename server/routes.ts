@@ -33,6 +33,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Increment bounty views
+  app.post("/api/bounties/:id/view", async (req, res) => {
+    try {
+      const bounty = await storage.incrementBountyViews(req.params.id);
+      if (!bounty) {
+        return res.status(404).json({ message: "Bounty not found" });
+      }
+      res.json(bounty);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to increment views" });
+    }
+  });
+
   // Create new bounty
   app.post("/api/bounties", async (req, res) => {
     try {
@@ -150,8 +163,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get bounty leaderboard
   app.get("/api/bounties/:id/leaderboard", async (req, res) => {
     try {
-      const leaderboard = await storage.getBountyLeaderboard(req.params.id);
-      res.json(leaderboard);
+      const includeParticipants = req.query.includeParticipants === 'true';
+      
+      if (includeParticipants) {
+        const leaderboard = await storage.getBountyLeaderboardWithParticipants(req.params.id);
+        res.json(leaderboard);
+      } else {
+        const leaderboard = await storage.getBountyLeaderboard(req.params.id);
+        res.json(leaderboard);
+      }
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch leaderboard" });
     }
@@ -188,6 +208,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(score);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch participant score" });
+    }
+  });
+
+  // STATS AND ANALYTICS ROUTES
+
+  // Get platform-wide stats
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const stats = await storage.getPlatformStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch platform stats" });
+    }
+  });
+
+  // Get top creators leaderboard
+  app.get("/api/creators/top", async (req, res) => {
+    try {
+      const limitParam = parseInt(req.query.limit as string);
+      const limit = isNaN(limitParam) || limitParam <= 0 ? 10 : Math.min(limitParam, 100);
+      
+      const topCreators = await storage.getTopCreators(limit);
+      res.json(topCreators);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch top creators" });
     }
   });
 
