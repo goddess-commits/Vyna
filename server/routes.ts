@@ -231,7 +231,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Start async image generation
       generateImage(prompt, negativePrompt, model, project.id)
-        .then(async (imageUrl) => {
+        .then(async (imageUrl: string) => {
           await storage.updateImageProject(project.id, {
             status: "completed",
             imageUrl,
@@ -239,7 +239,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
           await storage.incrementImageGenerationCount(userId);
         })
-        .catch(async (error) => {
+        .catch(async (error: any) => {
           console.error("Image generation error:", error);
           await storage.updateImageProject(project.id, {
             status: "failed",
