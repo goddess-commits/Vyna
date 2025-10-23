@@ -7,6 +7,9 @@ import { generalApiLimiter, errorHandler } from "./middleware/security";
 
 const app = express();
 
+// Trust proxy for rate limiting (Replit uses proxies)
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet({
   contentSecurityPolicy: process.env.NODE_ENV === "production" ? undefined : false,
