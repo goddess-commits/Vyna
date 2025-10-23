@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { ImageProject, VideoProject, UserCredits } from "@shared/schema";
@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink } from "lucide-react";
+import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb } from "lucide-react";
+import { AD_TEMPLATES, TEMPLATE_CATEGORIES, getTemplatesByCategory } from "@/lib/ad-templates";
 
 const AVAILABLE_MODELS = [
   {
@@ -39,6 +40,8 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
   
   const [script, setScript] = useState("");
   const [selectedReplica, setSelectedReplica] = useState("");
+  const [selectedVideoTemplate, setSelectedVideoTemplate] = useState("");
+  const [selectedTemplateCategory, setSelectedTemplateCategory] = useState("all");
 
   const { data: credits } = useQuery<UserCredits>({
     queryKey: ["/api/studio/credits"],
@@ -51,12 +54,67 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
 
   const { data: videoProjects = [], isLoading: videoProjectsLoading } = useQuery<VideoProject[]>({
     queryKey: ["/api/studio/video/projects"],
-    refetchInterval: 5000,
+    refetchInterval: 10000, // Check for updates every 10 seconds (status updates happen server-side via Tavus webhook/polling)
   });
 
   const { data: replicas = [] } = useQuery<any[]>({
     queryKey: ["/api/studio/replicas"],
   });
+
+  // Create stable list of processing video IDs using useMemo
+  const processingVideoIds = useMemo(() => {
+    return videoProjects
+      .filter((p) => p.status === "processing" || p.status === "pending")
+      .map((p) => p.id)
+      .sort()
+      .join(',');
+  }, [videoProjects]);
+
+  // Store as array for polling
+  const processingVideoIdsArray = useMemo(() => {
+    return processingVideoIds ? processingVideoIds.split(',') : [];
+  }, [processingVideoIds]);
+
+  // Poll video status for processing videos only when processing IDs change
+  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    // Clear existing interval when processing IDs change
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
+    }
+
+    // If no processing videos, stop polling
+    if (processingVideoIdsArray.length === 0) return;
+
+    // Poll function that checks status (doesn't close over stale videoProjects)
+    const pollStatus = async () => {
+      // Use the stable IDs array from closure
+      for (const videoId of processingVideoIdsArray) {
+        try {
+          await fetch(`/api/studio/video/projects/${videoId}/status`);
+        } catch (error) {
+          // Silent fail - errors logged server-side
+        }
+      }
+
+      // Invalidate to refetch with updated statuses
+      queryClient.invalidateQueries({ queryKey: ["/api/studio/video/projects"] });
+    };
+
+    // Poll immediately, then every 10 seconds
+    pollStatus();
+    pollIntervalRef.current = setInterval(pollStatus, 10000);
+
+    // Cleanup
+    return () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
+    };
+  }, [processingVideoIdsArray]); // Only re-run when processing IDs array changes
 
   const generateMutation = useMutation({
     mutationFn: async (data: { prompt: string; negativePrompt: string; model: string }) => {
@@ -169,6 +227,14 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
     link.href = imageUrl;
     link.download = `vyna-${projectId}.png`;
     link.click();
+  };
+
+  const handleVideoTemplateSelect = (templateId: string) => {
+    setSelectedVideoTemplate(templateId);
+    const template = AD_TEMPLATES.find(t => t.id === templateId);
+    if (template) {
+      setScript(template.videoScript);
+    }
   };
 
   const handleGenerateVideo = () => {
@@ -487,6 +553,52 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
                       <p className="text-xs text-slate-500 dark:text-slate-400">
                         {replicas.length} stock avatars available (Free)
                       </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-slate-900 dark:text-white flex items-center gap-2">
+                        <Lightbulb className="w-4 h-4 text-yellow-500" />
+                        Use a Template (Optional)
+                      </Label>
+                      <Select value={selectedTemplateCategory} onValueChange={setSelectedTemplateCategory}>
+                        <SelectTrigger className="bg-white/50 dark:bg-slate-800/50 border-white/20 dark:border-white/10">
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {TEMPLATE_CATEGORIES.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.id}>
+                              {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
+                      {getTemplatesByCategory(selectedTemplateCategory).map((template) => (
+                        <button
+                          key={template.id}
+                          onClick={() => handleVideoTemplateSelect(template.id)}
+                          className={`text-left p-3 rounded-xl border transition-all hover:border-cyan-500/50 ${
+                            selectedVideoTemplate === template.id
+                              ? "border-cyan-500 bg-cyan-500/10"
+                              : "border-white/20 dark:border-white/10 bg-white/20 dark:bg-slate-800/20"
+                          }`}
+                          data-testid={`video-template-${template.id}`}
+                        >
+                          <div className="flex items-start gap-2">
+                            <span className="text-lg">{template.icon}</span>
+                            <div>
+                              <p className="text-sm font-medium text-slate-900 dark:text-white line-clamp-1">
+                                {template.name}
+                              </p>
+                              <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1">
+                                {template.description}
+                              </p>
+                            </div>
+                          </div>
+                        </button>
+                      ))}
                     </div>
 
                     <div className="space-y-2">
