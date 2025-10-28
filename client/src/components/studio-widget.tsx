@@ -45,10 +45,17 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
   const [selectedVideoTemplate, setSelectedVideoTemplate] = useState("");
   const [selectedTemplateCategory, setSelectedTemplateCategory] = useState("all");
   const [videoDuration, setVideoDuration] = useState(60); // Duration in seconds (30-120)
+  const [selectedProvider, setSelectedProvider] = useState("huggingface"); // Default to HF
 
   const { data: credits } = useQuery<UserCredits>({
     queryKey: ["/api/studio/credits"],
     staleTime: 30000, // Consider fresh for 30 seconds
+  });
+
+  const { data: providers = [] } = useQuery<any[]>({
+    queryKey: ["/api/studio/providers"],
+    refetchInterval: 60000, // Refresh every minute to update credits
+    staleTime: 30000,
   });
 
   const { data: imageProjects = [], isLoading: imageProjectsLoading } = useQuery<ImageProject[]>({
@@ -170,15 +177,17 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
   });
 
   const generateVideoMutation = useMutation({
-    mutationFn: async (data: { replicaId: string; script: string; videoName?: string; duration: number }) => {
-      return await apiRequest("POST", "/api/studio/video/generate", data);
+    mutationFn: async (data: { provider: string; prompt: string; replicaId?: string; duration: number }) => {
+      return await apiRequest("POST", "/api/studio/video/generate-v2", data);
     },
     onSuccess: () => {
+      const providerName = providers.find((p: any) => p.id === selectedProvider)?.displayName || selectedProvider;
       toast({
         title: "Video generation started!",
-        description: "Your avatar video is being created. Check back in a few minutes.",
+        description: `Your video is being created with ${providerName}. Check below for progress.`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/studio/video/projects"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/studio/providers"] }); // Update provider credits
       queryClient.invalidateQueries({ queryKey: ["/api/studio/credits"] });
       setScript("");
     },
@@ -249,24 +258,26 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
     if (!script.trim()) {
       toast({
         title: "Script required",
-        description: "Please enter a script for the avatar to speak",
+        description: "Please enter a script/prompt for your video",
         variant: "destructive",
       });
       return;
     }
 
-    if (!selectedReplica) {
+    // Tavus requires replica selection
+    if (selectedProvider === "tavus" && !selectedReplica) {
       toast({
         title: "Avatar required",
-        description: "Please select an avatar for your video",
+        description: "Please select an avatar for Tavus videos",
         variant: "destructive",
       });
       return;
     }
 
     generateVideoMutation.mutate({
-      replicaId: selectedReplica,
-      script: script.trim(),
+      provider: selectedProvider,
+      prompt: script.trim(),
+      replicaId: selectedReplica || undefined,
       duration: videoDuration,
     });
   };
@@ -532,39 +543,84 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
                       <VideoIcon className="w-5 h-5 text-cyan-500" />
-                      Create AI Avatar Video
+                      Create AI Video
                     </CardTitle>
                     <CardDescription className="text-slate-600 dark:text-slate-400">
-                      Generate videos with realistic AI avatars
+                      Generate videos with multiple AI providers - all free
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="avatar" className="text-slate-900 dark:text-white">
-                        AI Avatar
-                      </Label>
-                      <Select value={selectedReplica} onValueChange={setSelectedReplica}>
-                        <SelectTrigger 
-                          id="avatar"
-                          className="bg-white/50 dark:bg-slate-800/50 border-white/20 dark:border-white/10"
-                          data-testid="select-avatar"
-                        >
-                          <SelectValue placeholder="Choose an avatar..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {replicas.map((replica: any) => (
-                            <SelectItem key={replica.replica_id} value={replica.replica_id}>
-                              {replica.replica_name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {replicas.length} stock avatars available (Free)
-                      </p>
-                    </div>
+                    <>
+                      <div className="space-y-2">
+                        <Label htmlFor="provider" className="text-slate-900 dark:text-white">
+                          AI Provider
+                        </Label>
+                        <Select value={selectedProvider} onValueChange={setSelectedProvider}>
+                          <SelectTrigger 
+                            id="provider"
+                            className="bg-white/50 dark:bg-slate-800/50 border-white/20 dark:border-white/10"
+                            data-testid="select-provider"
+                          >
+                            <SelectValue placeholder="Choose a provider..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {providers.map((provider: any) => (
+                              <SelectItem 
+                                key={provider.id} 
+                                value={provider.id}
+                                disabled={!provider.available}
+                              >
+                                <div className="flex items-center justify-between w-full gap-4">
+                                  <span className="font-medium">{provider.displayName}</span>
+                                  <div className="flex items-center gap-2 text-xs">
+                                    <span className={provider.available ? "text-green-600" : "text-red-600"}>
+                                      {provider.dailyLimit === 0 
+                                        ? "Unlimited" 
+                                        : `${provider.dailyRemaining}/${provider.dailyLimit}`}
+                                    </span>
+                                    <span className="text-slate-400">|</span>
+                                    <span className="text-violet-600">{provider.speed}</span>
+                                  </div>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {providers.find((p: any) => p.id === selectedProvider) && (
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {providers.find((p: any) => p.id === selectedProvider).description}
+                          </p>
+                        )}
+                      </div>
 
-                    <div className="space-y-2">
+                      {selectedProvider === "tavus" && (
+                        <div className="space-y-2">
+                          <Label htmlFor="avatar" className="text-slate-900 dark:text-white">
+                            AI Avatar
+                          </Label>
+                          <Select value={selectedReplica} onValueChange={setSelectedReplica}>
+                            <SelectTrigger 
+                              id="avatar"
+                              className="bg-white/50 dark:bg-slate-800/50 border-white/20 dark:border-white/10"
+                              data-testid="select-avatar"
+                            >
+                              <SelectValue placeholder="Choose an avatar..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {replicas.map((replica: any) => (
+                                <SelectItem key={replica.replica_id} value={replica.replica_id}>
+                                  {replica.replica_name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {replicas.length} stock avatars available (Free)
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="space-y-2">
                       <Label className="text-slate-900 dark:text-white flex items-center gap-2">
                         <Lightbulb className="w-4 h-4 text-yellow-500" />
                         Use a Template (Optional)
@@ -612,11 +668,13 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
 
                     <div className="space-y-2">
                       <Label htmlFor="script" className="text-slate-900 dark:text-white">
-                        Script
+                        {selectedProvider === "tavus" ? "Script" : "Prompt"}
                       </Label>
                       <Textarea
                         id="script"
-                        placeholder="Hi, I'm excited to share this amazing product with you. It's going to change the way you work..."
+                        placeholder={selectedProvider === "tavus" 
+                          ? "Hi, I'm excited to share this amazing product with you..." 
+                          : "A professional product demonstration video showing a smartphone with smooth camera movement..."}
                         value={script}
                         onChange={(e) => setScript(e.target.value)}
                         rows={6}
@@ -624,7 +682,7 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
                         data-testid="input-script"
                       />
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {script.length} characters (~{Math.ceil(script.length / 10)} seconds to read)
+                        {script.length} characters {selectedProvider === "tavus" && `(~${Math.ceil(script.length / 10)} seconds to read)`}
                       </p>
                     </div>
 
@@ -652,7 +710,7 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
 
                     <Button
                       onClick={handleGenerateVideo}
-                      disabled={generateVideoMutation.isPending || !script.trim() || !selectedReplica}
+                      disabled={generateVideoMutation.isPending || !script.trim() || (selectedProvider === "tavus" && !selectedReplica)}
                       className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-semibold py-6 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-xl"
                       size="lg"
                       data-testid="button-generate-video"
@@ -670,9 +728,10 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
                       )}
                     </Button>
 
-                    <p className="text-xs text-center text-slate-500 dark:text-slate-400">
-                      Video generation may take several minutes. Videos appear in history below.
-                    </p>
+                      <p className="text-xs text-center text-slate-500 dark:text-slate-400">
+                        Video generation may take several minutes. Videos appear in history below.
+                      </p>
+                    </>
                   </CardContent>
                 </Card>
               </div>

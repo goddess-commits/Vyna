@@ -5,6 +5,8 @@ import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, 
 import { z } from "zod";
 import { generateImage } from "./services/huggingface";
 import { generateVideo, getVideoStatus, getStockReplicas } from "./services/tavus";
+import { generateHFVideo, getHFVideoStatus } from "./services/huggingface-video";
+import { PROVIDER_CONFIGS, getAvailableProviders, hasCreditsRemaining } from "./services/providers";
 import { requireApiKey, aiGenerationLimiter, sanitizeError } from "./middleware/security";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -375,7 +377,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // VIDEO GENERATION ROUTES
 
-  // Get stock replicas/avatars
+  // Get available video providers with credit status
+  app.get("/api/studio/providers", async (req, res) => {
+    try {
+      const userId = "demo-user";
+      const providers = getAvailableProviders();
+      
+      // Get credit status for each provider
+      const providersWithCredits = await Promise.all(
+        providers.map(async (provider) => {
+          let credits = await storage.getProviderCredits(userId, provider.id);
+          
+          // Initialize provider credits if not exists
+          if (!credits && provider.dailyLimit > 0) {
+            credits = await storage.createProviderCredits({
+              userId,
+              provider: provider.id,
+              dailyLimit: provider.dailyLimit,
+            });
+          }
+          
+          // Check and reset if 24 hours passed
+          if (credits) {
+            credits = await storage.checkAndResetExpiredCredits(userId, provider.id);
+          }
+          
+          const used = credits?.dailyUsed || 0;
+          const limit = provider.dailyLimit;
+          const remaining = limit === 0 ? Infinity : Math.max(0, limit - used);
+          
+          return {
+            ...provider,
+            dailyUsed: used,
+            dailyRemaining: remaining,
+            available: hasCreditsRemaining(used, limit),
+          };
+        })
+      );
+      
+      res.json(providersWithCredits);
+    } catch (error) {
+      res.status(500).json({ message: sanitizeError(error) });
+    }
+  });
+
+  // Get stock replicas/avatars (for Tavus provider)
   app.get("/api/studio/replicas", async (req, res) => {
     try {
       const replicas = await getStockReplicas();
@@ -385,7 +431,118 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate video (rate limited)
+  // Unified video generation (supports multiple providers)
+  app.post("/api/studio/video/generate-v2", aiGenerationLimiter, async (req, res) => {
+    try {
+      const { provider = "huggingface", prompt, replicaId, duration = 60 } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ message: "Prompt is required" });
+      }
+
+      const userId = "demo-user";
+      const providerConfig = PROVIDER_CONFIGS[provider];
+      
+      if (!providerConfig || !providerConfig.enabled) {
+        return res.status(400).json({ message: `Provider '${provider}' is not available` });
+      }
+
+      // Check and reset credits if needed
+      if (providerConfig.dailyLimit > 0) {
+        let credits = await storage.getProviderCredits(userId, provider);
+        
+        if (!credits) {
+          credits = await storage.createProviderCredits({
+            userId,
+            provider: provider as any,
+            dailyLimit: providerConfig.dailyLimit,
+          });
+        }
+        
+        credits = await storage.checkAndResetExpiredCredits(userId, provider);
+        
+        if (!hasCreditsRemaining(credits!.dailyUsed, credits!.dailyLimit)) {
+          return res.status(429).json({
+            message: `Daily limit reached for ${providerConfig.displayName}. Try another provider or wait 24 hours.`,
+          });
+        }
+      }
+
+      // Validate duration
+      const validatedDuration = Math.max(5, Math.min(providerConfig.maxDuration, duration));
+
+      // Create video project
+      const project = await storage.createVideoProject({
+        userId,
+        prompt,
+        negativePrompt: null,
+        provider: provider as any,
+        model: providerConfig.name,
+        duration: validatedDuration,
+        resolution: "720p",
+        withAudio: 1,
+      });
+
+      // Generate video based on provider
+      if (provider === "huggingface") {
+        generateHFVideo(prompt, validatedDuration, project.id)
+          .then(async (videoData) => {
+            await storage.updateVideoProject(project.id, {
+              status: videoData.status === "completed" ? "completed" : "processing",
+              videoUrl: videoData.video_url || videoData.video_id,
+              progress: videoData.status === "completed" ? 100 : 50,
+              completedAt: videoData.status === "completed" ? new Date() : undefined,
+            });
+            
+            if (videoData.status === "completed") {
+              await storage.incrementVideoGenerationCount(userId);
+            }
+          })
+          .catch(async (error) => {
+            await storage.updateVideoProject(project.id, {
+              status: "failed",
+              errorMessage: error.message,
+            });
+          });
+      } else if (provider === "tavus") {
+        if (!replicaId) {
+          return res.status(400).json({ message: "Replica ID is required for Tavus provider" });
+        }
+        
+        generateVideo(replicaId, prompt, `Vyna Video ${project.id}`, project.id, validatedDuration)
+          .then(async (videoData: any) => {
+            await storage.updateVideoProject(project.id, {
+              status: "processing",
+              videoUrl: videoData.video_id,
+              progress: 10,
+            });
+            
+            // Use provider credit
+            if (providerConfig.dailyLimit > 0) {
+              await storage.useProviderCredit(userId, provider, 1);
+            }
+          })
+          .catch(async (error: any) => {
+            await storage.updateVideoProject(project.id, {
+              status: "failed",
+              errorMessage: error.message,
+            });
+          });
+      } else {
+        // Future providers (Kling, Pika) will be added here
+        await storage.updateVideoProject(project.id, {
+          status: "failed",
+          errorMessage: `Provider ${provider} not yet implemented`,
+        });
+      }
+
+      res.status(201).json(project);
+    } catch (error) {
+      res.status(500).json({ message: sanitizeError(error) });
+    }
+  });
+
+  // Legacy Tavus video generation route (for backward compatibility)
   app.post("/api/studio/video/generate", aiGenerationLimiter, async (req, res) => {
     try {
       const { replicaId, script, videoName, duration = 60 } = req.body;

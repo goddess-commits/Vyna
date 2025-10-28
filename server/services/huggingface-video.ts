@@ -24,10 +24,6 @@ export async function generateHFVideo(
 ): Promise<HFVideoResponse> {
   const HF_TOKEN = process.env.HF_TOKEN;
   
-  if (!HF_TOKEN) {
-    throw new Error("HF_TOKEN environment variable is not set.");
-  }
-
   // Note: Hugging Face Inference API has limited support for video models
   // For production, you'd want to use:
   // 1. Replicate API with LTX-Video
@@ -37,14 +33,16 @@ export async function generateHFVideo(
   // For now, we'll simulate the generation and return a demo video
   // In production, replace with actual API call
   
-  const MODEL_URL = "https://api-inference.huggingface.co/models/Lightricks/LTX-Video";
-  
   try {
-    console.log(`[${projectId}] Starting HF video generation`);
+    console.log(`[${projectId}] Starting HF video generation (demo mode)`);
     console.log(`[${projectId}] Prompt: ${prompt}`);
     console.log(`[${projectId}] Duration: ${duration}s`);
+    
+    if (!HF_TOKEN) {
+      console.log(`[${projectId}] HF_TOKEN not set, using demo mode with sample videos`);
+    }
 
-    // TODO: Replace with real API call when HF video inference is stable
+    // TODO: Replace with real API call when HF video inference is stable and token is configured
     // For now, return a mock response with demo video
     
     // Simulate processing time
