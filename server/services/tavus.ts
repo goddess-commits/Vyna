@@ -27,7 +27,17 @@ export interface TavusVideoResponse {
 }
 
 /**
- * Fetch available stock replicas from Tavus
+ * In-memory cache for stock replicas (1 hour TTL)
+ */
+let replicasCache: {
+  data: StockReplica[];
+  timestamp: number;
+} | null = null;
+
+const REPLICAS_CACHE_TTL = 60 * 60 * 1000; // 1 hour
+
+/**
+ * Fetch available stock replicas from Tavus (with caching)
  */
 export async function getStockReplicas(): Promise<StockReplica[]> {
   const TAVUS_API_KEY = process.env.TAVUS_API_KEY;
@@ -36,7 +46,15 @@ export async function getStockReplicas(): Promise<StockReplica[]> {
     throw new Error("TAVUS_API_KEY environment variable is not set.");
   }
 
+  // Check cache
+  const now = Date.now();
+  if (replicasCache && (now - replicasCache.timestamp) < REPLICAS_CACHE_TTL) {
+    console.log("Returning cached replicas");
+    return replicasCache.data;
+  }
+
   try {
+    console.log("Fetching fresh replicas from Tavus API...");
     const response = await fetch("https://tavusapi.com/v2/replicas", {
       method: "GET",
       headers: {
@@ -51,9 +69,23 @@ export async function getStockReplicas(): Promise<StockReplica[]> {
     }
 
     const data = await response.json();
-    return data.data || [];
+    const replicas = data.data || [];
+    
+    // Update cache
+    replicasCache = {
+      data: replicas,
+      timestamp: now,
+    };
+    
+    console.log(`Cached ${replicas.length} replicas`);
+    return replicas;
   } catch (error: any) {
     console.error("Get stock replicas error:", error);
+    // Return cached data if available, even if expired
+    if (replicasCache) {
+      console.log("Returning stale cached replicas due to API error");
+      return replicasCache.data;
+    }
     throw error;
   }
 }

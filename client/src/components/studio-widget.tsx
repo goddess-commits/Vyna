@@ -45,20 +45,25 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
 
   const { data: credits } = useQuery<UserCredits>({
     queryKey: ["/api/studio/credits"],
+    staleTime: 30000, // Consider fresh for 30 seconds
   });
 
   const { data: imageProjects = [], isLoading: imageProjectsLoading } = useQuery<ImageProject[]>({
     queryKey: ["/api/studio/projects"],
-    refetchInterval: 5000,
+    refetchInterval: 30000, // Reduced from 5s to 30s - images complete quickly
+    staleTime: 10000,
   });
 
   const { data: videoProjects = [], isLoading: videoProjectsLoading } = useQuery<VideoProject[]>({
     queryKey: ["/api/studio/video/projects"],
-    refetchInterval: 10000, // Check for updates every 10 seconds (status updates happen server-side via Tavus webhook/polling)
+    refetchInterval: 10000, // Poll every 10 seconds for video status updates
+    staleTime: 5000,
   });
 
   const { data: replicas = [] } = useQuery<any[]>({
     queryKey: ["/api/studio/replicas"],
+    staleTime: 60 * 60 * 1000, // Cache for 1 hour (replicas rarely change)
+    gcTime: 60 * 60 * 1000, // Keep in cache for 1 hour
   });
 
   // Create stable list of processing video IDs using useMemo
