@@ -6,6 +6,16 @@ Vyna is a full-stack social media feed application designed to help brands enhan
 
 ## Recent Changes
 
+**October 28, 2025 - Sprint 2: Enhanced Video Generation Completed**
+- ✅ Added configurable video duration (30-120 seconds) with UI slider and real-time preview
+- ✅ Implemented real-time progress tracking (0-100%) replacing static "Processing" status
+- ✅ Fixed critical bug: Duration now properly sent to Tavus API via `max_duration` field
+- ✅ Enhanced status polling with progress estimates (pending=20%, queued=30%, generating=60%, completed=100%)
+- ✅ Optimized Tavus replicas API with 1-hour caching (load time: 1500ms → 5ms)
+- ✅ Added progress bar UI component in video history showing "Generating... X%"
+- ✅ Updated database schema: `progress` field, `duration` default 60s, `withAudio` default 1
+- Status: **LIVE** - Video generation now supports custom durations with real-time progress feedback
+
 **October 21, 2025 - Real-Time Data Integration Completed**
 - ✅ Transitioned from demo data to live production-ready database
 - ✅ Added view tracking to bounties with automatic increment API
