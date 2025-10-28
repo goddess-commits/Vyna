@@ -10,6 +10,7 @@ export const participantStatusEnum = pgEnum("participant_status", ["active", "co
 export const projectStatusEnum = pgEnum("project_status", ["pending", "processing", "completed", "failed"]);
 export const projectTypeEnum = pgEnum("project_type", ["image", "video"]);
 export const userTierEnum = pgEnum("user_tier", ["free", "starter", "creator", "pro", "enterprise"]);
+export const videoProviderEnum = pgEnum("video_provider", ["huggingface", "kling", "pika", "tavus"]);
 
 // Bounties Table
 export const bounties = pgTable("bounties", {
@@ -179,7 +180,8 @@ export const videoProjects = pgTable("video_projects", {
   userId: text("user_id").notNull(),
   prompt: text("prompt").notNull(),
   negativePrompt: text("negative_prompt"),
-  model: text("model").notNull(), // e.g., "tavus", "veo-3-fast"
+  provider: videoProviderEnum("provider").notNull().default("huggingface"), // AI provider used
+  model: text("model").notNull(), // e.g., "tavus", "ltx-video", "kling-v1"
   duration: integer("duration").notNull().default(60), // in seconds (default 60s, range 30-120s)
   resolution: text("resolution").notNull().default("720p"),
   withAudio: integer("with_audio").notNull().default(1),
@@ -189,9 +191,22 @@ export const videoProjects = pgTable("video_projects", {
   thumbnailUrl: text("thumbnail_url"),
   errorMessage: text("error_message"),
   isFavorite: integer("is_favorite").notNull().default(0),
+  isWatermarked: integer("is_watermarked").notNull().default(0), // 1 if video has watermark
   cost: decimal("cost", { precision: 10, scale: 4 }).notNull().default("0"),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
   completedAt: timestamp("completed_at"),
+});
+
+// Provider Credits Table (tracks daily usage per provider)
+export const providerCredits = pgTable("provider_credits", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: text("user_id").notNull(),
+  provider: videoProviderEnum("provider").notNull(),
+  dailyUsed: integer("daily_used").notNull().default(0), // Credits used today
+  dailyLimit: integer("daily_limit").notNull(), // Max credits per day
+  lastResetAt: timestamp("last_reset_at").notNull().default(sql`now()`),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+  updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });
 
 // Insert Schemas
@@ -211,10 +226,17 @@ export const insertVideoProjectSchema = createInsertSchema(videoProjects).pick({
   userId: true,
   prompt: true,
   negativePrompt: true,
+  provider: true,
   model: true,
   duration: true,
   resolution: true,
   withAudio: true,
+});
+
+export const insertProviderCreditsSchema = createInsertSchema(providerCredits).pick({
+  userId: true,
+  provider: true,
+  dailyLimit: true,
 });
 
 // Types
@@ -224,3 +246,5 @@ export type InsertImageProject = z.infer<typeof insertImageProjectSchema>;
 export type ImageProject = typeof imageProjects.$inferSelect;
 export type InsertVideoProject = z.infer<typeof insertVideoProjectSchema>;
 export type VideoProject = typeof videoProjects.$inferSelect;
+export type InsertProviderCredits = z.infer<typeof insertProviderCreditsSchema>;
+export type ProviderCredits = typeof providerCredits.$inferSelect;

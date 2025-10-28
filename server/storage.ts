@@ -11,12 +11,15 @@ import {
   type InsertVideoProject,
   type UserCredits,
   type InsertUserCredits,
+  type ProviderCredits,
+  type InsertProviderCredits,
   bounties,
   participants,
   leaderboard,
   imageProjects,
   videoProjects,
-  userCredits
+  userCredits,
+  providerCredits
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, lt } from "drizzle-orm";
@@ -81,6 +84,14 @@ export interface IStorage {
   updateUserCredits(userId: string, updates: Partial<UserCredits>): Promise<UserCredits | undefined>;
   incrementImageGenerationCount(userId: string): Promise<UserCredits | undefined>;
   incrementVideoGenerationCount(userId: string): Promise<UserCredits | undefined>;
+  
+  // Provider Credits operations
+  getProviderCredits(userId: string, provider: string): Promise<ProviderCredits | undefined>;
+  getAllProviderCredits(userId: string): Promise<ProviderCredits[]>;
+  createProviderCredits(creditsData: InsertProviderCredits): Promise<ProviderCredits>;
+  useProviderCredit(userId: string, provider: string, amount: number): Promise<ProviderCredits | undefined>;
+  resetDailyCredits(userId: string, provider: string): Promise<ProviderCredits | undefined>;
+  checkAndResetExpiredCredits(userId: string, provider: string): Promise<ProviderCredits | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -631,6 +642,81 @@ export class DatabaseStorage implements IStorage {
       return updated || undefined;
     } catch (error) {
       console.error("Error incrementing video generation count:", error);
+      return undefined;
+    }
+  }
+
+  // Provider Credits operations
+  async getProviderCredits(userId: string, provider: string): Promise<ProviderCredits | undefined> {
+    const [credits] = await db
+      .select()
+      .from(providerCredits)
+      .where(and(eq(providerCredits.userId, userId), eq(providerCredits.provider, provider as any)));
+    return credits || undefined;
+  }
+
+  async getAllProviderCredits(userId: string): Promise<ProviderCredits[]> {
+    return await db
+      .select()
+      .from(providerCredits)
+      .where(eq(providerCredits.userId, userId));
+  }
+
+  async createProviderCredits(creditsData: InsertProviderCredits): Promise<ProviderCredits> {
+    const [credits] = await db.insert(providerCredits).values(creditsData).returning();
+    return credits;
+  }
+
+  async useProviderCredit(userId: string, provider: string, amount: number = 1): Promise<ProviderCredits | undefined> {
+    try {
+      const credits = await this.getProviderCredits(userId, provider);
+      if (!credits) return undefined;
+
+      const [updated] = await db
+        .update(providerCredits)
+        .set({
+          dailyUsed: sql`${providerCredits.dailyUsed} + ${amount}`,
+          updatedAt: new Date()
+        })
+        .where(and(eq(providerCredits.userId, userId), eq(providerCredits.provider, provider as any)))
+        .returning();
+      return updated || undefined;
+    } catch (error) {
+      console.error("Error using provider credit:", error);
+      return undefined;
+    }
+  }
+
+  async resetDailyCredits(userId: string, provider: string): Promise<ProviderCredits | undefined> {
+    const [updated] = await db
+      .update(providerCredits)
+      .set({
+        dailyUsed: 0,
+        lastResetAt: new Date(),
+        updatedAt: new Date()
+      })
+      .where(and(eq(providerCredits.userId, userId), eq(providerCredits.provider, provider as any)))
+      .returning();
+    return updated || undefined;
+  }
+
+  async checkAndResetExpiredCredits(userId: string, provider: string): Promise<ProviderCredits | undefined> {
+    try {
+      const credits = await this.getProviderCredits(userId, provider);
+      if (!credits) return undefined;
+
+      // Check if it's been more than 24 hours since last reset
+      const now = new Date();
+      const lastReset = new Date(credits.lastResetAt);
+      const hoursSinceReset = (now.getTime() - lastReset.getTime()) / (1000 * 60 * 60);
+
+      if (hoursSinceReset >= 24) {
+        return await this.resetDailyCredits(userId, provider);
+      }
+
+      return credits;
+    } catch (error) {
+      console.error("Error checking/resetting expired credits:", error);
       return undefined;
     }
   }
