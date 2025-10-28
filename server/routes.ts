@@ -388,11 +388,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Generate video (rate limited)
   app.post("/api/studio/video/generate", aiGenerationLimiter, async (req, res) => {
     try {
-      const { replicaId, script, videoName } = req.body;
+      const { replicaId, script, videoName, duration = 60 } = req.body;
       
       if (!replicaId || !script) {
         return res.status(400).json({ message: "Replica ID and script are required" });
       }
+
+      // Validate duration (30-120 seconds)
+      const validatedDuration = Math.max(30, Math.min(120, duration));
 
       const userId = "demo-user";
 
@@ -416,18 +419,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         prompt: script,
         negativePrompt: null,
         model: "tavus",
-        duration: Math.min(Math.ceil(script.length / 10), 60), // Estimate duration: ~10 chars per second, max 60s
+        duration: validatedDuration,
         resolution: "720p",
         withAudio: 1,
       });
 
       // Start async video generation
-      generateVideo(replicaId, script, videoName || `Vyna Video ${project.id}`, project.id)
+      generateVideo(replicaId, script, videoName || `Vyna Video ${project.id}`, project.id, validatedDuration)
         .then(async (videoData: any) => {
           // Save Tavus video ID for polling
           await storage.updateVideoProject(project.id, {
             status: "processing",
             videoUrl: videoData.video_id, // Store video_id temporarily
+            progress: 10, // Initial progress
           });
         })
         .catch(async (error: any) => {
@@ -472,10 +476,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           const tavusVideo = await getVideoStatus(project.videoUrl);
           
+          // Calculate progress based on Tavus status
+          let progress = project.progress || 20; // Default to 20% if just started
+          if (tavusVideo.status === "queued") {
+            progress = 30;
+          } else if (tavusVideo.status === "generating") {
+            progress = 60;
+          } else if (tavusVideo.status === "completed") {
+            progress = 100;
+          }
+          
           if (tavusVideo.status === "completed" && tavusVideo.download_url) {
             const updated = await storage.updateVideoProject(project.id, {
               status: "completed",
+              progress: 100,
               videoUrl: tavusVideo.download_url,
+              thumbnailUrl: tavusVideo.hosted_url || null,
               completedAt: new Date(),
             });
             await storage.incrementVideoGenerationCount(project.userId);
@@ -483,7 +499,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           } else if (tavusVideo.status === "failed") {
             const updated = await storage.updateVideoProject(project.id, {
               status: "failed",
+              progress: 0,
               errorMessage: "Video generation failed",
+            });
+            return res.json(updated);
+          } else {
+            // Update progress for in-progress statuses
+            const updated = await storage.updateVideoProject(project.id, {
+              progress,
             });
             return res.json(updated);
           }

@@ -8,8 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Slider } from "@/components/ui/slider";
+import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb } from "lucide-react";
+import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb, Clock } from "lucide-react";
 import { AD_TEMPLATES, TEMPLATE_CATEGORIES, getTemplatesByCategory } from "@/lib/ad-templates";
 
 const AVAILABLE_MODELS = [
@@ -42,6 +44,7 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
   const [selectedReplica, setSelectedReplica] = useState("");
   const [selectedVideoTemplate, setSelectedVideoTemplate] = useState("");
   const [selectedTemplateCategory, setSelectedTemplateCategory] = useState("all");
+  const [videoDuration, setVideoDuration] = useState(60); // Duration in seconds (30-120)
 
   const { data: credits } = useQuery<UserCredits>({
     queryKey: ["/api/studio/credits"],
@@ -167,7 +170,7 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
   });
 
   const generateVideoMutation = useMutation({
-    mutationFn: async (data: { replicaId: string; script: string; videoName?: string }) => {
+    mutationFn: async (data: { replicaId: string; script: string; videoName?: string; duration: number }) => {
       return await apiRequest("POST", "/api/studio/video/generate", data);
     },
     onSuccess: () => {
@@ -264,6 +267,7 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
     generateVideoMutation.mutate({
       replicaId: selectedReplica,
       script: script.trim(),
+      duration: videoDuration,
     });
   };
 
@@ -620,8 +624,30 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
                         data-testid="input-script"
                       />
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Estimated duration: ~{Math.ceil(script.length / 10)} seconds
+                        {script.length} characters (~{Math.ceil(script.length / 10)} seconds to read)
                       </p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <Label htmlFor="duration" className="text-slate-900 dark:text-white flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-violet-500" />
+                        Video Duration: {videoDuration} seconds
+                      </Label>
+                      <Slider
+                        id="duration"
+                        min={30}
+                        max={120}
+                        step={10}
+                        value={[videoDuration]}
+                        onValueChange={(value) => setVideoDuration(value[0])}
+                        className="w-full"
+                        data-testid="slider-duration"
+                      />
+                      <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+                        <span>30s (Short)</span>
+                        <span>60s (Standard)</span>
+                        <span>120s (Extended)</span>
+                      </div>
                     </div>
 
                     <Button
@@ -677,20 +703,31 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
                             data-testid={`card-video-project-${project.id}`}
                           >
                             <div className="flex items-center justify-between">
-                              <span
-                                className={`text-xs px-3 py-1 rounded-full font-medium ${
-                                  project.status === "completed"
-                                    ? "bg-green-500/20 text-green-700 dark:text-green-300"
-                                    : project.status === "failed"
-                                    ? "bg-red-500/20 text-red-700 dark:text-red-300"
-                                    : project.status === "processing"
-                                    ? "bg-blue-500/20 text-blue-700 dark:text-blue-300"
-                                    : "bg-yellow-500/20 text-yellow-700 dark:text-yellow-300"
-                                }`}
-                                data-testid={`video-status-${project.status}`}
-                              >
-                                {project.status}
-                              </span>
+                              {project.status === "processing" || project.status === "pending" ? (
+                                <div className="flex-1 mr-4">
+                                  <div className="flex items-center justify-between mb-1">
+                                    <span className="text-xs font-medium text-blue-700 dark:text-blue-300">
+                                      Generating... {project.progress || 0}%
+                                    </span>
+                                  </div>
+                                  <Progress 
+                                    value={project.progress || 0} 
+                                    className="h-2"
+                                    data-testid={`progress-video-${project.id}`}
+                                  />
+                                </div>
+                              ) : (
+                                <span
+                                  className={`text-xs px-3 py-1 rounded-full font-medium ${
+                                    project.status === "completed"
+                                      ? "bg-green-500/20 text-green-700 dark:text-green-300"
+                                      : "bg-red-500/20 text-red-700 dark:text-red-300"
+                                  }`}
+                                  data-testid={`video-status-${project.status}`}
+                                >
+                                  {project.status}
+                                </span>
+                              )}
                               <div className="flex gap-2">
                                 {project.status === "completed" && (
                                   <Button

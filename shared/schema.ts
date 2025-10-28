@@ -180,10 +180,11 @@ export const videoProjects = pgTable("video_projects", {
   prompt: text("prompt").notNull(),
   negativePrompt: text("negative_prompt"),
   model: text("model").notNull(), // e.g., "tavus", "veo-3-fast"
-  duration: integer("duration").notNull().default(5), // in seconds
+  duration: integer("duration").notNull().default(60), // in seconds (default 60s, range 30-120s)
   resolution: text("resolution").notNull().default("720p"),
-  withAudio: integer("with_audio").notNull().default(0),
+  withAudio: integer("with_audio").notNull().default(1),
   status: projectStatusEnum("status").notNull().default("pending"),
+  progress: integer("progress").notNull().default(0), // 0-100 percentage
   videoUrl: text("video_url"),
   thumbnailUrl: text("thumbnail_url"),
   errorMessage: text("error_message"),
