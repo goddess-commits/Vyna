@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { ImageProject, VideoProject, Credits } from "@shared/schema";
+import type { ImageProject, VideoProject, Credits, Template } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -11,12 +11,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb, Clock } from "lucide-react";
+import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb, Clock, Library } from "lucide-react";
 import { AD_TEMPLATES, TEMPLATE_CATEGORIES, getTemplatesByCategory } from "@/lib/ad-templates";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
 import type { SubscriptionTier } from "@shared/tier-config";
+import TemplateGallery from "./template-gallery";
 
 const AVAILABLE_MODELS = [
   {
@@ -64,6 +66,7 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
   const [selectedTemplateCategory, setSelectedTemplateCategory] = useState("all");
   const [videoDuration, setVideoDuration] = useState(10); // Duration in seconds (8-15)
   const [selectedProvider, setSelectedProvider] = useState("huggingface"); // Default to HF
+  const [showTemplateGallery, setShowTemplateGallery] = useState(false);
 
   const { data: credits } = useQuery<Credits>({
     queryKey: ["/api/studio/credits"],
@@ -288,6 +291,21 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
     if (template) {
       setScript(template.videoScript);
     }
+  };
+  
+  const handleTemplateSelect = (template: Template) => {
+    setScript(template.prompt);
+    if (template.duration) {
+      setVideoDuration(template.duration);
+    }
+    if (template.provider) {
+      setSelectedProvider(template.provider);
+    }
+    setShowTemplateGallery(false);
+    toast({
+      title: "Template loaded",
+      description: `"${template.name}" is ready to customize`,
+    });
   };
 
   const handleGenerateVideo = () => {
@@ -723,9 +741,22 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="script" className="text-slate-900 dark:text-white">
-                        {selectedProvider === "tavus" ? "Script" : "Prompt"}
-                      </Label>
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="script" className="text-slate-900 dark:text-white">
+                          {selectedProvider === "tavus" ? "Script" : "Prompt"}
+                        </Label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setShowTemplateGallery(true)}
+                          className="gap-2 border-violet-500/30 text-violet-600 dark:text-violet-400 hover:bg-violet-500/10"
+                          data-testid="button-browse-templates"
+                        >
+                          <Library className="w-4 h-4" />
+                          Browse Templates
+                        </Button>
+                      </div>
                       <Textarea
                         id="script"
                         placeholder={selectedProvider === "tavus" 
@@ -909,6 +940,16 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Template Gallery Dialog */}
+      <Dialog open={showTemplateGallery} onOpenChange={setShowTemplateGallery}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 backdrop-blur-2xl max-w-6xl max-h-[90vh] overflow-y-auto text-white">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-white">Template Library</DialogTitle>
+          </DialogHeader>
+          <TemplateGallery onSelectTemplate={handleTemplateSelect} />
+        </DialogContent>
+      </Dialog>
 
       {/* Upgrade Modal */}
       <AlertDialog open={upgradeModal.isOpen} onOpenChange={(open) => setUpgradeModal({ ...upgradeModal, isOpen: open })}>

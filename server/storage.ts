@@ -141,6 +141,9 @@ export interface IStorage {
   getRecentProjects(workspaceId: string, limit: number): Promise<Array<{ id: string; type: 'image' | 'video'; prompt: string; status: string; creditCost: number; createdAt: Date }>>;
   getCreditTransactions(workspaceId: string, limit: number, offset: number): Promise<{ transactions: CreditTransaction[]; total: number }>;
   getProjectCounts(workspaceId: string): Promise<{ total: number; active: number }>;
+  
+  // Template operations
+  getAllTemplates(): Promise<Template[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -871,7 +874,7 @@ export class DatabaseStorage implements IStorage {
 
   // Video Project operations
   async createVideoProject(projectData: InsertVideoProject): Promise<VideoProject> {
-    const [project] = await db.insert(videoProjects).values(projectData).returning();
+    const [project] = await db.insert(videoProjects).values([projectData]).returning();
     return project;
   }
 

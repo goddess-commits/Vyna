@@ -418,6 +418,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get template library
+  app.get("/api/studio/templates", async (req, res) => {
+    try {
+      const { category, search, premium } = req.query;
+      
+      // Get all templates with optional filtering
+      let templates = await storage.getAllTemplates();
+      
+      // Filter by category
+      if (category && category !== "all") {
+        templates = templates.filter((t) => t.category === category);
+      }
+      
+      // Filter by premium status
+      if (premium !== undefined) {
+        const isPremium = premium === "true";
+        templates = templates.filter((t) => t.isPremium === isPremium);
+      }
+      
+      // Search filter (name or description)
+      if (search) {
+        const searchLower = String(search).toLowerCase();
+        templates = templates.filter((t) => 
+          t.name.toLowerCase().includes(searchLower) ||
+          t.description.toLowerCase().includes(searchLower)
+        );
+      }
+      
+      res.json(templates);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch templates" });
+    }
+  });
+
   // VIDEO GENERATION ROUTES
 
   // Get available video providers
