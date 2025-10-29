@@ -44,7 +44,7 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
   const [selectedReplica, setSelectedReplica] = useState("");
   const [selectedVideoTemplate, setSelectedVideoTemplate] = useState("");
   const [selectedTemplateCategory, setSelectedTemplateCategory] = useState("all");
-  const [videoDuration, setVideoDuration] = useState(60); // Duration in seconds (30-120)
+  const [videoDuration, setVideoDuration] = useState(10); // Duration in seconds (8-15)
   const [selectedProvider, setSelectedProvider] = useState("huggingface"); // Default to HF
 
   const { data: credits } = useQuery<UserCredits>({
@@ -693,18 +693,18 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
                       </Label>
                       <Slider
                         id="duration"
-                        min={30}
-                        max={120}
-                        step={10}
+                        min={8}
+                        max={15}
+                        step={1}
                         value={[videoDuration]}
                         onValueChange={(value) => setVideoDuration(value[0])}
                         className="w-full"
                         data-testid="slider-duration"
                       />
                       <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>30s (Short)</span>
-                        <span>60s (Standard)</span>
-                        <span>120s (Extended)</span>
+                        <span>8s</span>
+                        <span>10s</span>
+                        <span>15s</span>
                       </div>
                     </div>
 
