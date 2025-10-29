@@ -11,6 +11,64 @@ export interface PikaVideoResponse {
 }
 
 /**
+ * Check status of Pika video generation
+ * @param requestId - Fal.ai request ID
+ * @returns Promise<PikaVideoResponse>
+ */
+export async function checkPikaVideoStatus(requestId: string): Promise<PikaVideoResponse> {
+  const FAL_KEY = process.env.FAL_KEY;
+  
+  if (!FAL_KEY) {
+    throw new Error("FAL_KEY environment variable is not set.");
+  }
+  
+  try {
+    const statusResponse = await fetch(`https://queue.fal.run/fal-ai/pika/v2.2/text-to-video/requests/${requestId}/status`, {
+      headers: {
+        "Authorization": `Key ${FAL_KEY}`,
+      },
+    });
+    
+    if (!statusResponse.ok) {
+      throw new Error(`Failed to check status: ${statusResponse.status}`);
+    }
+    
+    const statusData = await statusResponse.json();
+    
+    if (statusData.status === "COMPLETED") {
+      const resultResponse = await fetch(`https://queue.fal.run/fal-ai/pika/v2.2/text-to-video/requests/${requestId}`, {
+        headers: {
+          "Authorization": `Key ${FAL_KEY}`,
+        },
+      });
+      
+      const finalResult = await resultResponse.json();
+      const videoUrl = finalResult.video?.url;
+      
+      return {
+        video_id: requestId,
+        status: "completed",
+        video_url: videoUrl,
+      };
+    } else if (statusData.status === "FAILED") {
+      return {
+        video_id: requestId,
+        status: "failed",
+        error: statusData.error || "Generation failed",
+      };
+    } else {
+      return {
+        video_id: requestId,
+        status: "processing",
+      };
+    }
+  } catch (error: any) {
+    console.error(`Error checking Pika status for ${requestId}:`, error);
+    throw error;
+  }
+}
+
+/**
  * Generate video using Pika via Fal.ai API
  * @param prompt - Text description of the video
  * @param duration - Video duration in seconds (3-5s)
@@ -62,50 +120,11 @@ export async function generatePikaVideo(
     
     console.log(`[${projectId}] Pika video queued - request_id: ${requestId}`);
     
-    // Poll for result
-    let attempts = 0;
-    const maxAttempts = 60; // 5 minutes max
-    
-    while (attempts < maxAttempts) {
-      await new Promise(resolve => setTimeout(resolve, 5000)); // Wait 5 seconds
-      
-      const statusResponse = await fetch(`https://queue.fal.run/fal-ai/pika/v2.2/text-to-video/requests/${requestId}/status`, {
-        headers: {
-          "Authorization": `Key ${FAL_KEY}`,
-        },
-      });
-      
-      const statusData = await statusResponse.json();
-      
-      if (statusData.status === "COMPLETED") {
-        const resultResponse = await fetch(`https://queue.fal.run/fal-ai/pika/v2.2/text-to-video/requests/${requestId}`, {
-          headers: {
-            "Authorization": `Key ${FAL_KEY}`,
-          },
-        });
-        
-        const finalResult = await resultResponse.json();
-        const videoUrl = finalResult.video?.url;
-        
-        if (!videoUrl) {
-          throw new Error(`No video URL in completed result: ${JSON.stringify(finalResult)}`);
-        }
-        
-        console.log(`[${projectId}] Pika video generation complete - URL: ${videoUrl}`);
-        
-        return {
-          video_id: requestId,
-          status: "completed",
-          video_url: videoUrl,
-        };
-      } else if (statusData.status === "FAILED") {
-        throw new Error(`Pika generation failed: ${JSON.stringify(statusData)}`);
-      }
-      
-      attempts++;
-    }
-    
-    throw new Error("Pika generation timed out after 5 minutes");
+    // Return immediately - client will poll for status
+    return {
+      video_id: requestId,
+      status: "processing",
+    };
   } catch (error: any) {
     console.error(`[${projectId}] Pika video generation error:`, error);
     throw new Error(`Pika video generation failed: ${error.message}`);

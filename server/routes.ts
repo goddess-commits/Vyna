@@ -529,7 +529,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             });
           });
       } else if (provider === "kling") {
-        const { generateKlingVideo } = await import("./services/kling-video.js");
+        const { generateKlingVideo } = await import("./services/kling-video");
         generateKlingVideo(prompt, validatedDuration, project.id)
           .then(async (videoData) => {
             await storage.updateVideoProject(project.id, {
@@ -555,7 +555,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             });
           });
       } else if (provider === "pika") {
-        const { generatePikaVideo } = await import("./services/pika-video.js");
+        const { generatePikaVideo } = await import("./services/pika-video");
         generatePikaVideo(prompt, validatedDuration, project.id)
           .then(async (videoData) => {
             await storage.updateVideoProject(project.id, {
@@ -666,7 +666,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Poll video status (check with Tavus and update project)
+  // Poll video status (check with provider API and update project)
   app.get("/api/studio/video/projects/:id/status", async (req, res) => {
     try {
       const project = await storage.getVideoProject(req.params.id);
@@ -679,39 +679,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(project);
       }
 
-      // If processing, check Tavus status
+      // If processing, check provider status
       if (project.videoUrl && project.status === "processing") {
         try {
-          const tavusVideo = await getVideoStatus(project.videoUrl);
+          let providerResponse: any;
+          let progress = project.progress || 20;
           
-          // Calculate progress based on Tavus status
-          let progress = project.progress || 20; // Default to 20% if just started
-          if (tavusVideo.status === "queued") {
-            progress = 30;
-          } else if (tavusVideo.status === "generating") {
-            progress = 60;
-          } else if (tavusVideo.status === "completed") {
-            progress = 100;
+          // Check status based on provider
+          if (project.provider === "tavus") {
+            providerResponse = await getVideoStatus(project.videoUrl);
+            // Calculate progress based on Tavus status
+            if (providerResponse.status === "queued") {
+              progress = 30;
+            } else if (providerResponse.status === "generating") {
+              progress = 60;
+            } else if (providerResponse.status === "completed") {
+              progress = 100;
+            }
+          } else if (project.provider === "pika") {
+            const { checkPikaVideoStatus } = await import("./services/pika-video");
+            providerResponse = await checkPikaVideoStatus(project.videoUrl);
+            if (providerResponse.status === "processing") {
+              progress = 50;
+            } else if (providerResponse.status === "completed") {
+              progress = 100;
+            }
+          } else if (project.provider === "kling") {
+            const { checkKlingVideoStatus } = await import("./services/kling-video");
+            providerResponse = await checkKlingVideoStatus(project.videoUrl);
+            if (providerResponse.status === "processing") {
+              progress = 50;
+            } else if (providerResponse.status === "completed") {
+              progress = 100;
+            }
+          } else if (project.provider === "huggingface") {
+            const { checkHuggingFaceVideoStatus } = await import("./services/huggingface-video");
+            providerResponse = await checkHuggingFaceVideoStatus(project.videoUrl);
+            if (providerResponse.status === "processing") {
+              progress = 50;
+            } else if (providerResponse.status === "completed") {
+              progress = 100;
+            }
           }
           
-          if (tavusVideo.status === "completed" && tavusVideo.download_url) {
-            const updated = await storage.updateVideoProject(project.id, {
-              status: "completed",
-              progress: 100,
-              videoUrl: tavusVideo.download_url,
-              thumbnailUrl: tavusVideo.hosted_url || null,
-              completedAt: new Date(),
-            });
-            await storage.incrementVideoGenerationCount(project.userId);
-            return res.json(updated);
-          } else if (tavusVideo.status === "failed") {
+          // Handle completed status (provider-specific URL fields)
+          if (providerResponse && providerResponse.status === "completed") {
+            // Different providers use different field names for video URLs
+            const videoUrl = providerResponse.video_url || providerResponse.download_url;
+            const thumbnailUrl = providerResponse.hosted_url || providerResponse.thumbnail_url || null;
+            
+            if (videoUrl) {
+              const updated = await storage.updateVideoProject(project.id, {
+                status: "completed",
+                progress: 100,
+                videoUrl: videoUrl,
+                thumbnailUrl: thumbnailUrl,
+                completedAt: new Date(),
+              });
+              await storage.incrementVideoGenerationCount(project.userId);
+              return res.json(updated);
+            }
+          } else if (providerResponse && providerResponse.status === "failed") {
             const updated = await storage.updateVideoProject(project.id, {
               status: "failed",
               progress: 0,
-              errorMessage: "Video generation failed",
+              errorMessage: providerResponse.error || "Video generation failed",
             });
             return res.json(updated);
-          } else {
+          } else if (providerResponse) {
             // Update progress for in-progress statuses
             const updated = await storage.updateVideoProject(project.id, {
               progress,
@@ -720,6 +755,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         } catch (error) {
           // Log error server-side only, don't expose to client
+          console.error(`Status check error for project ${project.id}:`, error);
         }
       }
 

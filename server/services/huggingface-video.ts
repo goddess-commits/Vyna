@@ -80,17 +80,27 @@ export async function generateHFVideo(
 }
 
 /**
- * Check status of video generation
+ * Check status of video generation (alias for consistency)
+ * @param videoId - The video ID from generateHFVideo
+ * @returns Promise<HFVideoResponse>
+ */
+export async function checkHuggingFaceVideoStatus(videoId: string): Promise<HFVideoResponse> {
+  // HuggingFace via Fal.ai returns results immediately (synchronous), 
+  // so status is always completed if we have a video_id
+  return {
+    video_id: videoId,
+    status: "completed",
+    video_url: videoId, // For HF, the videoId is actually the URL
+  };
+}
+
+/**
+ * Check status of video generation (legacy)
  * @param videoId - The video ID from generateHFVideo
  * @returns Promise<HFVideoResponse>
  */
 export async function getHFVideoStatus(videoId: string): Promise<HFVideoResponse> {
-  // Fal.ai returns results immediately, so this is mostly for compatibility
-  return {
-    video_id: videoId,
-    status: "completed",
-    video_url: "",
-  };
+  return checkHuggingFaceVideoStatus(videoId);
 }
 
 /**
