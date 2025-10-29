@@ -37,7 +37,8 @@ export async function generateHFVideo(
     // For 8-15s at 24fps: 8s=193 frames, 10s=241 frames, 15s=361 frames
     const fps = 24;
     const targetFrames = Math.round(duration * fps);
-    const numFrames = Math.floor((targetFrames - 1) / 8) * 8 + 1; // Ensure divisible by 8+1
+    // Round to nearest valid frame count (8n+1) instead of flooring
+    const numFrames = Math.round((targetFrames - 1) / 8) * 8 + 1; // Ensure divisible by 8+1
     
     console.log(`[${projectId}] Calculated frames: ${numFrames} (${fps} FPS)`);
     
@@ -47,18 +48,18 @@ export async function generateHFVideo(
       headers: {
         "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
         "Content-Type": "application/json",
-        "Prefer": "wait",
       },
       body: JSON.stringify({
-        version: "lightricks/ltx-video:latest",
+        version: "5ddec822499d46d11a93a92ef87e26adefda6608279d9d35c454e50e5e298d92",
         input: {
           prompt: prompt,
           negative_prompt: "worst quality, inconsistent motion, blurry, jittery, distorted",
-          num_frames: numFrames,
-          width: 768,
-          height: 512,
-          num_inference_steps: 30,
-          guidance_scale: 3.0,
+          length: numFrames,
+          target_size: 640,
+          aspect_ratio: "3:2",
+          cfg: 3,
+          steps: 30,
+          model: "0.9.1",
         },
       }),
     });
@@ -74,7 +75,7 @@ export async function generateHFVideo(
     
     console.log(`[${projectId}] Prediction created: ${prediction.id}, status: ${prediction.status}`);
     
-    // Step 2: Poll for completion (if not using Prefer: wait)
+    // Step 2: Poll for completion
     let finalPrediction = prediction;
     let pollCount = 0;
     const maxPolls = 60; // 5 minutes max
@@ -87,6 +88,20 @@ export async function generateHFVideo(
           "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
         },
       });
+      
+      if (!statusResponse.ok) {
+        const errorText = await statusResponse.text();
+        console.error(`[${projectId}] Polling error (${statusResponse.status}):`, errorText);
+        
+        // Handle rate limiting and transient errors
+        if (statusResponse.status === 429 || statusResponse.status >= 500) {
+          pollCount++;
+          console.log(`[${projectId}] Retrying after transient error...`);
+          continue;
+        }
+        
+        throw new Error(`Polling failed: ${statusResponse.status} ${errorText}`);
+      }
       
       finalPrediction = await statusResponse.json();
       pollCount++;
@@ -102,8 +117,24 @@ export async function generateHFVideo(
       throw new Error("Video generation timed out");
     }
     
-    // Step 3: Get the video URL
-    const videoUrl = finalPrediction.output;
+    // Step 3: Extract the video URL from the response
+    // Replicate returns output as either a string URL or an object/array containing the URL
+    let videoUrl: string;
+    
+    if (typeof finalPrediction.output === "string") {
+      videoUrl = finalPrediction.output;
+    } else if (Array.isArray(finalPrediction.output)) {
+      videoUrl = finalPrediction.output[0];
+    } else if (finalPrediction.output?.video) {
+      videoUrl = finalPrediction.output.video;
+    } else {
+      throw new Error("Invalid output format from Replicate API");
+    }
+    
+    if (!videoUrl || typeof videoUrl !== "string") {
+      throw new Error(`Failed to extract video URL from output: ${JSON.stringify(finalPrediction.output)}`);
+    }
+    
     console.log(`[${projectId}] Video generation complete - URL: ${videoUrl}`);
     
     return {
