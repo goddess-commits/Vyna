@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { ImageProject, VideoProject, Credits, Template } from "@shared/schema";
+import type { ImageProject, VideoProject, Credits, Template, Bounty } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb, Clock, Library } from "lucide-react";
+import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb, Clock, Library, Trophy, DollarSign, Calendar } from "lucide-react";
 import { AD_TEMPLATES, TEMPLATE_CATEGORIES, getTemplatesByCategory } from "@/lib/ad-templates";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
 import type { SubscriptionTier } from "@shared/tier-config";
 import TemplateGallery from "./template-gallery";
+import { format } from "date-fns";
 
 const AVAILABLE_MODELS = [
   {
@@ -36,6 +37,7 @@ const AVAILABLE_MODELS = [
 interface StudioWidgetProps {
   embedded?: boolean;
   onOpenExternal?: () => void;
+  bounty?: Bounty;
 }
 
 interface UpgradeModalState {
@@ -45,7 +47,7 @@ interface UpgradeModalState {
   message: string;
 }
 
-export default function StudioWidget({ embedded = false, onOpenExternal }: StudioWidgetProps) {
+export default function StudioWidget({ embedded = false, onOpenExternal, bounty }: StudioWidgetProps) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState<"image" | "video">("image");
@@ -381,25 +383,99 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
           </div>
         )}
 
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "image" | "video")} className="w-full">
-          <TabsList className={`grid w-full ${embedded ? 'max-w-sm' : 'max-w-md mx-auto'} grid-cols-2 mb-8 bg-white/20 dark:bg-slate-800/20 backdrop-blur-md border border-white/20 dark:border-white/10 rounded-2xl p-1`}>
-            <TabsTrigger 
-              value="image" 
-              className="rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-lg"
-              data-testid="tab-image"
-            >
-              <ImageIcon className="w-4 h-4 mr-2" />
-              Images
-            </TabsTrigger>
-            <TabsTrigger 
-              value="video" 
-              className="rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-lg"
-              data-testid="tab-video"
-            >
-              <VideoIcon className="w-4 h-4 mr-2" />
-              Videos
-            </TabsTrigger>
-          </TabsList>
+        <div className={bounty ? "grid grid-cols-1 xl:grid-cols-[320px,1fr] gap-8" : ""}>
+          {/* Bounty Brief Sidebar - Only visible when bounty context exists */}
+          {bounty && (
+            <aside className="space-y-4">
+              <Card className="backdrop-blur-xl bg-white/10 dark:bg-slate-900/10 border-2 border-primary/20 dark:border-primary/10 rounded-3xl shadow-2xl sticky top-8">
+                <CardHeader className="border-b border-primary/20 pb-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                      <Trophy className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-lg text-slate-900 dark:text-white mb-1">
+                        Bounty Brief
+                      </CardTitle>
+                      <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                        Create content for this campaign
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4 pt-6">
+                  <div>
+                    <h3 className="font-bold text-slate-900 dark:text-white mb-2">
+                      {bounty.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-4">
+                      {bounty.description}
+                    </p>
+                  </div>
+
+                  <div className="space-y-3 pt-2 border-t border-white/10">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                        <DollarSign className="w-4 h-4 text-green-600 dark:text-green-400" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Prize Pool</p>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">
+                          ${bounty.prizePool}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-violet-500/20 flex items-center justify-center flex-shrink-0">
+                        <Trophy className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Points/Action</p>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">
+                          {bounty.pointsPerAction} pts
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
+                        <Calendar className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Deadline</p>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">
+                          {format(new Date(bounty.expiryDate), "MMM d, yyyy")}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </aside>
+          )}
+
+          {/* Main Studio Content */}
+          <div className="flex-1 min-w-0">
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "image" | "video")} className="w-full">
+              <TabsList className={`grid w-full ${embedded ? 'max-w-sm' : 'max-w-md mx-auto'} grid-cols-2 mb-8 bg-white/20 dark:bg-slate-800/20 backdrop-blur-md border border-white/20 dark:border-white/10 rounded-2xl p-1`}>
+                <TabsTrigger 
+                  value="image" 
+                  className="rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-lg"
+                  data-testid="tab-image"
+                >
+                  <ImageIcon className="w-4 h-4 mr-2" />
+                  Images
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="video" 
+                  className="rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-lg"
+                  data-testid="tab-video"
+                >
+                  <VideoIcon className="w-4 h-4 mr-2" />
+                  Videos
+                </TabsTrigger>
+              </TabsList>
 
           <TabsContent value="image" className="mt-0">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -938,7 +1014,9 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
               </div>
             </div>
           </TabsContent>
-        </Tabs>
+            </Tabs>
+          </div>
+        </div>
       </div>
 
       {/* Template Gallery Dialog */}
