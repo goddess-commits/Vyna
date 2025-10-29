@@ -4,7 +4,6 @@ import { ArrowLeft, Bookmark, Share2, Trophy, Users, Calendar, DollarSign, Play 
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import type { Bounty, LeaderboardEntry, Participant } from "@shared/schema";
-import StudioWidget from "@/components/studio-widget";
 
 type LeaderboardWithParticipant = LeaderboardEntry & { participant: Participant };
 
@@ -28,17 +27,13 @@ interface FullscreenCardProps {
 
 export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps) {
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [activeTab, setActiveTab] = useState<'join' | 'studio' | 'leaderboard'>('join');
+  const [activeTab, setActiveTab] = useState<'join' | 'leaderboard'>('join');
 
   // Fetch leaderboard with participant details
   const { data: leaderboardData = [], isLoading: leaderboardLoading } = useQuery<LeaderboardWithParticipant[]>({
     queryKey: [`/api/bounties/${bounty.id}/leaderboard?includeParticipants=true`],
     refetchInterval: 10000, // Refresh every 10 seconds for real-time updates
   });
-
-  const handleOpenStudioExternal = () => {
-    window.open('/studio', '_blank', 'noopener,noreferrer');
-  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -159,20 +154,9 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                   ? 'border-primary text-primary bg-primary-muted'
                   : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50'
               }`}
-              data-testid="tab-join-bounty"
+              data-testid="tab-details"
             >
-              Join Bounty
-            </button>
-            <button
-              onClick={() => setActiveTab('studio')}
-              className={`flex-1 px-6 py-4 text-sm font-semibold border-b-2 transition-all duration-150 ${
-                activeTab === 'studio'
-                  ? 'border-primary text-primary bg-primary-muted'
-                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50'
-              }`}
-              data-testid="tab-studio"
-            >
-              Studio
+              Details
             </button>
             <button
               onClick={() => setActiveTab('leaderboard')}
@@ -328,12 +312,6 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
-
-            {activeTab === 'studio' && (
-              <div>
-                <StudioWidget embedded={true} onOpenExternal={handleOpenStudioExternal} />
               </div>
             )}
 
