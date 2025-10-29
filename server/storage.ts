@@ -71,6 +71,7 @@ export interface IStorage {
   addCredits(workspaceId: string, amount: number, reason: string, metadata?: string): Promise<Credits | undefined>;
   createCreditTransaction(transactionData: InsertCreditTransaction): Promise<CreditTransaction>;
   resetMonthlyCredits(workspaceId: string, newBalance: number): Promise<Credits | undefined>;
+  getCreditTransactionsByPeriod(workspaceId: string, startDate: Date | null, endDate: Date | null): Promise<CreditTransaction[]>;
   
   // Template operations
   getAllTemplates(): Promise<Template[]>;
@@ -135,6 +136,11 @@ export interface IStorage {
   updateVideoProject(id: string, updates: Partial<VideoProject>): Promise<VideoProject | undefined>;
   deleteVideoProject(id: string): Promise<boolean>;
   toggleVideoFavorite(id: string): Promise<VideoProject | undefined>;
+  
+  // Usage Dashboard operations
+  getRecentProjects(workspaceId: string, limit: number): Promise<Array<{ id: string; type: 'image' | 'video'; prompt: string; status: string; creditCost: number; createdAt: Date }>>;
+  getCreditTransactions(workspaceId: string, limit: number, offset: number): Promise<{ transactions: CreditTransaction[]; total: number }>;
+  getProjectCounts(workspaceId: string): Promise<{ total: number; active: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -910,6 +916,136 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error("Error toggling favorite:", error);
       return undefined;
+    }
+  }
+
+  // Usage Dashboard operations
+  async getRecentProjects(workspaceId: string, limit: number): Promise<Array<{ id: string; type: 'image' | 'video'; prompt: string; status: string; creditCost: number; createdAt: Date }>> {
+    const imageProjs = await db
+      .select({
+        id: imageProjects.id,
+        prompt: imageProjects.prompt,
+        status: imageProjects.status,
+        creditCost: imageProjects.creditCost,
+        createdAt: imageProjects.createdAt,
+      })
+      .from(imageProjects)
+      .where(eq(imageProjects.workspaceId, workspaceId))
+      .orderBy(desc(imageProjects.createdAt))
+      .limit(limit);
+
+    const videoProjs = await db
+      .select({
+        id: videoProjects.id,
+        prompt: videoProjects.prompt,
+        status: videoProjects.status,
+        creditCost: videoProjects.creditCost,
+        createdAt: videoProjects.createdAt,
+      })
+      .from(videoProjects)
+      .where(eq(videoProjects.workspaceId, workspaceId))
+      .orderBy(desc(videoProjects.createdAt))
+      .limit(limit);
+
+    const allProjects = [
+      ...imageProjs.map(p => ({ ...p, type: 'image' as const })),
+      ...videoProjs.map(p => ({ ...p, type: 'video' as const })),
+    ];
+
+    return allProjects
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, limit);
+  }
+
+  async getCreditTransactions(workspaceId: string, limit: number, offset: number): Promise<{ transactions: CreditTransaction[]; total: number }> {
+    const transactions = await db
+      .select()
+      .from(creditTransactions)
+      .where(eq(creditTransactions.workspaceId, workspaceId))
+      .orderBy(desc(creditTransactions.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    const [{ count }] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(creditTransactions)
+      .where(eq(creditTransactions.workspaceId, workspaceId));
+
+    return {
+      transactions,
+      total: count || 0,
+    };
+  }
+
+  async getProjectCounts(workspaceId: string): Promise<{ total: number; active: number }> {
+    const [imageCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(imageProjects)
+      .where(eq(imageProjects.workspaceId, workspaceId));
+
+    const [videoCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(videoProjects)
+      .where(eq(videoProjects.workspaceId, workspaceId));
+
+    const [activeImageCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(imageProjects)
+      .where(and(
+        eq(imageProjects.workspaceId, workspaceId),
+        eq(imageProjects.status, 'completed')
+      ));
+
+    const [activeVideoCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(videoProjects)
+      .where(and(
+        eq(videoProjects.workspaceId, workspaceId),
+        eq(videoProjects.status, 'completed')
+      ));
+
+    return {
+      total: (imageCount?.count || 0) + (videoCount?.count || 0),
+      active: (activeImageCount?.count || 0) + (activeVideoCount?.count || 0),
+    };
+  }
+
+  async getCreditTransactionsByPeriod(workspaceId: string, startDate: Date | null, endDate: Date | null): Promise<CreditTransaction[]> {
+    try {
+      let query = db
+        .select()
+        .from(creditTransactions)
+        .where(eq(creditTransactions.workspaceId, workspaceId));
+
+      // If both dates are provided, filter by date range
+      if (startDate && endDate) {
+        const transactions = await db
+          .select()
+          .from(creditTransactions)
+          .where(and(
+            eq(creditTransactions.workspaceId, workspaceId),
+            sql`${creditTransactions.createdAt} >= ${startDate}`,
+            sql`${creditTransactions.createdAt} <= ${endDate}`
+          ))
+          .orderBy(desc(creditTransactions.createdAt));
+        return transactions;
+      } else if (startDate) {
+        const transactions = await db
+          .select()
+          .from(creditTransactions)
+          .where(and(
+            eq(creditTransactions.workspaceId, workspaceId),
+            sql`${creditTransactions.createdAt} >= ${startDate}`
+          ))
+          .orderBy(desc(creditTransactions.createdAt));
+        return transactions;
+      }
+
+      // No date filter, return all transactions
+      return await query.orderBy(desc(creditTransactions.createdAt));
+    } catch (error) {
+      console.error("Error getting credit transactions by period:", error);
+      return [];
     }
   }
 }

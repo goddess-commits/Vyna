@@ -856,6 +856,153 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // USAGE DASHBOARD ROUTES
+
+  // Get usage dashboard data
+  app.get("/api/usage/dashboard", requireAuth, async (req, res) => {
+    try {
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const workspaces = await storage.getUserWorkspaces(user.id);
+      if (!workspaces || workspaces.length === 0) {
+        return res.status(404).json({ message: "No workspace found" });
+      }
+      const workspace = workspaces[0];
+
+      const [subscription, credits, recentGenerations, projectCounts] = await Promise.all([
+        storage.getWorkspaceSubscription(workspace.id),
+        storage.getWorkspaceCredits(workspace.id),
+        storage.getRecentProjects(workspace.id, 10),
+        storage.getProjectCounts(workspace.id),
+      ]);
+
+      if (!subscription || !credits) {
+        return res.status(500).json({ message: "Workspace data incomplete" });
+      }
+
+      const { getTierLimits } = await import("@shared/tier-config");
+      const tierLimits = getTierLimits(subscription.tier);
+
+      // Calculate monthly usage from credit transactions
+      const transactions = await storage.getCreditTransactionsByPeriod(
+        workspace.id,
+        subscription.currentPeriodStart,
+        subscription.currentPeriodEnd
+      );
+      const usedThisMonth = transactions
+        .filter(t => t.amount < 0)
+        .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+
+      const monthlyAllocation = tierLimits.monthlyCredits;
+      const isUnlimited = monthlyAllocation === null;
+      const balance = credits.balance;
+
+      const creditsRemaining = balance;
+      const creditsUsedPercent = monthlyAllocation && monthlyAllocation > 0 ? (usedThisMonth / monthlyAllocation) * 100 : 0;
+
+      let lowCredits = false;
+      let projectLimit = false;
+      let suggestedTier: 'creator' | 'pro' | 'agency' = 'creator';
+
+      // Check for low credits (only if not unlimited)
+      if (!isUnlimited && monthlyAllocation && creditsRemaining < monthlyAllocation * 0.2) {
+        lowCredits = true;
+        if (subscription.tier === 'free') {
+          suggestedTier = 'creator';
+        } else if (subscription.tier === 'creator') {
+          suggestedTier = 'pro';
+        } else if (subscription.tier === 'pro') {
+          suggestedTier = 'agency';
+        }
+      }
+
+      // Check for project limit
+      if (tierLimits.maxProjects !== null && projectCounts.total >= tierLimits.maxProjects * 0.67) {
+        projectLimit = true;
+        if (subscription.tier === 'free') {
+          suggestedTier = 'creator';
+        } else if (subscription.tier === 'creator') {
+          suggestedTier = 'pro';
+        } else if (subscription.tier === 'pro') {
+          suggestedTier = 'agency';
+        }
+      }
+
+      const dashboardData = {
+        workspace: {
+          id: workspace.id,
+          name: workspace.name,
+        },
+        subscription: {
+          tier: subscription.tier,
+          status: subscription.status,
+          currentPeriodStart: subscription.currentPeriodStart,
+          currentPeriodEnd: subscription.currentPeriodEnd,
+        },
+        credits: {
+          balance: creditsRemaining,
+          monthlyAllocation: monthlyAllocation,
+          usedThisMonth,
+          isUnlimited,
+        },
+        tierLimits: {
+          credits: tierLimits.monthlyCredits,
+          resolution: tierLimits.maxResolution,
+          projects: tierLimits.maxProjects,
+          storage: tierLimits.storageGB,
+          seats: tierLimits.maxSeats,
+          features: {
+            premiumTemplates: tierLimits.premiumTemplates,
+            apiAccess: tierLimits.apiAccess,
+            whiteLabel: tierLimits.whiteLabel,
+            customIntegrations: tierLimits.customIntegrations,
+          },
+        },
+        recentGenerations,
+        projectCounts,
+        upgradePrompts: {
+          lowCredits,
+          projectLimit,
+          suggestedTier,
+        },
+      };
+
+      res.json(dashboardData);
+    } catch (error) {
+      console.error("Dashboard error:", error);
+      res.status(500).json({ message: sanitizeError(error) });
+    }
+  });
+
+  // Get credit transactions with pagination
+  app.get("/api/usage/transactions", requireAuth, async (req, res) => {
+    try {
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const workspaces = await storage.getUserWorkspaces(user.id);
+      if (!workspaces || workspaces.length === 0) {
+        return res.status(404).json({ message: "No workspace found" });
+      }
+      const workspace = workspaces[0];
+
+      const limit = Math.min(parseInt(req.query.limit as string) || 50, 100);
+      const offset = Math.max(parseInt(req.query.offset as string) || 0, 0);
+
+      const result = await storage.getCreditTransactions(workspace.id, limit, offset);
+
+      res.json(result);
+    } catch (error) {
+      console.error("Transactions error:", error);
+      res.status(500).json({ message: sanitizeError(error) });
+    }
+  });
+
   // DESIGN SYSTEM PREVIEW
   app.get("/design-preview", async (req, res) => {
     try {

@@ -10,6 +10,8 @@ import Home from "@/pages/home";
 import Studio from "@/pages/studio";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
+import UsageDashboard from "@/pages/UsageDashboard";
+import TransactionHistory from "@/pages/TransactionHistory";
 import BiotechDemo from "@/pages/biotech-demo";
 import VynaConceptDemo from "@/pages/vyna-concept-demo";
 import NotFound from "@/pages/not-found";
@@ -23,6 +25,16 @@ function Router() {
       <Route path="/studio">
         <ProtectedRoute>
           <Studio />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/usage">
+        <ProtectedRoute>
+          <UsageDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/usage/transactions">
+        <ProtectedRoute>
+          <TransactionHistory />
         </ProtectedRoute>
       </Route>
       <Route path="/demo/biotech" component={BiotechDemo} />
