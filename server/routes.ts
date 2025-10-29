@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, insertVideoProjectSchema, type User } from "@shared/schema";
+import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, insertVideoProjectSchema, insertSubmissionSchema, type User } from "@shared/schema";
 import { z } from "zod";
 import { generateImage } from "./services/huggingface";
 import { generateVideo, getVideoStatus, getStockReplicas } from "./services/tavus";
@@ -217,6 +217,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(score);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch participant score" });
+    }
+  });
+
+  // SUBMISSION ROUTES
+
+  // Submit a project to a bounty
+  app.post("/api/bounties/:id/submit", async (req, res) => {
+    try {
+      // Validate request body
+      const submissionData = insertSubmissionSchema.parse({
+        bountyId: req.params.id,
+        participantId: req.body.participantId,
+        imageProjectId: req.body.imageProjectId || null,
+        videoProjectId: req.body.videoProjectId || null,
+      });
+
+      // Ensure at least one project ID is provided
+      if (!submissionData.imageProjectId && !submissionData.videoProjectId) {
+        return res.status(400).json({ 
+          message: "Either imageProjectId or videoProjectId must be provided" 
+        });
+      }
+
+      // Create submission
+      const submission = await storage.createSubmission(submissionData);
+
+      // Update participant score (award points for submission)
+      await storage.updateParticipantScore(
+        req.params.id,
+        req.body.participantId,
+        1 // Increment score by 1 action completed
+      );
+
+      res.status(201).json(submission);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid submission data", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: sanitizeError(error) });
+    }
+  });
+
+  // Get submissions by participant email
+  app.get("/api/submissions/my", async (req, res) => {
+    try {
+      const email = req.query.email as string;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email parameter is required" });
+      }
+
+      const submissions = await storage.getParticipantSubmissions(email);
+      res.json(submissions);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch submissions" });
+    }
+  });
+
+  // Get submissions for a bounty (for bounty creators)
+  app.get("/api/bounties/:id/submissions", async (req, res) => {
+    try {
+      const submissions = await storage.getBountySubmissions(req.params.id);
+      res.json(submissions);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch bounty submissions" });
+    }
+  });
+
+  // Update submission status (approve/reject)
+  app.patch("/api/submissions/:id/status", requireApiKey, async (req, res) => {
+    try {
+      const { status } = req.body;
+      
+      if (!status || !["pending", "approved", "rejected"].includes(status)) {
+        return res.status(400).json({ 
+          message: "Valid status is required (pending, approved, or rejected)" 
+        });
+      }
+
+      const submission = await storage.updateSubmissionStatus(req.params.id, status);
+      
+      if (!submission) {
+        return res.status(404).json({ message: "Submission not found" });
+      }
+
+      res.json(submission);
+    } catch (error) {
+      res.status(500).json({ message: sanitizeError(error) });
     }
   });
 

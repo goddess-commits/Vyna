@@ -9,6 +9,8 @@ import {
   type InsertImageProject,
   type VideoProject,
   type InsertVideoProject,
+  type Submission,
+  type InsertSubmission,
   type User,
   type InsertUser,
   type Workspace,
@@ -30,6 +32,7 @@ import {
   leaderboard,
   imageProjects,
   videoProjects,
+  submissions,
   users,
   workspaces,
   workspaceMembers,
@@ -104,6 +107,12 @@ export interface IStorage {
   getBountyLeaderboardWithParticipants(bountyId: string): Promise<Array<LeaderboardEntry & { participant: Participant }>>;
   updateParticipantScore(bountyId: string, participantId: string, scoreIncrement: number): Promise<LeaderboardEntry | undefined>;
   getParticipantScore(bountyId: string, participantId: string): Promise<LeaderboardEntry | undefined>;
+  
+  // Submission operations
+  createSubmission(submissionData: InsertSubmission): Promise<Submission>;
+  getParticipantSubmissions(participantEmail: string): Promise<Array<Submission & { bounty: Bounty; participant: Participant }>>;
+  getBountySubmissions(bountyId: string): Promise<Array<Submission & { participant: Participant }>>;
+  updateSubmissionStatus(id: string, status: "pending" | "approved" | "rejected"): Promise<Submission | undefined>;
   
   // Stats and Analytics operations
   getPlatformStats(): Promise<{
@@ -718,6 +727,66 @@ export class DatabaseStorage implements IStorage {
         eq(leaderboard.participantId, participantId)
       ));
     return entry || undefined;
+  }
+
+  // Submission operations
+  async createSubmission(submissionData: InsertSubmission): Promise<Submission> {
+    const [submission] = await db
+      .insert(submissions)
+      .values(submissionData)
+      .returning();
+    return submission;
+  }
+
+  async getParticipantSubmissions(participantEmail: string): Promise<Array<Submission & { bounty: Bounty; participant: Participant }>> {
+    const results = await db
+      .select({
+        id: submissions.id,
+        bountyId: submissions.bountyId,
+        participantId: submissions.participantId,
+        imageProjectId: submissions.imageProjectId,
+        videoProjectId: submissions.videoProjectId,
+        status: submissions.status,
+        submittedAt: submissions.submittedAt,
+        bounty: bounties,
+        participant: participants,
+      })
+      .from(submissions)
+      .innerJoin(bounties, eq(submissions.bountyId, bounties.id))
+      .innerJoin(participants, eq(submissions.participantId, participants.id))
+      .where(eq(participants.email, participantEmail))
+      .orderBy(desc(submissions.submittedAt));
+    
+    return results;
+  }
+
+  async getBountySubmissions(bountyId: string): Promise<Array<Submission & { participant: Participant }>> {
+    const results = await db
+      .select({
+        id: submissions.id,
+        bountyId: submissions.bountyId,
+        participantId: submissions.participantId,
+        imageProjectId: submissions.imageProjectId,
+        videoProjectId: submissions.videoProjectId,
+        status: submissions.status,
+        submittedAt: submissions.submittedAt,
+        participant: participants,
+      })
+      .from(submissions)
+      .innerJoin(participants, eq(submissions.participantId, participants.id))
+      .where(eq(submissions.bountyId, bountyId))
+      .orderBy(desc(submissions.submittedAt));
+    
+    return results;
+  }
+
+  async updateSubmissionStatus(id: string, status: "pending" | "approved" | "rejected"): Promise<Submission | undefined> {
+    const [submission] = await db
+      .update(submissions)
+      .set({ status })
+      .where(eq(submissions.id, id))
+      .returning();
+    return submission || undefined;
   }
 
   // Stats and Analytics operations
