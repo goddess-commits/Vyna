@@ -1,15 +1,20 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, insertVideoProjectSchema } from "@shared/schema";
+import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, insertVideoProjectSchema, type User } from "@shared/schema";
 import { z } from "zod";
 import { generateImage } from "./services/huggingface";
 import { generateVideo, getVideoStatus, getStockReplicas } from "./services/tavus";
 import { generateHFVideo, getHFVideoStatus } from "./services/huggingface-video";
 import { PROVIDER_CONFIGS, getAvailableProviders, hasCreditsRemaining } from "./services/providers";
 import { requireApiKey, aiGenerationLimiter, sanitizeError } from "./middleware/security";
+import { requireAuth } from "./middleware/auth";
+import authRoutes from "./auth-routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // AUTH ROUTES
+  app.use("/api/auth", authRoutes);
   
   // BOUNTY ROUTES
   
@@ -253,7 +258,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // VYNA AD CREATOR - STUDIO ROUTES
 
   // Generate image (rate limited)
-  app.post("/api/studio/generate", aiGenerationLimiter, async (req, res) => {
+  app.post("/api/studio/generate", requireAuth, aiGenerationLimiter, async (req, res) => {
     try {
       const { prompt, negativePrompt, model = "stabilityai/stable-diffusion-xl-base-1.0" } = req.body;
       
@@ -261,30 +266,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Prompt is required" });
       }
 
-      // For now, use a hardcoded userId (will be replaced with auth in future)
-      const userId = "demo-user";
-
-      // Check rate limiting for free tier
-      let credits = await storage.getUserCredits(userId);
-      if (!credits) {
-        credits = await storage.createUserCredits({ userId, tier: "free" });
+      // Get authenticated user
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
       }
 
-      // Enforce free tier rate limits (100 images max for demo/testing)
-      const FREE_TIER_LIMIT = 100;
-      if (credits.tier === "free" && credits.imageGenerationsCount >= FREE_TIER_LIMIT) {
-        return res.status(429).json({ 
-          message: `Free tier limit reached (${FREE_TIER_LIMIT} images). Upgrade to continue generating images.` 
+      // Get user's workspace
+      const workspaces = await storage.getUserWorkspaces(user.id);
+      if (!workspaces || workspaces.length === 0) {
+        return res.status(404).json({ message: "No workspace found. Please create a workspace first." });
+      }
+      const workspace = workspaces[0]; // Use first workspace
+
+      // Check workspace credits
+      const credits = await storage.getWorkspaceCredits(workspace.id);
+      if (!credits) {
+        return res.status(500).json({ message: "Credits not initialized for workspace" });
+      }
+
+      // Image generation costs 5 credits
+      const CREDIT_COST = 5;
+      if (credits.balance < CREDIT_COST) {
+        return res.status(402).json({ 
+          message: `Insufficient credits. You need ${CREDIT_COST} credits but only have ${credits.balance}. Please upgrade your plan.` 
         });
+      }
+
+      // Deduct credits BEFORE generation
+      const updatedCredits = await storage.deductCredits(workspace.id, CREDIT_COST, "image_generation", JSON.stringify({ model, prompt: prompt.substring(0, 100) }));
+      if (!updatedCredits) {
+        return res.status(500).json({ message: "Failed to deduct credits" });
       }
 
       // Create project record
       const project = await storage.createImageProject({
-        userId,
+        workspaceId: workspace.id,
+        userId: user.id,
         prompt,
         negativePrompt: negativePrompt || null,
         model,
-      });
+      } as any);
 
       // Start async image generation
       generateImage(prompt, negativePrompt, model, project.id)
@@ -294,7 +316,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
             imageUrl,
             completedAt: new Date(),
           });
-          await storage.incrementImageGenerationCount(userId);
         })
         .catch(async (error: any) => {
           await storage.updateImageProject(project.id, {
@@ -310,10 +331,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get user's image projects
-  app.get("/api/studio/projects", async (req, res) => {
+  app.get("/api/studio/projects", requireAuth, async (req, res) => {
     try {
-      const userId = "demo-user"; // Hardcoded for now
-      const projects = await storage.getUserImageProjects(userId);
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get user's workspace
+      const workspaces = await storage.getUserWorkspaces(user.id);
+      if (!workspaces || workspaces.length === 0) {
+        return res.status(404).json({ message: "No workspace found" });
+      }
+      const workspace = workspaces[0];
+
+      const projects = await storage.getWorkspaceImageProjects(workspace.id);
       res.json(projects);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch projects" });
@@ -359,14 +391,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get user credits
-  app.get("/api/studio/credits", async (req, res) => {
+  // Get workspace credits
+  app.get("/api/studio/credits", requireAuth, async (req, res) => {
     try {
-      const userId = "demo-user"; // Hardcoded for now
-      let credits = await storage.getUserCredits(userId);
-      
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get user's workspace
+      const workspaces = await storage.getUserWorkspaces(user.id);
+      if (!workspaces || workspaces.length === 0) {
+        return res.status(404).json({ message: "No workspace found" });
+      }
+      const workspace = workspaces[0];
+
+      const credits = await storage.getWorkspaceCredits(workspace.id);
       if (!credits) {
-        credits = await storage.createUserCredits({ userId, tier: "free" });
+        return res.status(500).json({ message: "Credits not initialized for workspace" });
       }
       
       res.json(credits);
@@ -377,43 +419,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // VIDEO GENERATION ROUTES
 
-  // Get available video providers with credit status
-  app.get("/api/studio/providers", async (req, res) => {
+  // Get available video providers
+  app.get("/api/studio/providers", requireAuth, async (req, res) => {
     try {
-      const userId = "demo-user";
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get user's workspace credits to determine if they can use providers
+      const workspaces = await storage.getUserWorkspaces(user.id);
+      if (!workspaces || workspaces.length === 0) {
+        return res.status(404).json({ message: "No workspace found" });
+      }
+      const workspace = workspaces[0];
+      const credits = await storage.getWorkspaceCredits(workspace.id);
+
       const providers = getAvailableProviders();
       
-      // Get credit status for each provider
-      const providersWithCredits = await Promise.all(
-        providers.map(async (provider) => {
-          let credits = await storage.getProviderCredits(userId, provider.id);
-          
-          // Initialize provider credits if not exists
-          if (!credits && provider.dailyLimit > 0) {
-            credits = await storage.createProviderCredits({
-              userId,
-              provider: provider.id,
-              dailyLimit: provider.dailyLimit,
-            });
-          }
-          
-          // Check and reset if 24 hours passed
-          if (credits) {
-            credits = await storage.checkAndResetExpiredCredits(userId, provider.id);
-          }
-          
-          const used = credits?.dailyUsed || 0;
-          const limit = provider.dailyLimit;
-          const remaining = limit === 0 ? Infinity : Math.max(0, limit - used);
-          
-          return {
-            ...provider,
-            dailyUsed: used,
-            dailyRemaining: remaining,
-            available: hasCreditsRemaining(used, limit),
-          };
-        })
-      );
+      // Map providers with credit availability
+      const providersWithCredits = providers.map((provider) => {
+        const balance = credits?.balance || 0;
+        // Credit costs: HuggingFace=duration*1, Pika=10, Kling=50, Tavus=80
+        let minCost = 10; // Default min cost
+        if (provider.id === "huggingface") minCost = 10; // 10 sec video
+        else if (provider.id === "pika") minCost = 10;
+        else if (provider.id === "kling") minCost = 50;
+        else if (provider.id === "tavus") minCost = 80;
+        
+        return {
+          ...provider,
+          available: balance >= minCost,
+          creditsRequired: minCost,
+        };
+      });
       
       res.json(providersWithCredits);
     } catch (error) {
@@ -432,7 +471,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Unified video generation (supports multiple providers)
-  app.post("/api/studio/video/generate-v2", aiGenerationLimiter, async (req, res) => {
+  app.post("/api/studio/video/generate-v2", requireAuth, aiGenerationLimiter, async (req, res) => {
     try {
       const { provider = "huggingface", prompt, replicaId, duration = 60 } = req.body;
       
@@ -440,48 +479,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Prompt is required" });
       }
 
-      const userId = "demo-user";
+      // Get authenticated user
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get user's workspace
+      const workspaces = await storage.getUserWorkspaces(user.id);
+      if (!workspaces || workspaces.length === 0) {
+        return res.status(404).json({ message: "No workspace found. Please create a workspace first." });
+      }
+      const workspace = workspaces[0];
+
       const providerConfig = PROVIDER_CONFIGS[provider];
       
       if (!providerConfig || !providerConfig.enabled) {
         return res.status(400).json({ message: `Provider '${provider}' is not available` });
       }
 
-      // Check and reset credits if needed
-      if (providerConfig.dailyLimit > 0) {
-        let credits = await storage.getProviderCredits(userId, provider);
-        
-        if (!credits) {
-          credits = await storage.createProviderCredits({
-            userId,
-            provider: provider as any,
-            dailyLimit: providerConfig.dailyLimit,
-          });
-        }
-        
-        credits = await storage.checkAndResetExpiredCredits(userId, provider);
-        
-        if (!hasCreditsRemaining(credits!.dailyUsed, credits!.dailyLimit)) {
-          return res.status(429).json({
-            message: `Daily limit reached for ${providerConfig.displayName}. Try another provider or wait 24 hours.`,
-          });
-        }
-      }
-
       // Validate duration
       const validatedDuration = Math.max(5, Math.min(providerConfig.maxDuration, duration));
 
+      // Calculate credit cost based on provider
+      let creditCost = 0;
+      if (provider === "huggingface") {
+        creditCost = validatedDuration * 1; // 1 credit per second
+      } else if (provider === "pika") {
+        creditCost = 10;
+      } else if (provider === "kling") {
+        creditCost = 50;
+      } else if (provider === "tavus") {
+        creditCost = 80;
+      }
+
+      // Check workspace credits
+      const credits = await storage.getWorkspaceCredits(workspace.id);
+      if (!credits) {
+        return res.status(500).json({ message: "Credits not initialized for workspace" });
+      }
+
+      if (credits.balance < creditCost) {
+        return res.status(402).json({
+          message: `Insufficient credits. You need ${creditCost} credits but only have ${credits.balance}. Please upgrade your plan.`,
+        });
+      }
+
+      // Deduct credits BEFORE generation
+      const updatedCredits = await storage.deductCredits(workspace.id, creditCost, `video_generation_${provider}`, JSON.stringify({ prompt: prompt.substring(0, 100), duration: validatedDuration }));
+      if (!updatedCredits) {
+        return res.status(500).json({ message: "Failed to deduct credits" });
+      }
+
       // Create video project
       const project = await storage.createVideoProject({
-        userId,
+        workspaceId: workspace.id,
+        userId: user.id,
         prompt,
         negativePrompt: null,
         provider: provider as any,
         model: providerConfig.name,
         duration: validatedDuration,
         resolution: "720p",
-        withAudio: 1,
-      });
+        withAudio: true,
+      } as any);
 
       // Generate video based on provider
       if (provider === "huggingface") {
@@ -493,10 +554,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
               progress: videoData.status === "completed" ? 100 : 50,
               completedAt: videoData.status === "completed" ? new Date() : undefined,
             });
-            
-            if (videoData.status === "completed") {
-              await storage.incrementVideoGenerationCount(userId);
-            }
           })
           .catch(async (error) => {
             await storage.updateVideoProject(project.id, {
@@ -516,11 +573,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
               videoUrl: videoData.video_id,
               progress: 10,
             });
-            
-            // Use provider credit
-            if (providerConfig.dailyLimit > 0) {
-              await storage.useProviderCredit(userId, provider, 1);
-            }
           })
           .catch(async (error: any) => {
             await storage.updateVideoProject(project.id, {
@@ -538,15 +590,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
               progress: videoData.status === "completed" ? 100 : 50,
               completedAt: videoData.status === "completed" ? new Date() : undefined,
             });
-            
-            if (videoData.status === "completed") {
-              await storage.incrementVideoGenerationCount(userId);
-            }
-            
-            // Use provider credit
-            if (providerConfig.dailyLimit > 0) {
-              await storage.useProviderCredit(userId, provider, 1);
-            }
           })
           .catch(async (error) => {
             await storage.updateVideoProject(project.id, {
@@ -564,15 +607,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
               progress: videoData.status === "completed" ? 100 : 50,
               completedAt: videoData.status === "completed" ? new Date() : undefined,
             });
-            
-            if (videoData.status === "completed") {
-              await storage.incrementVideoGenerationCount(userId);
-            }
-            
-            // Use provider credit
-            if (providerConfig.dailyLimit > 0) {
-              await storage.useProviderCredit(userId, provider, 1);
-            }
           })
           .catch(async (error) => {
             await storage.updateVideoProject(project.id, {
@@ -594,7 +628,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Legacy Tavus video generation route (for backward compatibility)
-  app.post("/api/studio/video/generate", aiGenerationLimiter, async (req, res) => {
+  app.post("/api/studio/video/generate", requireAuth, aiGenerationLimiter, async (req, res) => {
     try {
       const { replicaId, script, videoName, duration = 60 } = req.body;
       
@@ -605,32 +639,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate duration (30-120 seconds)
       const validatedDuration = Math.max(30, Math.min(120, duration));
 
-      const userId = "demo-user";
-
-      // Check rate limiting for free tier
-      let credits = await storage.getUserCredits(userId);
-      if (!credits) {
-        credits = await storage.createUserCredits({ userId, tier: "free" });
+      // Get authenticated user
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
       }
 
-      // Enforce free tier rate limits (5 minutes = 300 seconds of video for free tier)
-      const FREE_TIER_VIDEO_LIMIT_SECONDS = 300;
-      if (credits.tier === "free" && credits.videoGenerationsCount >= FREE_TIER_VIDEO_LIMIT_SECONDS) {
-        return res.status(429).json({ 
-          message: `Free tier limit reached (${FREE_TIER_VIDEO_LIMIT_SECONDS} seconds). Upgrade to continue generating videos.` 
+      // Get user's workspace
+      const workspaces = await storage.getUserWorkspaces(user.id);
+      if (!workspaces || workspaces.length === 0) {
+        return res.status(404).json({ message: "No workspace found. Please create a workspace first." });
+      }
+      const workspace = workspaces[0];
+
+      // Tavus costs 80 credits
+      const CREDIT_COST = 80;
+
+      // Check workspace credits
+      const credits = await storage.getWorkspaceCredits(workspace.id);
+      if (!credits) {
+        return res.status(500).json({ message: "Credits not initialized for workspace" });
+      }
+
+      if (credits.balance < CREDIT_COST) {
+        return res.status(402).json({
+          message: `Insufficient credits. You need ${CREDIT_COST} credits but only have ${credits.balance}. Please upgrade your plan.`,
         });
+      }
+
+      // Deduct credits BEFORE generation
+      const updatedCredits = await storage.deductCredits(workspace.id, CREDIT_COST, "video_generation_tavus", JSON.stringify({ script: script.substring(0, 100), duration: validatedDuration }));
+      if (!updatedCredits) {
+        return res.status(500).json({ message: "Failed to deduct credits" });
       }
 
       // Create video project record
       const project = await storage.createVideoProject({
-        userId,
+        workspaceId: workspace.id,
+        userId: user.id,
         prompt: script,
         negativePrompt: null,
+        provider: "tavus",
         model: "tavus",
         duration: validatedDuration,
         resolution: "720p",
-        withAudio: 1,
-      });
+        withAudio: true,
+      } as any);
 
       // Start async video generation
       generateVideo(replicaId, script, videoName || `Vyna Video ${project.id}`, project.id, validatedDuration)
@@ -656,10 +710,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get user's video projects
-  app.get("/api/studio/video/projects", async (req, res) => {
+  app.get("/api/studio/video/projects", requireAuth, async (req, res) => {
     try {
-      const userId = "demo-user";
-      const projects = await storage.getUserVideoProjects(userId);
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get user's workspace
+      const workspaces = await storage.getUserWorkspaces(user.id);
+      if (!workspaces || workspaces.length === 0) {
+        return res.status(404).json({ message: "No workspace found" });
+      }
+      const workspace = workspaces[0];
+
+      const projects = await storage.getWorkspaceVideoProjects(workspace.id);
       res.json(projects);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch video projects" });
@@ -736,7 +801,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 thumbnailUrl: thumbnailUrl,
                 completedAt: new Date(),
               });
-              await storage.incrementVideoGenerationCount(project.userId);
               return res.json(updated);
             }
           } else if (providerResponse && providerResponse.status === "failed") {

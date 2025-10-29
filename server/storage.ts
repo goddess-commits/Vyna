@@ -9,22 +9,80 @@ import {
   type InsertImageProject,
   type VideoProject,
   type InsertVideoProject,
-  type UserCredits,
-  type InsertUserCredits,
-  type ProviderCredits,
-  type InsertProviderCredits,
+  type User,
+  type InsertUser,
+  type Workspace,
+  type InsertWorkspace,
+  type WorkspaceMember,
+  type InsertWorkspaceMember,
+  type Subscription,
+  type InsertSubscription,
+  type Credits,
+  type InsertCredits,
+  type CreditTransaction,
+  type InsertCreditTransaction,
+  type Template,
+  type InsertTemplate,
+  type BrandKit,
+  type InsertBrandKit,
   bounties,
   participants,
   leaderboard,
   imageProjects,
   videoProjects,
-  userCredits,
-  providerCredits
+  users,
+  workspaces,
+  workspaceMembers,
+  subscriptions,
+  credits,
+  creditTransactions,
+  templates,
+  brandKits
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, lt } from "drizzle-orm";
 
 export interface IStorage {
+  // User operations
+  createUser(userData: InsertUser): Promise<User>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  getUserById(id: string): Promise<User | undefined>;
+  updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
+  
+  // Workspace operations
+  createWorkspace(workspaceData: InsertWorkspace): Promise<Workspace>;
+  getWorkspace(id: string): Promise<Workspace | undefined>;
+  getUserWorkspaces(userId: string): Promise<Workspace[]>;
+  updateWorkspace(id: string, updates: Partial<Workspace>): Promise<Workspace | undefined>;
+  
+  // Workspace members operations
+  addWorkspaceMember(memberData: InsertWorkspaceMember): Promise<WorkspaceMember>;
+  removeWorkspaceMember(workspaceId: string, userId: string): Promise<boolean>;
+  getWorkspaceMembers(workspaceId: string): Promise<WorkspaceMember[]>;
+  
+  // Subscription operations
+  createSubscription(subscriptionData: InsertSubscription): Promise<Subscription>;
+  getWorkspaceSubscription(workspaceId: string): Promise<Subscription | undefined>;
+  updateSubscription(id: string, updates: Partial<Subscription>): Promise<Subscription | undefined>;
+  
+  // Credits operations
+  getWorkspaceCredits(workspaceId: string): Promise<Credits | undefined>;
+  deductCredits(workspaceId: string, amount: number, reason: string, metadata?: string): Promise<Credits | undefined>;
+  addCredits(workspaceId: string, amount: number, reason: string, metadata?: string): Promise<Credits | undefined>;
+  createCreditTransaction(transactionData: InsertCreditTransaction): Promise<CreditTransaction>;
+  resetMonthlyCredits(workspaceId: string, newBalance: number): Promise<Credits | undefined>;
+  
+  // Template operations
+  getAllTemplates(): Promise<Template[]>;
+  getTemplate(id: string): Promise<Template | undefined>;
+  createTemplate(templateData: InsertTemplate): Promise<Template>;
+  getTemplatesByCategory(category: string): Promise<Template[]>;
+  
+  // Brand Kit operations
+  createBrandKit(brandKitData: InsertBrandKit): Promise<BrandKit>;
+  getWorkspaceBrandKits(workspaceId: string): Promise<BrandKit[]>;
+  updateBrandKit(id: string, updates: Partial<BrandKit>): Promise<BrandKit | undefined>;
+  
   // Bounty operations
   getBounty(id: string): Promise<Bounty | undefined>;
   getAllBounties(): Promise<Bounty[]>;
@@ -65,7 +123,7 @@ export interface IStorage {
   // Image Project operations
   createImageProject(projectData: InsertImageProject): Promise<ImageProject>;
   getImageProject(id: string): Promise<ImageProject | undefined>;
-  getUserImageProjects(userId: string): Promise<ImageProject[]>;
+  getWorkspaceImageProjects(workspaceId: string): Promise<ImageProject[]>;
   updateImageProject(id: string, updates: Partial<ImageProject>): Promise<ImageProject | undefined>;
   deleteImageProject(id: string): Promise<boolean>;
   toggleImageFavorite(id: string): Promise<ImageProject | undefined>;
@@ -73,25 +131,10 @@ export interface IStorage {
   // Video Project operations
   createVideoProject(projectData: InsertVideoProject): Promise<VideoProject>;
   getVideoProject(id: string): Promise<VideoProject | undefined>;
-  getUserVideoProjects(userId: string): Promise<VideoProject[]>;
+  getWorkspaceVideoProjects(workspaceId: string): Promise<VideoProject[]>;
   updateVideoProject(id: string, updates: Partial<VideoProject>): Promise<VideoProject | undefined>;
   deleteVideoProject(id: string): Promise<boolean>;
   toggleVideoFavorite(id: string): Promise<VideoProject | undefined>;
-  
-  // User Credits operations
-  getUserCredits(userId: string): Promise<UserCredits | undefined>;
-  createUserCredits(creditsData: InsertUserCredits): Promise<UserCredits>;
-  updateUserCredits(userId: string, updates: Partial<UserCredits>): Promise<UserCredits | undefined>;
-  incrementImageGenerationCount(userId: string): Promise<UserCredits | undefined>;
-  incrementVideoGenerationCount(userId: string): Promise<UserCredits | undefined>;
-  
-  // Provider Credits operations
-  getProviderCredits(userId: string, provider: string): Promise<ProviderCredits | undefined>;
-  getAllProviderCredits(userId: string): Promise<ProviderCredits[]>;
-  createProviderCredits(creditsData: InsertProviderCredits): Promise<ProviderCredits>;
-  useProviderCredit(userId: string, provider: string, amount: number): Promise<ProviderCredits | undefined>;
-  resetDailyCredits(userId: string, provider: string): Promise<ProviderCredits | undefined>;
-  checkAndResetExpiredCredits(userId: string, provider: string): Promise<ProviderCredits | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -146,6 +189,298 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error("Error initializing demo bounties:", error);
     }
+  }
+
+  // User operations
+  async createUser(userData: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(userData).returning();
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async getUserById(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
+  }
+
+  // Workspace operations
+  async createWorkspace(workspaceData: InsertWorkspace): Promise<Workspace> {
+    const [workspace] = await db.insert(workspaces).values(workspaceData).returning();
+    
+    // Create default subscription for workspace
+    await this.createSubscription({
+      workspaceId: workspace.id,
+      tier: "free",
+      status: "active"
+    });
+    
+    // Create default credits for workspace
+    await db.insert(credits).values({
+      workspaceId: workspace.id,
+      balance: 250,
+      used: 0
+    });
+    
+    return workspace;
+  }
+
+  async getWorkspace(id: string): Promise<Workspace | undefined> {
+    const [workspace] = await db.select().from(workspaces).where(eq(workspaces.id, id));
+    return workspace || undefined;
+  }
+
+  async getUserWorkspaces(userId: string): Promise<Workspace[]> {
+    // Get workspaces where user is owner or member
+    const ownedWorkspaces = await db
+      .select()
+      .from(workspaces)
+      .where(eq(workspaces.ownerId, userId));
+    
+    const memberWorkspaces = await db
+      .select({
+        id: workspaces.id,
+        name: workspaces.name,
+        ownerId: workspaces.ownerId,
+        createdAt: workspaces.createdAt,
+        updatedAt: workspaces.updatedAt
+      })
+      .from(workspaceMembers)
+      .innerJoin(workspaces, eq(workspaceMembers.workspaceId, workspaces.id))
+      .where(eq(workspaceMembers.userId, userId));
+    
+    // Combine and deduplicate
+    const allWorkspaces = [...ownedWorkspaces, ...memberWorkspaces];
+    const uniqueWorkspaces = Array.from(
+      new Map(allWorkspaces.map(w => [w.id, w])).values()
+    );
+    
+    return uniqueWorkspaces;
+  }
+
+  async updateWorkspace(id: string, updates: Partial<Workspace>): Promise<Workspace | undefined> {
+    const [workspace] = await db
+      .update(workspaces)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(workspaces.id, id))
+      .returning();
+    return workspace || undefined;
+  }
+
+  // Workspace members operations
+  async addWorkspaceMember(memberData: InsertWorkspaceMember): Promise<WorkspaceMember> {
+    const [member] = await db.insert(workspaceMembers).values(memberData).returning();
+    return member;
+  }
+
+  async removeWorkspaceMember(workspaceId: string, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(workspaceMembers)
+      .where(and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, userId)
+      ));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async getWorkspaceMembers(workspaceId: string): Promise<WorkspaceMember[]> {
+    return await db
+      .select()
+      .from(workspaceMembers)
+      .where(eq(workspaceMembers.workspaceId, workspaceId));
+  }
+
+  // Subscription operations
+  async createSubscription(subscriptionData: InsertSubscription): Promise<Subscription> {
+    const [subscription] = await db.insert(subscriptions).values(subscriptionData).returning();
+    return subscription;
+  }
+
+  async getWorkspaceSubscription(workspaceId: string): Promise<Subscription | undefined> {
+    const [subscription] = await db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.workspaceId, workspaceId));
+    return subscription || undefined;
+  }
+
+  async updateSubscription(id: string, updates: Partial<Subscription>): Promise<Subscription | undefined> {
+    const [subscription] = await db
+      .update(subscriptions)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(subscriptions.id, id))
+      .returning();
+    return subscription || undefined;
+  }
+
+  // Credits operations
+  async getWorkspaceCredits(workspaceId: string): Promise<Credits | undefined> {
+    const [workspaceCredits] = await db
+      .select()
+      .from(credits)
+      .where(eq(credits.workspaceId, workspaceId));
+    return workspaceCredits || undefined;
+  }
+
+  async deductCredits(workspaceId: string, amount: number, reason: string, metadata?: string): Promise<Credits | undefined> {
+    try {
+      const workspaceCredits = await this.getWorkspaceCredits(workspaceId);
+      if (!workspaceCredits || workspaceCredits.balance < amount) {
+        return undefined; // Insufficient credits
+      }
+
+      const [updated] = await db
+        .update(credits)
+        .set({
+          balance: sql`${credits.balance} - ${amount}`,
+          used: sql`${credits.used} + ${amount}`,
+          updatedAt: new Date()
+        })
+        .where(eq(credits.workspaceId, workspaceId))
+        .returning();
+
+      // Create transaction record
+      if (updated) {
+        await this.createCreditTransaction({
+          workspaceId,
+          amount: -amount,
+          balanceAfter: updated.balance,
+          reason,
+          metadata
+        });
+      }
+
+      return updated || undefined;
+    } catch (error) {
+      console.error("Error deducting credits:", error);
+      return undefined;
+    }
+  }
+
+  async addCredits(workspaceId: string, amount: number, reason: string, metadata?: string): Promise<Credits | undefined> {
+    try {
+      const [updated] = await db
+        .update(credits)
+        .set({
+          balance: sql`${credits.balance} + ${amount}`,
+          updatedAt: new Date()
+        })
+        .where(eq(credits.workspaceId, workspaceId))
+        .returning();
+
+      // Create transaction record
+      if (updated) {
+        await this.createCreditTransaction({
+          workspaceId,
+          amount,
+          balanceAfter: updated.balance,
+          reason,
+          metadata
+        });
+      }
+
+      return updated || undefined;
+    } catch (error) {
+      console.error("Error adding credits:", error);
+      return undefined;
+    }
+  }
+
+  async createCreditTransaction(transactionData: InsertCreditTransaction): Promise<CreditTransaction> {
+    const [transaction] = await db.insert(creditTransactions).values(transactionData).returning();
+    return transaction;
+  }
+
+  async resetMonthlyCredits(workspaceId: string, newBalance: number): Promise<Credits | undefined> {
+    try {
+      const [updated] = await db
+        .update(credits)
+        .set({
+          balance: newBalance,
+          used: 0,
+          lastResetAt: new Date(),
+          updatedAt: new Date()
+        })
+        .where(eq(credits.workspaceId, workspaceId))
+        .returning();
+
+      // Create transaction record
+      if (updated) {
+        await this.createCreditTransaction({
+          workspaceId,
+          amount: newBalance,
+          balanceAfter: newBalance,
+          reason: "monthly_reset",
+          metadata: JSON.stringify({ previousBalance: updated.balance })
+        });
+      }
+
+      return updated || undefined;
+    } catch (error) {
+      console.error("Error resetting monthly credits:", error);
+      return undefined;
+    }
+  }
+
+  // Template operations
+  async getAllTemplates(): Promise<Template[]> {
+    return await db
+      .select()
+      .from(templates)
+      .orderBy(desc(templates.usageCount), desc(templates.createdAt));
+  }
+
+  async getTemplate(id: string): Promise<Template | undefined> {
+    const [template] = await db.select().from(templates).where(eq(templates.id, id));
+    return template || undefined;
+  }
+
+  async createTemplate(templateData: InsertTemplate): Promise<Template> {
+    const [template] = await db.insert(templates).values(templateData).returning();
+    return template;
+  }
+
+  async getTemplatesByCategory(category: string): Promise<Template[]> {
+    return await db
+      .select()
+      .from(templates)
+      .where(eq(templates.category, category as any))
+      .orderBy(desc(templates.usageCount));
+  }
+
+  // Brand Kit operations
+  async createBrandKit(brandKitData: InsertBrandKit): Promise<BrandKit> {
+    const [brandKit] = await db.insert(brandKits).values(brandKitData).returning();
+    return brandKit;
+  }
+
+  async getWorkspaceBrandKits(workspaceId: string): Promise<BrandKit[]> {
+    return await db
+      .select()
+      .from(brandKits)
+      .where(eq(brandKits.workspaceId, workspaceId))
+      .orderBy(desc(brandKits.createdAt));
+  }
+
+  async updateBrandKit(id: string, updates: Partial<BrandKit>): Promise<BrandKit | undefined> {
+    const [brandKit] = await db
+      .update(brandKits)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(brandKits.id, id))
+      .returning();
+    return brandKit || undefined;
   }
 
   // Bounty operations
@@ -489,11 +824,11 @@ export class DatabaseStorage implements IStorage {
     return project || undefined;
   }
 
-  async getUserImageProjects(userId: string): Promise<ImageProject[]> {
+  async getWorkspaceImageProjects(workspaceId: string): Promise<ImageProject[]> {
     return await db
       .select()
       .from(imageProjects)
-      .where(eq(imageProjects.userId, userId))
+      .where(eq(imageProjects.workspaceId, workspaceId))
       .orderBy(desc(imageProjects.createdAt));
   }
 
@@ -518,7 +853,7 @@ export class DatabaseStorage implements IStorage {
 
       const [updated] = await db
         .update(imageProjects)
-        .set({ isFavorite: project.isFavorite === 1 ? 0 : 1 })
+        .set({ isFavorite: !project.isFavorite })
         .where(eq(imageProjects.id, id))
         .returning();
       return updated || undefined;
@@ -539,11 +874,11 @@ export class DatabaseStorage implements IStorage {
     return project || undefined;
   }
 
-  async getUserVideoProjects(userId: string): Promise<VideoProject[]> {
+  async getWorkspaceVideoProjects(workspaceId: string): Promise<VideoProject[]> {
     return await db
       .select()
       .from(videoProjects)
-      .where(eq(videoProjects.userId, userId))
+      .where(eq(videoProjects.workspaceId, workspaceId))
       .orderBy(desc(videoProjects.createdAt));
   }
 
@@ -568,155 +903,12 @@ export class DatabaseStorage implements IStorage {
 
       const [updated] = await db
         .update(videoProjects)
-        .set({ isFavorite: project.isFavorite === 1 ? 0 : 1 })
+        .set({ isFavorite: !project.isFavorite })
         .where(eq(videoProjects.id, id))
         .returning();
       return updated || undefined;
     } catch (error) {
       console.error("Error toggling favorite:", error);
-      return undefined;
-    }
-  }
-
-  // User Credits operations
-  async getUserCredits(userId: string): Promise<UserCredits | undefined> {
-    const [credits] = await db.select().from(userCredits).where(eq(userCredits.userId, userId));
-    return credits || undefined;
-  }
-
-  async createUserCredits(creditsData: InsertUserCredits): Promise<UserCredits> {
-    const [credits] = await db.insert(userCredits).values(creditsData).returning();
-    return credits;
-  }
-
-  async updateUserCredits(userId: string, updates: Partial<UserCredits>): Promise<UserCredits | undefined> {
-    const updateData: any = { ...updates, updatedAt: new Date() };
-    
-    const [credits] = await db
-      .update(userCredits)
-      .set(updateData)
-      .where(eq(userCredits.userId, userId))
-      .returning();
-    return credits || undefined;
-  }
-
-  async incrementImageGenerationCount(userId: string): Promise<UserCredits | undefined> {
-    try {
-      // Get or create user credits
-      let credits = await this.getUserCredits(userId);
-      if (!credits) {
-        credits = await this.createUserCredits({ userId, tier: "free" });
-      }
-
-      const [updated] = await db
-        .update(userCredits)
-        .set({
-          imageGenerationsCount: sql`${userCredits.imageGenerationsCount} + 1`,
-          updatedAt: new Date()
-        })
-        .where(eq(userCredits.userId, userId))
-        .returning();
-      return updated || undefined;
-    } catch (error) {
-      console.error("Error incrementing generation count:", error);
-      return undefined;
-    }
-  }
-
-  async incrementVideoGenerationCount(userId: string): Promise<UserCredits | undefined> {
-    try {
-      // Get or create user credits
-      let credits = await this.getUserCredits(userId);
-      if (!credits) {
-        credits = await this.createUserCredits({ userId, tier: "free" });
-      }
-
-      const [updated] = await db
-        .update(userCredits)
-        .set({
-          videoGenerationsCount: sql`${userCredits.videoGenerationsCount} + 1`,
-          updatedAt: new Date()
-        })
-        .where(eq(userCredits.userId, userId))
-        .returning();
-      return updated || undefined;
-    } catch (error) {
-      console.error("Error incrementing video generation count:", error);
-      return undefined;
-    }
-  }
-
-  // Provider Credits operations
-  async getProviderCredits(userId: string, provider: string): Promise<ProviderCredits | undefined> {
-    const [credits] = await db
-      .select()
-      .from(providerCredits)
-      .where(and(eq(providerCredits.userId, userId), eq(providerCredits.provider, provider as any)));
-    return credits || undefined;
-  }
-
-  async getAllProviderCredits(userId: string): Promise<ProviderCredits[]> {
-    return await db
-      .select()
-      .from(providerCredits)
-      .where(eq(providerCredits.userId, userId));
-  }
-
-  async createProviderCredits(creditsData: InsertProviderCredits): Promise<ProviderCredits> {
-    const [credits] = await db.insert(providerCredits).values(creditsData).returning();
-    return credits;
-  }
-
-  async useProviderCredit(userId: string, provider: string, amount: number = 1): Promise<ProviderCredits | undefined> {
-    try {
-      const credits = await this.getProviderCredits(userId, provider);
-      if (!credits) return undefined;
-
-      const [updated] = await db
-        .update(providerCredits)
-        .set({
-          dailyUsed: sql`${providerCredits.dailyUsed} + ${amount}`,
-          updatedAt: new Date()
-        })
-        .where(and(eq(providerCredits.userId, userId), eq(providerCredits.provider, provider as any)))
-        .returning();
-      return updated || undefined;
-    } catch (error) {
-      console.error("Error using provider credit:", error);
-      return undefined;
-    }
-  }
-
-  async resetDailyCredits(userId: string, provider: string): Promise<ProviderCredits | undefined> {
-    const [updated] = await db
-      .update(providerCredits)
-      .set({
-        dailyUsed: 0,
-        lastResetAt: new Date(),
-        updatedAt: new Date()
-      })
-      .where(and(eq(providerCredits.userId, userId), eq(providerCredits.provider, provider as any)))
-      .returning();
-    return updated || undefined;
-  }
-
-  async checkAndResetExpiredCredits(userId: string, provider: string): Promise<ProviderCredits | undefined> {
-    try {
-      const credits = await this.getProviderCredits(userId, provider);
-      if (!credits) return undefined;
-
-      // Check if it's been more than 24 hours since last reset
-      const now = new Date();
-      const lastReset = new Date(credits.lastResetAt);
-      const hoursSinceReset = (now.getTime() - lastReset.getTime()) / (1000 * 60 * 60);
-
-      if (hoursSinceReset >= 24) {
-        return await this.resetDailyCredits(userId, provider);
-      }
-
-      return credits;
-    } catch (error) {
-      console.error("Error checking/resetting expired credits:", error);
       return undefined;
     }
   }
