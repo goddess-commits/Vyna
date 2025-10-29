@@ -8,6 +8,7 @@ import { AuthProvider } from "@/lib/auth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Home from "@/pages/home";
 import Studio from "@/pages/studio";
+import Submissions from "@/pages/submissions";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
 import Pricing from "@/pages/Pricing";
@@ -29,6 +30,7 @@ function Router() {
           <Studio />
         </ProtectedRoute>
       </Route>
+      <Route path="/submissions" component={Submissions} />
       <Route path="/usage">
         <ProtectedRoute>
           <UsageDashboard />

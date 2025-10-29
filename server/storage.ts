@@ -738,8 +738,9 @@ export class DatabaseStorage implements IStorage {
     return submission;
   }
 
-  async getParticipantSubmissions(participantEmail: string): Promise<Array<Submission & { bounty: Bounty; participant: Participant }>> {
-    const results = await db
+  async getParticipantSubmissions(participantEmail: string): Promise<Array<any>> {
+    // First get the base submissions
+    const baseResults = await db
       .select({
         id: submissions.id,
         bountyId: submissions.bountyId,
@@ -750,14 +751,53 @@ export class DatabaseStorage implements IStorage {
         submittedAt: submissions.submittedAt,
         bounty: bounties,
         participant: participants,
+        leaderboardScore: leaderboard.currentScore,
+        imageUrl: imageProjects.imageUrl,
+        videoUrl: videoProjects.videoUrl,
       })
       .from(submissions)
       .innerJoin(bounties, eq(submissions.bountyId, bounties.id))
       .innerJoin(participants, eq(submissions.participantId, participants.id))
+      .leftJoin(leaderboard, and(
+        eq(leaderboard.bountyId, submissions.bountyId),
+        eq(leaderboard.participantId, submissions.participantId)
+      ))
+      .leftJoin(imageProjects, eq(imageProjects.id, submissions.imageProjectId))
+      .leftJoin(videoProjects, eq(videoProjects.id, submissions.videoProjectId))
       .where(eq(participants.email, participantEmail))
       .orderBy(desc(submissions.submittedAt));
     
-    return results;
+    // Calculate leaderboard position for each submission
+    const resultsWithPosition = await Promise.all(
+      baseResults.map(async (result) => {
+        let leaderboardPosition = null;
+        
+        if (result.leaderboardScore !== null) {
+          // Get all leaderboard entries for this bounty ordered by score
+          const bountyLeaderboard = await db
+            .select({
+              participantId: leaderboard.participantId,
+              currentScore: leaderboard.currentScore,
+            })
+            .from(leaderboard)
+            .where(eq(leaderboard.bountyId, result.bountyId))
+            .orderBy(desc(leaderboard.currentScore));
+          
+          // Find the participant's position (1-indexed)
+          const position = bountyLeaderboard.findIndex(
+            entry => entry.participantId === result.participantId
+          );
+          leaderboardPosition = position >= 0 ? position + 1 : null;
+        }
+        
+        return {
+          ...result,
+          leaderboardPosition,
+        };
+      })
+    );
+    
+    return resultsWithPosition;
   }
 
   async getBountySubmissions(bountyId: string): Promise<Array<Submission & { participant: Participant }>> {
