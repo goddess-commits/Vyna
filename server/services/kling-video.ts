@@ -33,8 +33,8 @@ export async function generateKlingVideo(
     console.log(`[${projectId}] Prompt: ${prompt}`);
     console.log(`[${projectId}] Duration: ${duration}s`);
     
-    // Kling via Fal.ai endpoint
-    const response = await fetch("https://fal.run/fal-ai/kling-video/v1.5/standard/text-to-video", {
+    // Kling 2.1 standard text-to-video via Fal.ai endpoint
+    const response = await fetch("https://queue.fal.run/fal-ai/kling-video/v2.1/standard/text-to-video", {
       method: "POST",
       headers: {
         "Authorization": `Key ${FAL_KEY}`,
@@ -54,22 +54,58 @@ export async function generateKlingVideo(
     }
     
     const result = await response.json();
-    const videoId = `kling_${projectId}_${Date.now()}`;
+    const requestId = result.request_id;
     
-    // Extract video URL from Fal.ai response
-    const videoUrl = result.video?.url || result.url;
-    
-    if (!videoUrl) {
-      throw new Error(`No video URL returned from Kling API: ${JSON.stringify(result)}`);
+    if (!requestId) {
+      throw new Error(`No request_id returned from Kling API: ${JSON.stringify(result)}`);
     }
     
-    console.log(`[${projectId}] Kling video generation complete - URL: ${videoUrl}`);
+    console.log(`[${projectId}] Kling video queued - request_id: ${requestId}`);
     
-    return {
-      video_id: videoId,
-      status: "completed",
-      video_url: videoUrl,
-    };
+    // Poll for result
+    let attempts = 0;
+    const maxAttempts = 60; // 5 minutes max
+    
+    while (attempts < maxAttempts) {
+      await new Promise(resolve => setTimeout(resolve, 5000)); // Wait 5 seconds
+      
+      const statusResponse = await fetch(`https://queue.fal.run/fal-ai/kling-video/v2.1/standard/text-to-video/requests/${requestId}/status`, {
+        headers: {
+          "Authorization": `Key ${FAL_KEY}`,
+        },
+      });
+      
+      const statusData = await statusResponse.json();
+      
+      if (statusData.status === "COMPLETED") {
+        const resultResponse = await fetch(`https://queue.fal.run/fal-ai/kling-video/v2.1/standard/text-to-video/requests/${requestId}`, {
+          headers: {
+            "Authorization": `Key ${FAL_KEY}`,
+          },
+        });
+        
+        const finalResult = await resultResponse.json();
+        const videoUrl = finalResult.video?.url;
+        
+        if (!videoUrl) {
+          throw new Error(`No video URL in completed result: ${JSON.stringify(finalResult)}`);
+        }
+        
+        console.log(`[${projectId}] Kling video generation complete - URL: ${videoUrl}`);
+        
+        return {
+          video_id: requestId,
+          status: "completed",
+          video_url: videoUrl,
+        };
+      } else if (statusData.status === "FAILED") {
+        throw new Error(`Kling generation failed: ${JSON.stringify(statusData)}`);
+      }
+      
+      attempts++;
+    }
+    
+    throw new Error("Kling generation timed out after 5 minutes");
   } catch (error: any) {
     console.error(`[${projectId}] Kling video generation error:`, error);
     throw new Error(`Kling video generation failed: ${error.message}`);

@@ -120,17 +120,13 @@ export async function generateVideo(
     console.log(`[${projectId}] Duration: ${duration}s`);
 
     // Build the request payload
+    // Note: Tavus automatically calculates video duration based on script length
+    // The API doesn't accept duration parameters
     const payload: any = {
       replica_id: replicaId,
       script: script,
       video_name: videoName || `Vyna Video ${projectId}`,
     };
-
-    // Add duration if Tavus supports it (API may use max_duration or similar field)
-    // Note: Tavus may auto-calculate based on script length, but we'll try to pass it
-    if (duration) {
-      payload.max_duration = duration; // Try max_duration field
-    }
 
     // Make request to Tavus
     const response = await fetch(API_URL, {
