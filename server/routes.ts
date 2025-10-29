@@ -225,28 +225,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Submit a project to a bounty
   app.post("/api/bounties/:id/submit", async (req, res) => {
     try {
-      // Validate request body
-      const submissionData = insertSubmissionSchema.parse({
-        bountyId: req.params.id,
-        participantId: req.body.participantId,
-        imageProjectId: req.body.imageProjectId || null,
-        videoProjectId: req.body.videoProjectId || null,
-      });
+      const { participantEmail, imageProjectId, videoProjectId } = req.body;
 
-      // Ensure at least one project ID is provided
-      if (!submissionData.imageProjectId && !submissionData.videoProjectId) {
+      // Validate inputs
+      if (!participantEmail) {
+        return res.status(400).json({ message: "participantEmail is required" });
+      }
+
+      if (!imageProjectId && !videoProjectId) {
         return res.status(400).json({ 
           message: "Either imageProjectId or videoProjectId must be provided" 
         });
       }
 
-      // Create submission
+      // Look up participant by email and bounty
+      const participants = await storage.getBountyParticipants(req.params.id);
+      const participant = participants.find(p => p.email === participantEmail);
+
+      if (!participant) {
+        return res.status(404).json({ 
+          message: "Participant not found. Please join the bounty first." 
+        });
+      }
+
+      // Validate and create submission
+      const submissionData = insertSubmissionSchema.parse({
+        bountyId: req.params.id,
+        participantId: participant.id,
+        imageProjectId: imageProjectId || null,
+        videoProjectId: videoProjectId || null,
+      });
+
       const submission = await storage.createSubmission(submissionData);
 
       // Update participant score (award points for submission)
       await storage.updateParticipantScore(
         req.params.id,
-        req.body.participantId,
+        participant.id,
         1 // Increment score by 1 action completed
       );
 

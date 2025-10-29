@@ -4,8 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import type { Bounty } from "@shared/schema";
 
 export default function Studio() {
-  // Detect bountyId from URL query params (convert null to undefined)
+  // Detect bountyId and participantEmail from URL query params (convert null to undefined)
   const bountyId = new URLSearchParams(window.location.search).get("bountyId") || undefined;
+  const participantEmail = new URLSearchParams(window.location.search).get("participantEmail") || undefined;
 
   // Fetch bounty data if bountyId exists
   const { data: bounty } = useQuery<Bounty | undefined>({
@@ -16,7 +17,7 @@ export default function Studio() {
   return (
     <div>
       <Navigation />
-      <StudioWidget embedded={false} bounty={bounty} />
+      <StudioWidget embedded={false} bounty={bounty} participantEmail={participantEmail} />
     </div>
   );
 }

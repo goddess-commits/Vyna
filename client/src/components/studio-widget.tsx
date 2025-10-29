@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb, Clock, Library, Trophy, DollarSign, Calendar } from "lucide-react";
+import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb, Clock, Library, Trophy, DollarSign, Calendar, Send } from "lucide-react";
 import { AD_TEMPLATES, TEMPLATE_CATEGORIES, getTemplatesByCategory } from "@/lib/ad-templates";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -38,6 +38,7 @@ interface StudioWidgetProps {
   embedded?: boolean;
   onOpenExternal?: () => void;
   bounty?: Bounty;
+  participantEmail?: string;
 }
 
 interface UpgradeModalState {
@@ -47,7 +48,7 @@ interface UpgradeModalState {
   message: string;
 }
 
-export default function StudioWidget({ embedded = false, onOpenExternal, bounty }: StudioWidgetProps) {
+export default function StudioWidget({ embedded = false, onOpenExternal, bounty, participantEmail }: StudioWidgetProps) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState<"image" | "video">("image");
@@ -260,6 +261,34 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty 
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/studio/video/projects"] });
+    },
+  });
+
+  // Submit to bounty mutation
+  const submitToBountyMutation = useMutation({
+    mutationFn: async ({ imageProjectId, videoProjectId }: { imageProjectId?: string; videoProjectId?: string }) => {
+      if (!bounty || !participantEmail) {
+        throw new Error("Missing bounty or participant information");
+      }
+      return await apiRequest("POST", `/api/bounties/${bounty.id}/submit`, {
+        participantEmail,
+        imageProjectId,
+        videoProjectId,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Submitted!",
+        description: "Your content has been submitted to the bounty. Check My Submissions to track status.",
+      });
+      // Optionally invalidate submissions query if we add it later
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Submission failed",
+        description: error.message || "Failed to submit content to bounty",
+        variant: "destructive",
+      });
     },
   });
 
@@ -616,6 +645,19 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty 
                               <div className="flex gap-2">
                                 {project.status === "completed" && (
                                   <>
+                                    {bounty && participantEmail && (
+                                      <Button
+                                        variant="default"
+                                        size="sm"
+                                        onClick={() => submitToBountyMutation.mutate({ imageProjectId: project.id })}
+                                        disabled={submitToBountyMutation.isPending}
+                                        className="bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-700 hover:to-cyan-700 text-white"
+                                        data-testid={`button-submit-${project.id}`}
+                                      >
+                                        <Send className="w-4 h-4 mr-1" />
+                                        Submit
+                                      </Button>
+                                    )}
                                     <Button
                                       variant="ghost"
                                       size="sm"
@@ -952,18 +994,33 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty 
                               )}
                               <div className="flex gap-2">
                                 {project.status === "completed" && (
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => toggleVideoFavoriteMutation.mutate(project.id)}
-                                    data-testid={`button-favorite-video-${project.id}`}
-                                  >
-                                    <Star
-                                      className={`w-4 h-4 ${
-                                        project.isFavorite ? "fill-yellow-400 text-yellow-400" : ""
-                                      }`}
-                                    />
-                                  </Button>
+                                  <>
+                                    {bounty && participantEmail && (
+                                      <Button
+                                        variant="default"
+                                        size="sm"
+                                        onClick={() => submitToBountyMutation.mutate({ videoProjectId: project.id })}
+                                        disabled={submitToBountyMutation.isPending}
+                                        className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white"
+                                        data-testid={`button-submit-video-${project.id}`}
+                                      >
+                                        <Send className="w-4 h-4 mr-1" />
+                                        Submit
+                                      </Button>
+                                    )}
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => toggleVideoFavoriteMutation.mutate(project.id)}
+                                      data-testid={`button-favorite-video-${project.id}`}
+                                    >
+                                      <Star
+                                        className={`w-4 h-4 ${
+                                          project.isFavorite ? "fill-yellow-400 text-yellow-400" : ""
+                                        }`}
+                                      />
+                                    </Button>
+                                  </>
                                 )}
                                 <Button
                                   variant="ghost"

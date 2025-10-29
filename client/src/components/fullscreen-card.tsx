@@ -38,6 +38,7 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
+  const [submittedEmail, setSubmittedEmail] = useState(""); // Preserve email for studio redirect
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -57,6 +58,7 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
       queryClient.invalidateQueries({ queryKey: ["/api/bounties"] });
       setIsJoinModalOpen(false);
       setIsSuccessModalOpen(true);
+      setSubmittedEmail(email); // Save email before clearing
       setUsername("");
       setEmail("");
     },
@@ -87,7 +89,7 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
   };
 
   const handleGoToStudio = () => {
-    setLocation(`/studio?bountyId=${bounty.id}`);
+    setLocation(`/studio?bountyId=${bounty.id}&participantEmail=${encodeURIComponent(submittedEmail)}`);
   };
 
   useEffect(() => {
