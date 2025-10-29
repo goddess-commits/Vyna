@@ -13,6 +13,10 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb, Clock } from "lucide-react";
 import { AD_TEMPLATES, TEMPLATE_CATEGORIES, getTemplatesByCategory } from "@/lib/ad-templates";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { useLocation } from "wouter";
+import type { SubscriptionTier } from "@shared/tier-config";
 
 const AVAILABLE_MODELS = [
   {
@@ -32,9 +36,23 @@ interface StudioWidgetProps {
   onOpenExternal?: () => void;
 }
 
+interface UpgradeModalState {
+  isOpen: boolean;
+  requiredTier: SubscriptionTier | null;
+  currentTier: SubscriptionTier | null;
+  message: string;
+}
+
 export default function StudioWidget({ embedded = false, onOpenExternal }: StudioWidgetProps) {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState<"image" | "video">("image");
+  const [upgradeModal, setUpgradeModal] = useState<UpgradeModalState>({
+    isOpen: false,
+    requiredTier: null,
+    currentTier: null,
+    message: "",
+  });
   
   const [prompt, setPrompt] = useState("");
   const [negativePrompt, setNegativePrompt] = useState("");
@@ -146,11 +164,20 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
       setNegativePrompt("");
     },
     onError: (error: any) => {
-      toast({
-        title: "Generation failed",
-        description: error.message || "Failed to start image generation",
-        variant: "destructive",
-      });
+      if (error.upgrade_required && error.required_tier && error.current_tier) {
+        setUpgradeModal({
+          isOpen: true,
+          requiredTier: error.required_tier,
+          currentTier: error.current_tier,
+          message: error.error || "Upgrade required to access this feature",
+        });
+      } else {
+        toast({
+          title: "Generation failed",
+          description: error.message || "Failed to start image generation",
+          variant: "destructive",
+        });
+      }
     },
   });
 
@@ -192,11 +219,20 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
       setScript("");
     },
     onError: (error: any) => {
-      toast({
-        title: "Generation failed",
-        description: error.message || "Failed to start video generation",
-        variant: "destructive",
-      });
+      if (error.upgrade_required && error.required_tier && error.current_tier) {
+        setUpgradeModal({
+          isOpen: true,
+          requiredTier: error.required_tier,
+          currentTier: error.current_tier,
+          message: error.error || "Upgrade required to access this feature",
+        });
+      } else {
+        toast({
+          title: "Generation failed",
+          description: error.message || "Failed to start video generation",
+          variant: "destructive",
+        });
+      }
     },
   });
 
@@ -280,6 +316,26 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
       replicaId: selectedReplica || undefined,
       duration: videoDuration,
     });
+  };
+
+  const getTierBadgeColor = (tier: SubscriptionTier | null) => {
+    const colors = {
+      free: "bg-violet-500/20 text-violet-600 dark:text-violet-400 border-violet-500/30",
+      creator: "bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border-cyan-500/30",
+      pro: "bg-pink-500/20 text-pink-600 dark:text-pink-400 border-pink-500/30",
+      agency: "bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30",
+    };
+    return tier ? colors[tier] : colors.free;
+  };
+
+  const getTierDisplayName = (tier: SubscriptionTier | null) => {
+    const names = {
+      free: "Free",
+      creator: "Creator",
+      pro: "Pro",
+      agency: "Agency",
+    };
+    return tier ? names[tier] : "Free";
   };
 
   return (
@@ -853,6 +909,47 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Upgrade Modal */}
+      <AlertDialog open={upgradeModal.isOpen} onOpenChange={(open) => setUpgradeModal({ ...upgradeModal, isOpen: open })}>
+        <AlertDialogContent className="backdrop-blur-xl bg-white/10 dark:bg-slate-900/10 border-2 border-white/10 dark:border-white/5">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-2xl text-slate-900 dark:text-white">Upgrade Required</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-4 text-base">
+              <p className="text-slate-700 dark:text-slate-300 font-medium">{upgradeModal.message}</p>
+              <div className="grid grid-cols-2 gap-4 p-4 backdrop-blur-md bg-white/20 dark:bg-slate-800/20 border border-white/20 dark:border-white/10 rounded-2xl">
+                <div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Current Tier</p>
+                  <Badge variant="outline" className={getTierBadgeColor(upgradeModal.currentTier)}>
+                    {getTierDisplayName(upgradeModal.currentTier)}
+                  </Badge>
+                </div>
+                <div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Required Tier</p>
+                  <Badge variant="outline" className={getTierBadgeColor(upgradeModal.requiredTier)}>
+                    {getTierDisplayName(upgradeModal.requiredTier)}
+                  </Badge>
+                </div>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-upgrade">
+              Maybe Later
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setUpgradeModal({ ...upgradeModal, isOpen: false });
+                setLocation("/pricing");
+              }}
+              className="bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-700 hover:to-cyan-700"
+              data-testid="button-view-pricing"
+            >
+              View Pricing
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
