@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRight, Clock, Image, Video, Zap, Database, Users, Monitor, Sparkles, TrendingUp } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import Navigation from "@/components/Navigation";
 
 type DashboardData = {
   workspace: {
@@ -86,27 +87,7 @@ export default function UsageDashboard() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-violet-50 via-cyan-50 to-pink-50 dark:from-slate-950 dark:via-violet-950 dark:to-slate-900">
-        <nav className="relative z-10 border-b border-white/10 dark:border-white/5 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-16">
-              <Link
-                href="/"
-                className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-cyan-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
-                data-testid="link-home"
-              >
-                Vyna
-              </Link>
-              <div className="flex gap-4">
-                <Link href="/studio" data-testid="link-studio">
-                  <Button variant="ghost" data-testid="button-studio">Studio</Button>
-                </Link>
-                <Link href="/usage" data-testid="link-usage">
-                  <Button variant="ghost" data-testid="button-usage">Usage</Button>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </nav>
+        <Navigation />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="space-y-6">
@@ -144,27 +125,7 @@ export default function UsageDashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-violet-50 via-cyan-50 to-pink-50 dark:from-slate-950 dark:via-violet-950 dark:to-slate-900">
-      <nav className="relative z-10 border-b border-white/10 dark:border-white/5 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link
-              href="/"
-              className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-cyan-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
-              data-testid="link-home"
-            >
-              Vyna
-            </Link>
-            <div className="flex gap-4">
-              <Link href="/studio" data-testid="link-studio">
-                <Button variant="ghost" data-testid="button-studio">Studio</Button>
-              </Link>
-              <Link href="/usage" data-testid="link-usage">
-                <Button variant="default" data-testid="button-usage">Usage</Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="space-y-8">

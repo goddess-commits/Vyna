@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/accordion";
 import { useAuth } from "@/lib/auth";
 import { motion } from "framer-motion";
+import Navigation from "@/components/Navigation";
 import type { SubscriptionTier } from "@shared/tier-config";
 
 const tiers = [
@@ -178,31 +179,7 @@ export default function Pricing() {
       </div>
 
       {/* Navigation */}
-      <nav className="relative z-10 border-b border-border/50 backdrop-blur-xl bg-background/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link 
-              href="/" 
-              className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-cyan-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity" 
-              data-testid="link-home"
-            >
-              Vyna
-            </Link>
-            <div className="flex items-center gap-4">
-              <Link href="/studio">
-                <Button variant="ghost" size="sm" data-testid="button-studio">
-                  Studio
-                </Button>
-              </Link>
-              <Link href="/login">
-                <Button size="sm" data-testid="button-login">
-                  Sign In
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       {/* Hero Section */}
       <section className="relative z-10 pt-20 pb-16 px-4">

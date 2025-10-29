@@ -6,13 +6,13 @@ import { useBounties } from "@/hooks/use-bounties";
 import { useStats, useTopCreators } from "@/hooks/use-stats";
 import { useTheme } from "@/components/theme-provider";
 import { Link } from "wouter";
+import Navigation from "@/components/Navigation";
 import FeedCard from "@/components/feed-card";
 import VerticalCard from "@/components/vertical-card";
 import FullscreenCard from "@/components/fullscreen-card";
 import AddCardModal from "@/components/add-card-modal";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Bounty } from "@shared/schema";
-import vynaLogo from "@assets/Vyna.live Logomark (Colourk) 1_1760739666692.png";
 
 type ViewMode = 'landscape' | 'vertical';
 
@@ -256,96 +256,48 @@ export default function Home() {
         </div>
       )}
 
-      {/* Navigation Header - Enhanced Glass Morphism */}
-      <nav className="fixed top-0 left-0 right-0 backdrop-blur-xl bg-white/40 dark:bg-slate-900/15 border-b-2 border-slate-200/60 dark:border-white/20 shadow-2xl z-50">
-        {/* Gradient overlay for depth */}
-        <div className="absolute inset-0 bg-gradient-to-r from-violet-500/5 via-white/10 to-purple-500/5 pointer-events-none" />
-        
-        <div className="relative max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          {/* Brand */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <div className="absolute inset-0 bg-violet-500/20 blur-lg rounded-full" />
-                <img src={vynaLogo} alt="Vyna Logo" className="relative w-8 h-8" />
-              </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-                Vyna
-              </span>
-            </div>
-          </div>
+      {/* Navigation */}
+      <Navigation />
 
-          {/* Actions */}
-          <div className="flex items-center gap-3">
-            {/* Theme Toggle */}
-            <Button
-              onClick={toggleTheme}
-              variant="ghost"
-              size="sm"
-              className="gap-2 text-muted-foreground hover:text-foreground transition-all duration-200"
-              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-              data-testid="button-theme-toggle"
-            >
-              {theme === 'light' ? (
-                <>
-                  <Moon className="h-4 w-4" />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              ) : (
-                <>
-                  <Sun className="h-4 w-4" />
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              )}
-            </Button>
+      {/* Floating Action Toolbar - View Mode & Theme Toggle (Home Page Only) */}
+      <div className="fixed bottom-6 right-6 z-40 flex flex-col gap-2">
+        {/* Theme Toggle */}
+        <Button
+          onClick={toggleTheme}
+          variant="outline"
+          size="icon"
+          className="rounded-full backdrop-blur-xl bg-background/80 border-border/50 shadow-lg hover:shadow-xl transition-all"
+          aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          data-testid="button-theme-toggle"
+        >
+          {theme === 'light' ? (
+            <Moon className="h-5 w-5" />
+          ) : (
+            <Sun className="h-5 w-5" />
+          )}
+        </Button>
 
-            {/* View Mode Toggle */}
-            <Button
-              onClick={handleToggleViewMode}
-              variant="ghost"
-              size="sm"
-              className={`gap-2 transition-all duration-200 ${
-                viewMode === 'vertical' 
-                  ? 'bg-primary/10 text-primary hover:bg-primary/20' 
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-              aria-label={viewMode === 'landscape' ? 'Switch to Feed view' : 'Switch to Grid view'}
-              aria-pressed={viewMode === 'vertical'}
-              data-testid="button-view-toggle"
-            >
-              {viewMode === 'landscape' ? (
-                <>
-                  <LayoutGrid className="h-4 w-4" />
-                  <span className="hidden sm:inline">Grid</span>
-                </>
-              ) : (
-                <>
-                  <Layers3 className="h-4 w-4" />
-                  <span className="hidden sm:inline">Feed</span>
-                </>
-              )}
-            </Button>
-
-            {/* User Dashboard Button */}
-            <motion.button
-              onClick={() => setIsDashboardOpen(true)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="relative group"
-              aria-label="Open creator dashboard"
-              data-testid="button-open-dashboard"
-            >
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center border-2 border-violet-400/50 group-hover:border-violet-400 transition-all shadow-lg shadow-violet-500/30">
-                <User className="w-5 h-5 text-white" />
-              </div>
-              {/* Verified badge */}
-              <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-background flex items-center justify-center">
-                <div className="w-1.5 h-1.5 bg-white rounded-full" />
-              </div>
-            </motion.button>
-          </div>
-        </div>
-      </nav>
+        {/* View Mode Toggle */}
+        <Button
+          onClick={handleToggleViewMode}
+          variant="outline"
+          size="icon"
+          className={`rounded-full backdrop-blur-xl bg-background/80 border-border/50 shadow-lg hover:shadow-xl transition-all ${
+            viewMode === 'vertical' 
+              ? 'bg-primary text-primary-foreground border-primary' 
+              : ''
+          }`}
+          aria-label={viewMode === 'landscape' ? 'Switch to Feed view' : 'Switch to Grid view'}
+          aria-pressed={viewMode === 'vertical'}
+          data-testid="button-view-toggle"
+        >
+          {viewMode === 'landscape' ? (
+            <LayoutGrid className="h-5 w-5" />
+          ) : (
+            <Layers3 className="h-5 w-5" />
+          )}
+        </Button>
+      </div>
 
       {viewMode === 'vertical' ? (
         /* Vertical TikTok-style View */
