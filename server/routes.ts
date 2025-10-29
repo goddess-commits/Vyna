@@ -9,6 +9,7 @@ import { generateHFVideo, getHFVideoStatus } from "./services/huggingface-video"
 import { PROVIDER_CONFIGS, getAvailableProviders, hasCreditsRemaining } from "./services/providers";
 import { requireApiKey, aiGenerationLimiter, sanitizeError } from "./middleware/security";
 import { requireAuth } from "./middleware/auth";
+import { checkProjectLimit, checkExportQuality, checkTemplateAccess, checkTeamSize } from "./middleware/tier-gates";
 import authRoutes from "./auth-routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -258,7 +259,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // VYNA AD CREATOR - STUDIO ROUTES
 
   // Generate image (rate limited)
-  app.post("/api/studio/generate", requireAuth, aiGenerationLimiter, async (req, res) => {
+  app.post("/api/studio/generate", requireAuth, checkProjectLimit, aiGenerationLimiter, async (req, res) => {
     try {
       const { prompt, negativePrompt, model = "stabilityai/stable-diffusion-xl-base-1.0" } = req.body;
       
@@ -471,7 +472,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Unified video generation (supports multiple providers)
-  app.post("/api/studio/video/generate-v2", requireAuth, aiGenerationLimiter, async (req, res) => {
+  app.post("/api/studio/video/generate-v2", requireAuth, checkProjectLimit, checkExportQuality(), checkTemplateAccess, aiGenerationLimiter, async (req, res) => {
     try {
       const { provider = "huggingface", prompt, replicaId, duration = 60 } = req.body;
       
@@ -540,7 +541,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         provider: provider as any,
         model: providerConfig.name,
         duration: validatedDuration,
-        resolution: "720p",
+        resolution: req.body.resolution, // Use validated resolution from checkExportQuality middleware
         withAudio: true,
       } as any);
 
@@ -628,7 +629,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Legacy Tavus video generation route (for backward compatibility)
-  app.post("/api/studio/video/generate", requireAuth, aiGenerationLimiter, async (req, res) => {
+  app.post("/api/studio/video/generate", requireAuth, checkProjectLimit, checkExportQuality(), checkTemplateAccess, aiGenerationLimiter, async (req, res) => {
     try {
       const { replicaId, script, videoName, duration = 60 } = req.body;
       
@@ -682,7 +683,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         provider: "tavus",
         model: "tavus",
         duration: validatedDuration,
-        resolution: "720p",
+        resolution: req.body.resolution, // Use validated resolution from checkExportQuality middleware
         withAudio: true,
       } as any);
 
