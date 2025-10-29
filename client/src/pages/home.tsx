@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star, DollarSign, Heart, Share2, ChevronRight } from "lucide-react";
+import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star, DollarSign, Heart, Share2, ChevronRight, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useBounties } from "@/hooks/use-bounties";
 import { useStats, useTopCreators } from "@/hooks/use-stats";
 import { useTheme } from "@/components/theme-provider";
@@ -11,6 +12,7 @@ import FeedCard from "@/components/feed-card";
 import VerticalCard from "@/components/vertical-card";
 import FullscreenCard from "@/components/fullscreen-card";
 import AddCardModal from "@/components/add-card-modal";
+import BountyListCard from "@/components/bounty-list-card";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Bounty } from "@shared/schema";
 
@@ -50,10 +52,15 @@ export default function Home() {
   const [typewriterText, setTypewriterText] = useState("");
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+  const [isAllBountiesOpen, setIsAllBountiesOpen] = useState(false);
   const { data: bounties, isLoading } = useBounties();
   const { data: stats } = useStats();
   const { data: topCreators = [] } = useTopCreators(3);
   const { theme, toggleTheme } = useTheme();
+  
+  // Split bounties into featured (top 4) and remaining
+  const featuredBounties = bounties?.slice(0, 4) || [];
+  const remainingBounties = bounties?.slice(4) || [];
 
   useEffect(() => {
     const checkMobile = () => {
@@ -445,7 +452,7 @@ export default function Home() {
             </div>
 
             {/* Active Bounties */}
-            <div className="flex items-center justify-between mb-12 mt-8">
+            <div className="flex items-center justify-between mb-8 mt-8">
               <div>
                 <h2 className="text-4xl md:text-5xl font-bold mb-3">
                   <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
@@ -454,101 +461,46 @@ export default function Home() {
                 </h2>
                 <p className="text-muted-foreground">High-value campaigns waiting for creators</p>
               </div>
-              <button 
-                className="hidden md:flex items-center gap-2 px-6 py-3 backdrop-blur-md bg-gradient-to-r from-violet-500/80 to-purple-600/80 border-2 border-white/20 rounded-full font-semibold text-white hover:shadow-xl hover:shadow-violet-500/60 transition-all duration-300 hover:scale-105"
-                data-testid="button-view-all-bounties"
-              >
-                View All
-                <ChevronRight className="w-4 h-4" />
-              </button>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {bounties?.map((bounty, index) => (
-                <div
+            {/* Featured Bounties - Compact List */}
+            <div className="space-y-3 mb-6">
+              {featuredBounties.map((bounty) => (
+                <BountyListCard
                   key={bounty.id}
-                  className="group relative cursor-pointer"
+                  bounty={bounty}
                   onClick={() => handleExpandBounty(bounty)}
-                  data-testid={`bounty-card-${bounty.id}`}
-                >
-                  <div className="relative h-full rounded-2xl backdrop-blur-xl bg-white/40 dark:bg-slate-900/15 border-2 border-slate-200/60 dark:border-white/20 group-hover:border-violet-400/80 transition-all duration-300 overflow-hidden shadow-2xl group-hover:shadow-violet-500/60">
-                    
-                    {/* Frosted glass shine */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/50 dark:from-white/5 via-transparent to-transparent pointer-events-none" />
-                    
-                    {/* Image Header */}
-                    <div className="relative h-48 overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-br from-violet-500 to-purple-600 opacity-90" />
-                      <div className="absolute inset-0 backdrop-blur-sm bg-black/10" />
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <Play className="w-16 h-16 text-white/90 drop-shadow-lg" />
-                      </div>
-                      
-                      {/* Category Badge */}
-                      <div className="absolute top-4 left-4">
-                        <div className="px-3 py-1.5 rounded-full backdrop-blur-md bg-white/60 dark:bg-black/40 border-2 border-slate-200/50 dark:border-white/30 text-xs font-semibold text-foreground dark:text-white shadow-xl">
-                          UGC Campaign
-                        </div>
-                      </div>
-
-                      {/* Engagement Score */}
-                      <div className="absolute top-4 right-4">
-                        <div className="flex items-center gap-1 px-3 py-1.5 rounded-full backdrop-blur-md bg-white/60 dark:bg-black/40 border-2 border-emerald-400/50 text-xs font-bold text-emerald-500 dark:text-emerald-400 shadow-xl shadow-emerald-500/30">
-                          <Zap className="w-3 h-3" />
-                          94%
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-6 relative">
-                      <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-sm font-semibold text-violet-400">{bounty.brandName}</h3>
-                        <div className="flex items-center gap-1 text-yellow-400">
-                          <Award className="w-4 h-4" />
-                          <span className="text-sm font-bold">${bounty.prizePool}</span>
-                        </div>
-                      </div>
-
-                      <h4 className="text-xl font-bold text-foreground mb-2 group-hover:text-violet-400 transition-colors">
-                        {bounty.title}
-                      </h4>
-
-                      <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
-                        {bounty.description}
-                      </p>
-
-                      {/* Stats Row */}
-                      <div className="grid grid-cols-3 gap-3 mb-4">
-                        <div className="text-center p-2 rounded-lg backdrop-blur-lg bg-white/30 dark:bg-slate-800/10 border border-slate-200/50 dark:border-white/20">
-                          <div className="text-xs text-muted-foreground">Creators</div>
-                          <div className="text-sm font-bold text-foreground">{bounty.currentParticipants || 0}</div>
-                        </div>
-                        <div className="text-center p-2 rounded-lg backdrop-blur-lg bg-white/30 dark:bg-slate-800/10 border border-slate-200/50 dark:border-white/20">
-                          <div className="text-xs text-muted-foreground">Max</div>
-                          <div className="text-sm font-bold text-foreground">{bounty.maxParticipants || '∞'}</div>
-                        </div>
-                        <div className="text-center p-2 rounded-lg backdrop-blur-lg bg-white/30 dark:bg-slate-800/10 border border-slate-200/50 dark:border-white/20">
-                          <div className="text-xs text-muted-foreground">Views</div>
-                          <div className="text-sm font-bold text-foreground">{formatNumber(bounty.views || 0)}</div>
-                        </div>
-                      </div>
-
-                      {/* CTA */}
-                      <button 
-                        className="w-full py-3 rounded-xl backdrop-blur-md bg-gradient-to-r from-violet-500/80 to-purple-600/80 border-2 border-white/20 font-semibold text-white hover:shadow-xl hover:shadow-violet-500/60 transition-all duration-300 hover:scale-105"
-                        data-testid={`button-start-bounty-${bounty.id}`}
-                      >
-                        Start Bounty
-                      </button>
-                    </div>
-
-                    {/* Animated Border */}
-                    <div className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-violet-500 to-purple-600 w-0 group-hover:w-full transition-all duration-300" />
-                  </div>
-                </div>
+                />
               ))}
             </div>
+
+            {/* View All Bounties - Collapsible */}
+            {remainingBounties.length > 0 && (
+              <Collapsible
+                open={isAllBountiesOpen}
+                onOpenChange={setIsAllBountiesOpen}
+                className="mb-8"
+              >
+                <CollapsibleTrigger asChild>
+                  <button 
+                    className="flex items-center justify-center gap-2 w-full px-6 py-3 backdrop-blur-md bg-gradient-to-r from-violet-500/20 to-purple-600/20 border border-white/20 rounded-xl font-semibold text-foreground hover:bg-violet-500/30 transition-all duration-300"
+                    data-testid="button-view-all-bounties"
+                  >
+                    {isAllBountiesOpen ? 'Show Less' : `View All Bounties (${bounties?.length || 0})`}
+                    <ChevronDown className={`w-4 h-4 transition-transform ${isAllBountiesOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-3 space-y-3">
+                  {remainingBounties.map((bounty) => (
+                    <BountyListCard
+                      key={bounty.id}
+                      bounty={bounty}
+                      onClick={() => handleExpandBounty(bounty)}
+                    />
+                  ))}
+                </CollapsibleContent>
+              </Collapsible>
+            )}
 
             {/* Top Creators Leaderboard */}
             <div className="mt-24 mb-16 text-center">

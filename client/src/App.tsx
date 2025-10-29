@@ -25,11 +25,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
       <Route path="/pricing" component={Pricing} />
-      <Route path="/studio">
-        <ProtectedRoute>
-          <Studio />
-        </ProtectedRoute>
-      </Route>
+      <Route path="/studio" component={Studio} />
       <Route path="/submissions" component={Submissions} />
       <Route path="/usage">
         <ProtectedRoute>
