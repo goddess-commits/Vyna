@@ -22,14 +22,13 @@ export async function generateHFVideo(
   duration: number = 10,
   projectId: string
 ): Promise<HFVideoResponse> {
-  const REPLICATE_API_TOKEN = process.env.REPLICATE_API_TOKEN;
+  const HF_TOKEN = process.env.HF_TOKEN;
   
-  if (!REPLICATE_API_TOKEN) {
-    throw new Error("REPLICATE_API_TOKEN environment variable is not set. Please configure your Replicate API key to generate real videos.");
-  }
+  // Using Hugging Face Spaces API for free text-to-video generation
+  // Model: CogVideoX-2B (2B parameters, Apache 2.0 license, free to use)
   
   try {
-    console.log(`[${projectId}] Starting video generation with LTX-Video via Replicate`);
+    console.log(`[${projectId}] Starting video generation with CogVideoX via Hugging Face`);
     console.log(`[${projectId}] Prompt: ${prompt}`);
     console.log(`[${projectId}] Duration: ${duration}s`);
     
