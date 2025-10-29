@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,10 +12,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Sparkles, Video, User } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Loader2, Sparkles, Video, User, Lock, Monitor } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { AD_TEMPLATES, TEMPLATE_CATEGORIES, getTemplatesByCategory } from "@/lib/ad-templates";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/lib/auth";
+import { TIER_LIMITS, type SubscriptionTier } from "@shared/tier-config";
+import { useLocation } from "wouter";
 
 interface StockReplica {
   replica_id: string;
@@ -24,13 +30,53 @@ interface StockReplica {
   thumbnail_video_url?: string;
 }
 
+type Resolution = "720p" | "1080p" | "4k";
+
+interface UpgradeModalState {
+  isOpen: boolean;
+  requiredTier: SubscriptionTier | null;
+  currentTier: SubscriptionTier | null;
+  message: string;
+}
+
 export default function VideoGenerator() {
+  const { subscription } = useAuth();
+  const userTier: SubscriptionTier = subscription?.tier || "free";
+  const tierLimits = TIER_LIMITS[userTier];
+  
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [script, setScript] = useState("");
   const [videoName, setVideoName] = useState("");
   const [selectedReplica, setSelectedReplica] = useState<string>("");
+  const [resolution, setResolution] = useState<Resolution>(tierLimits.maxResolution);
+  const [upgradeModal, setUpgradeModal] = useState<UpgradeModalState>({
+    isOpen: false,
+    requiredTier: null,
+    currentTier: null,
+    message: "",
+  });
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
+
+  // Sync resolution with tier changes (handle async auth loading)
+  useEffect(() => {
+    // Only update if the current resolution exceeds the new tier's max
+    // This prevents overwriting user's intentional selection within their tier
+    const resolutionValues: Record<Resolution, number> = { "720p": 1, "1080p": 2, "4k": 3 };
+    const currentValue = resolutionValues[resolution];
+    const maxValue = resolutionValues[tierLimits.maxResolution];
+    
+    if (currentValue > maxValue) {
+      // User's tier was downgraded or auth just loaded showing lower tier
+      // Snap to max allowed resolution
+      setResolution(tierLimits.maxResolution);
+    } else if (subscription && currentValue < maxValue && resolution === "720p") {
+      // Auth just loaded and user has higher tier than default free
+      // Auto-upgrade to their tier's max (only if still at 720p default)
+      setResolution(tierLimits.maxResolution);
+    }
+  }, [tierLimits.maxResolution, subscription]);
 
   // Fetch available avatars
   const { data: replicas = [], isLoading: loadingReplicas } = useQuery<StockReplica[]>({
@@ -39,7 +85,7 @@ export default function VideoGenerator() {
 
   // Video generation mutation
   const generateMutation = useMutation({
-    mutationFn: async (data: { replicaId: string; script: string; videoName: string }) => {
+    mutationFn: async (data: { replicaId: string; script: string; videoName: string; resolution: Resolution }) => {
       return apiRequest("/api/studio/video/generate", "POST", data);
     },
     onSuccess: () => {
@@ -55,11 +101,21 @@ export default function VideoGenerator() {
       setSelectedTemplate("");
     },
     onError: (error: any) => {
-      toast({
-        title: "Generation failed",
-        description: error.message || "Failed to start video generation",
-        variant: "destructive",
-      });
+      // Check if it's a tier gate 403 error
+      if (error.upgrade_required && error.required_tier && error.current_tier) {
+        setUpgradeModal({
+          isOpen: true,
+          requiredTier: error.required_tier,
+          currentTier: error.current_tier,
+          message: error.error || "Upgrade required to access this feature",
+        });
+      } else {
+        toast({
+          title: "Generation failed",
+          description: error.message || "Failed to start video generation",
+          variant: "destructive",
+        });
+      }
     },
   });
 
@@ -94,7 +150,43 @@ export default function VideoGenerator() {
       replicaId: selectedReplica,
       script: script.trim(),
       videoName: videoName || `Vyna Video ${Date.now()}`,
+      resolution,
     });
+  };
+
+  const getResolutionInfo = (res: Resolution) => {
+    const info = {
+      "720p": { label: "720p (HD)", dimensions: "1280x720", size: "~50-100 MB", requiredTier: "free" as SubscriptionTier },
+      "1080p": { label: "1080p (Full HD)", dimensions: "1920x1080", size: "~100-200 MB", requiredTier: "creator" as SubscriptionTier },
+      "4k": { label: "4K (Ultra HD)", dimensions: "3840x2160", size: "~400-800 MB", requiredTier: "pro" as SubscriptionTier },
+    };
+    return info[res];
+  };
+
+  const getTierBadgeColor = (tier: SubscriptionTier) => {
+    const colors = {
+      free: "bg-green-500/20 text-green-600 dark:text-green-400 border-green-500/30",
+      creator: "bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border-cyan-500/30",
+      pro: "bg-pink-500/20 text-pink-600 dark:text-pink-400 border-pink-500/30",
+      agency: "bg-purple-500/20 text-purple-600 dark:text-purple-400 border-purple-500/30",
+    };
+    return colors[tier];
+  };
+
+  const getTierDisplayName = (tier: SubscriptionTier) => {
+    const names = {
+      free: "Free",
+      creator: "Creator+",
+      pro: "Pro+",
+      agency: "Agency",
+    };
+    return names[tier];
+  };
+
+  const isResolutionLocked = (res: Resolution) => {
+    const resInfo = getResolutionInfo(res);
+    const tierHierarchy = { free: 0, creator: 1, pro: 2, agency: 3 };
+    return tierHierarchy[userTier] < tierHierarchy[resInfo.requiredTier];
   };
 
   const filteredTemplates = getTemplatesByCategory(selectedCategory);
@@ -213,6 +305,75 @@ export default function VideoGenerator() {
         </CardContent>
       </Card>
 
+      {/* Export Quality Selector */}
+      <Card className="glass border-border">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Monitor className="w-5 h-5 text-primary" />
+            Export Quality
+          </CardTitle>
+          <CardDescription>
+            Choose the video resolution for your export
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {(["720p", "1080p", "4k"] as Resolution[]).map((res) => {
+              const resInfo = getResolutionInfo(res);
+              const isLocked = isResolutionLocked(res);
+              const isSelected = resolution === res;
+
+              return (
+                <Tooltip key={res}>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => !isLocked && setResolution(res)}
+                      disabled={isLocked}
+                      className={`glass rounded-lg p-4 border-2 transition-all text-left relative ${
+                        isSelected
+                          ? "border-primary bg-primary/10"
+                          : isLocked
+                          ? "border-border opacity-50 cursor-not-allowed"
+                          : "border-border hover:border-primary/50"
+                      }`}
+                      data-testid={`resolution-${res}`}
+                    >
+                      {isLocked && (
+                        <div className="absolute top-3 right-3">
+                          <Lock className="w-4 h-4 text-muted-foreground" />
+                        </div>
+                      )}
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold text-foreground">
+                            {resInfo.label}
+                          </h3>
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className={`text-xs ${getTierBadgeColor(resInfo.requiredTier)}`}
+                        >
+                          {getTierDisplayName(resInfo.requiredTier)}
+                        </Badge>
+                        <div className="space-y-1 text-xs text-muted-foreground">
+                          <p>{resInfo.dimensions}</p>
+                          <p>File size: {resInfo.size}</p>
+                        </div>
+                      </div>
+                    </button>
+                  </TooltipTrigger>
+                  {isLocked && (
+                    <TooltipContent>
+                      <p>Upgrade to {getTierDisplayName(resInfo.requiredTier)} to unlock {resInfo.label}</p>
+                    </TooltipContent>
+                  )}
+                </Tooltip>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Script Editor */}
       <Card className="glass border-border">
         <CardHeader>
@@ -273,6 +434,47 @@ export default function VideoGenerator() {
           </Button>
         </CardContent>
       </Card>
+
+      {/* Upgrade Modal */}
+      <AlertDialog open={upgradeModal.isOpen} onOpenChange={(open) => setUpgradeModal({ ...upgradeModal, isOpen: open })}>
+        <AlertDialogContent className="glass">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-2xl">Upgrade Required</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-4 text-base">
+              <p className="text-foreground font-medium">{upgradeModal.message}</p>
+              <div className="grid grid-cols-2 gap-4 p-4 glass rounded-lg border border-border">
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Current Tier</p>
+                  <Badge className={getTierBadgeColor(upgradeModal.currentTier || "free")}>
+                    {getTierDisplayName(upgradeModal.currentTier || "free")}
+                  </Badge>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Required Tier</p>
+                  <Badge className={getTierBadgeColor(upgradeModal.requiredTier || "creator")}>
+                    {getTierDisplayName(upgradeModal.requiredTier || "creator")}
+                  </Badge>
+                </div>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-upgrade">
+              Maybe Later
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setUpgradeModal({ ...upgradeModal, isOpen: false });
+                setLocation("/pricing");
+              }}
+              className="bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-700 hover:to-cyan-700"
+              data-testid="button-view-pricing"
+            >
+              View Pricing
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
