@@ -23,15 +23,15 @@ export const PROVIDER_CONFIGS: Record<string, ProviderConfig> = {
   huggingface: {
     id: 'huggingface',
     name: 'huggingface',
-    displayName: 'Hugging Face (LTX-Video)',
-    description: 'Open-source real-time video generation - unlimited and fast',
-    dailyLimit: 0, // Unlimited
+    displayName: 'Hugging Face (CogVideoX)',
+    description: 'Open-source video generation via Fal.ai - pay-per-use',
+    dailyLimit: 0, // Unlimited via API (pay-per-use)
     isFree: true,
     hasWatermark: false,
     speed: 'fast',
     quality: 'high',
-    maxDuration: 60,
-    features: ['Real-time generation', 'No watermark', 'Unlimited use', 'Text-to-video'],
+    maxDuration: 15,
+    features: ['High-quality 5B model', 'No watermark', 'Fast generation', 'Text-to-video'],
     bestFor: ['Product demos', 'Explainer videos', 'Marketing content', 'Social media ads'],
     enabled: true,
   },
@@ -54,31 +54,31 @@ export const PROVIDER_CONFIGS: Record<string, ProviderConfig> = {
     id: 'kling',
     name: 'kling',
     displayName: 'Kling AI',
-    description: 'High-quality cinematic videos - 66 daily credits',
-    dailyLimit: 66,
+    description: 'High-quality cinematic videos via Fal.ai - pay-per-use',
+    dailyLimit: 0, // Unlimited via API (pay-per-use)
     isFree: true,
-    hasWatermark: true,
+    hasWatermark: false,
     speed: 'slow',
     quality: 'high',
     maxDuration: 10,
-    features: ['Cinematic quality', 'Professional Mode trials', 'HD export'],
+    features: ['Cinematic quality', '16:9 aspect ratio', 'HD export'],
     bestFor: ['Premium ads', 'Cinematic content', 'High-budget campaigns'],
-    enabled: false, // Disabled until API key is configured
+    enabled: true, // Enabled via Fal.ai
   },
   pika: {
     id: 'pika',
     name: 'pika',
     displayName: 'Pika AI',
-    description: 'Creative video effects - 30 daily credits',
-    dailyLimit: 30,
+    description: 'Creative video effects via Fal.ai - pay-per-use',
+    dailyLimit: 0, // Unlimited via API (pay-per-use)
     isFree: true,
-    hasWatermark: true,
+    hasWatermark: false,
     speed: 'medium',
     quality: 'medium',
     maxDuration: 5,
-    features: ['Creative effects', 'Image-to-video', 'Video editing', 'Multiple models'],
+    features: ['Creative effects', '16:9 aspect ratio', 'Fast generation'],
     bestFor: ['Artistic content', 'Social media clips', 'Creative ads'],
-    enabled: false, // Disabled until API key is configured
+    enabled: true, // Enabled via Fal.ai
   },
 };
 

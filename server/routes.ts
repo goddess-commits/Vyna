@@ -528,8 +528,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
               errorMessage: error.message,
             });
           });
+      } else if (provider === "kling") {
+        const { generateKlingVideo } = await import("./services/kling-video.js");
+        generateKlingVideo(prompt, validatedDuration, project.id)
+          .then(async (videoData) => {
+            await storage.updateVideoProject(project.id, {
+              status: videoData.status === "completed" ? "completed" : "processing",
+              videoUrl: videoData.video_url || videoData.video_id,
+              progress: videoData.status === "completed" ? 100 : 50,
+              completedAt: videoData.status === "completed" ? new Date() : undefined,
+            });
+            
+            if (videoData.status === "completed") {
+              await storage.incrementVideoGenerationCount(userId);
+            }
+            
+            // Use provider credit
+            if (providerConfig.dailyLimit > 0) {
+              await storage.useProviderCredit(userId, provider, 1);
+            }
+          })
+          .catch(async (error) => {
+            await storage.updateVideoProject(project.id, {
+              status: "failed",
+              errorMessage: error.message,
+            });
+          });
+      } else if (provider === "pika") {
+        const { generatePikaVideo } = await import("./services/pika-video.js");
+        generatePikaVideo(prompt, validatedDuration, project.id)
+          .then(async (videoData) => {
+            await storage.updateVideoProject(project.id, {
+              status: videoData.status === "completed" ? "completed" : "processing",
+              videoUrl: videoData.video_url || videoData.video_id,
+              progress: videoData.status === "completed" ? 100 : 50,
+              completedAt: videoData.status === "completed" ? new Date() : undefined,
+            });
+            
+            if (videoData.status === "completed") {
+              await storage.incrementVideoGenerationCount(userId);
+            }
+            
+            // Use provider credit
+            if (providerConfig.dailyLimit > 0) {
+              await storage.useProviderCredit(userId, provider, 1);
+            }
+          })
+          .catch(async (error) => {
+            await storage.updateVideoProject(project.id, {
+              status: "failed",
+              errorMessage: error.message,
+            });
+          });
       } else {
-        // Future providers (Kling, Pika) will be added here
         await storage.updateVideoProject(project.id, {
           status: "failed",
           errorMessage: `Provider ${provider} not yet implemented`,
