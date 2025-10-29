@@ -10,6 +10,7 @@ import Home from "@/pages/home";
 import Studio from "@/pages/studio";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
+import Pricing from "@/pages/Pricing";
 import UsageDashboard from "@/pages/UsageDashboard";
 import TransactionHistory from "@/pages/TransactionHistory";
 import BiotechDemo from "@/pages/biotech-demo";
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
+      <Route path="/pricing" component={Pricing} />
       <Route path="/studio">
         <ProtectedRoute>
           <Studio />
