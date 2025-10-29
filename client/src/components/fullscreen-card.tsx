@@ -1,8 +1,14 @@
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
-import { ArrowLeft, Bookmark, Share2, Trophy, Users, Calendar, DollarSign, Play } from "lucide-react";
+import { ArrowLeft, Bookmark, Share2, Trophy, Users, Calendar, DollarSign, Play, Sparkles, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 import type { Bounty, LeaderboardEntry, Participant } from "@shared/schema";
 
 type LeaderboardWithParticipant = LeaderboardEntry & { participant: Participant };
@@ -28,12 +34,61 @@ interface FullscreenCardProps {
 export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps) {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [activeTab, setActiveTab] = useState<'join' | 'leaderboard'>('join');
+  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   // Fetch leaderboard with participant details
   const { data: leaderboardData = [], isLoading: leaderboardLoading } = useQuery<LeaderboardWithParticipant[]>({
     queryKey: [`/api/bounties/${bounty.id}/leaderboard?includeParticipants=true`],
     refetchInterval: 10000, // Refresh every 10 seconds for real-time updates
   });
+
+  // Join bounty mutation
+  const joinMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("POST", `/api/bounties/${bounty.id}/join`, { username, email });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/bounties/${bounty.id}/leaderboard?includeParticipants=true`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/bounties"] });
+      setIsJoinModalOpen(false);
+      setIsSuccessModalOpen(true);
+      setUsername("");
+      setEmail("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to join bounty",
+        description: error.message || "Please try again",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleJoinClick = () => {
+    setIsJoinModalOpen(true);
+  };
+
+  const handleJoinSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!username.trim() || !email.trim()) {
+      toast({
+        title: "Missing information",
+        description: "Please enter your username and email",
+        variant: "destructive",
+      });
+      return;
+    }
+    joinMutation.mutate();
+  };
+
+  const handleGoToStudio = () => {
+    setLocation(`/studio?bountyId=${bounty.id}`);
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -274,6 +329,7 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
                 {/* Action Button */}
                 <div className="flex items-center justify-center gap-4 py-8 border-t border-border">
                   <Button
+                    onClick={handleJoinClick}
                     className="flex items-center gap-2 px-12 py-6 text-lg font-bold h-auto gradient-primary shadow-lg hover:shadow-xl transition-shadow"
                     data-testid={`button-join-bounty-${bounty.id}`}
                   >
@@ -386,6 +442,115 @@ export default function FullscreenCard({ bounty, onClose }: FullscreenCardProps)
             )}
           </div>
         </div>
+
+        {/* Join Modal */}
+        <Dialog open={isJoinModalOpen} onOpenChange={setIsJoinModalOpen}>
+          <DialogContent className="sm:max-w-md glass border-2 border-white/10">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold flex items-center gap-2">
+                <Trophy className="h-6 w-6 text-primary" />
+                Join Bounty
+              </DialogTitle>
+              <DialogDescription>
+                Enter your details to participate in this bounty campaign
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleJoinSubmit} className="space-y-4 mt-4">
+              <div className="space-y-2">
+                <Label htmlFor="username">Username</Label>
+                <Input
+                  id="username"
+                  placeholder="Enter your username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  data-testid="input-join-username"
+                  className="glass"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  data-testid="input-join-email"
+                  className="glass"
+                />
+              </div>
+              <div className="flex gap-3 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsJoinModalOpen(false)}
+                  className="flex-1"
+                  data-testid="button-cancel-join"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={joinMutation.isPending}
+                  className="flex-1 gradient-primary"
+                  data-testid="button-submit-join"
+                >
+                  {joinMutation.isPending ? "Joining..." : "Join Bounty"}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Success Modal */}
+        <Dialog open={isSuccessModalOpen} onOpenChange={setIsSuccessModalOpen}>
+          <DialogContent className="sm:max-w-lg glass border-2 border-white/10">
+            <DialogHeader>
+              <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center">
+                <CheckCircle className="h-10 w-10 text-green-500" />
+              </div>
+              <DialogTitle className="text-2xl font-bold text-center">
+                You're In!
+              </DialogTitle>
+              <DialogDescription className="text-center text-base">
+                You've successfully joined the bounty. Ready to create your ad?
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 mt-6">
+              <div className="glass rounded-lg p-4 border border-primary/20">
+                <h4 className="font-semibold text-foreground mb-2">{bounty.title}</h4>
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <DollarSign className="h-4 w-4" />
+                    ${bounty.prizePool} pool
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Trophy className="h-4 w-4" />
+                    {bounty.pointsPerAction} pts/action
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3 pt-2">
+                <Button
+                  onClick={handleGoToStudio}
+                  className="w-full gradient-primary flex items-center justify-center gap-2 py-6 text-lg font-bold"
+                  data-testid="button-go-to-studio"
+                >
+                  <Sparkles className="h-5 w-5" />
+                  Create Your Ad in Studio
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setIsSuccessModalOpen(false)}
+                  className="w-full"
+                  data-testid="button-later"
+                >
+                  I'll do it later
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </motion.div>
     </motion.div>
   );
