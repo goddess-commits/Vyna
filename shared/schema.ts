@@ -9,6 +9,7 @@ export const bountyStatusEnum = pgEnum("bounty_status", ["active", "completed", 
 export const participantStatusEnum = pgEnum("participant_status", ["active", "completed", "disqualified"]);
 export const projectStatusEnum = pgEnum("project_status", ["pending", "processing", "completed", "failed"]);
 export const projectTypeEnum = pgEnum("project_type", ["image", "video"]);
+export const submissionStatusEnum = pgEnum("submission_status", ["pending", "approved", "rejected"]);
 export const subscriptionTierEnum = pgEnum("subscription_tier", ["free", "creator", "pro", "agency"]);
 export const subscriptionStatusEnum = pgEnum("subscription_status", ["active", "cancelled", "past_due", "trialing"]);
 export const videoProviderEnum = pgEnum("video_provider", ["huggingface", "kling", "pika", "tavus"]);
@@ -123,6 +124,8 @@ export const bounties = pgTable("bounties", {
   expiryDate: timestamp("expiry_date").notNull(),
   maxParticipants: integer("max_participants"),
   currentParticipants: integer("current_participants").notNull().default(0),
+  maxSubmissionsPerParticipant: integer("max_submissions_per_participant"), // Creator decides: null = unlimited
+  pointsRules: text("points_rules"), // JSON string for custom points rules (creator-defined)
   views: integer("views").notNull().default(0),
   status: bountyStatusEnum("status").notNull().default("active"),
   brandName: text("brand_name").notNull(),
@@ -149,6 +152,17 @@ export const leaderboard = pgTable("leaderboard", {
   currentScore: integer("current_score").notNull().default(0),
   actionsCompleted: integer("actions_completed").notNull().default(0),
   lastActionAt: timestamp("last_action_at"),
+});
+
+// Submissions Table (links studio content to bounty participation)
+export const submissions = pgTable("submissions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  bountyId: varchar("bounty_id").notNull().references(() => bounties.id, { onDelete: "cascade" }),
+  participantId: varchar("participant_id").notNull().references(() => participants.id, { onDelete: "cascade" }),
+  imageProjectId: varchar("image_project_id").references(() => imageProjects.id, { onDelete: "set null" }),
+  videoProjectId: varchar("video_project_id").references(() => videoProjects.id, { onDelete: "set null" }),
+  status: submissionStatusEnum("status").notNull().default("pending"),
+  submittedAt: timestamp("submitted_at").notNull().default(sql`now()`),
 });
 
 // Legacy cards (keeping for backward compatibility)
@@ -295,6 +309,7 @@ export const videoProjectsRelations = relations(videoProjects, ({ one }) => ({
 export const bountiesRelations = relations(bounties, ({ many }) => ({
   participants: many(participants),
   leaderboard: many(leaderboard),
+  submissions: many(submissions),
 }));
 
 export const participantsRelations = relations(participants, ({ one, many }) => ({
@@ -303,6 +318,7 @@ export const participantsRelations = relations(participants, ({ one, many }) => 
     references: [bounties.id],
   }),
   leaderboard: many(leaderboard),
+  submissions: many(submissions),
 }));
 
 export const leaderboardRelations = relations(leaderboard, ({ one }) => ({
@@ -313,6 +329,25 @@ export const leaderboardRelations = relations(leaderboard, ({ one }) => ({
   participant: one(participants, {
     fields: [leaderboard.participantId],
     references: [participants.id],
+  }),
+}));
+
+export const submissionsRelations = relations(submissions, ({ one }) => ({
+  bounty: one(bounties, {
+    fields: [submissions.bountyId],
+    references: [bounties.id],
+  }),
+  participant: one(participants, {
+    fields: [submissions.participantId],
+    references: [participants.id],
+  }),
+  imageProject: one(imageProjects, {
+    fields: [submissions.imageProjectId],
+    references: [imageProjects.id],
+  }),
+  videoProject: one(videoProjects, {
+    fields: [submissions.videoProjectId],
+    references: [videoProjects.id],
   }),
 }));
 
@@ -403,6 +438,8 @@ export const insertBountySchema = createInsertSchema(bounties).pick({
   prizePool: true,
   pointsPerAction: true,
   maxParticipants: true,
+  maxSubmissionsPerParticipant: true,
+  pointsRules: true,
   brandName: true,
   brandLogo: true,
 }).extend({
@@ -420,6 +457,14 @@ export const insertLeaderboardSchema = createInsertSchema(leaderboard).pick({
   participantId: true,
   currentScore: true,
   actionsCompleted: true,
+});
+
+export const insertSubmissionSchema = createInsertSchema(submissions).pick({
+  bountyId: true,
+  participantId: true,
+  imageProjectId: true,
+  videoProjectId: true,
+  status: true,
 });
 
 export const insertCardSchema = createInsertSchema(cards).pick({
@@ -458,6 +503,8 @@ export type InsertBounty = {
   pointsPerAction: number;
   expiryDate: string;
   maxParticipants?: number | null;
+  maxSubmissionsPerParticipant?: number | null;
+  pointsRules?: string | null;
   brandName: string;
   brandLogo?: string | null;
 };
@@ -466,5 +513,7 @@ export type InsertParticipant = z.infer<typeof insertParticipantSchema>;
 export type Participant = typeof participants.$inferSelect;
 export type InsertLeaderboard = z.infer<typeof insertLeaderboardSchema>;
 export type LeaderboardEntry = typeof leaderboard.$inferSelect;
+export type InsertSubmission = z.infer<typeof insertSubmissionSchema>;
+export type Submission = typeof submissions.$inferSelect;
 export type InsertCard = z.infer<typeof insertCardSchema>;
 export type Card = typeof cards.$inferSelect;
