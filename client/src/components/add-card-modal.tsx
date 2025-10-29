@@ -35,6 +35,8 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
   const [pointsPerAction, setPointsPerAction] = useState("1");
   const [expiryDate, setExpiryDate] = useState("");
   const [maxParticipants, setMaxParticipants] = useState("");
+  const [maxSubmissionsPerParticipant, setMaxSubmissionsPerParticipant] = useState("");
+  const [pointsRules, setPointsRules] = useState("");
   const [brandName, setBrandName] = useState("");
   const [brandLogo, setBrandLogo] = useState("");
   
@@ -171,6 +173,8 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
         pointsPerAction: pointsNumber,
         expiryDate: expiryDate,
         maxParticipants: maxParticipants ? parseInt(maxParticipants) : null,
+        maxSubmissionsPerParticipant: maxSubmissionsPerParticipant ? parseInt(maxSubmissionsPerParticipant) : null,
+        pointsRules: pointsRules.trim() || null,
         brandName: brandName.trim(),
         brandLogo: brandLogo.trim() || null,
       };
@@ -572,6 +576,44 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
                         />
                       </div>
                     </div>
+                  </div>
+
+                  {/* Max Submissions and Points Rules */}
+                  <div className="flex gap-3">
+                    <div className="flex-1">
+                      <Label htmlFor="maxSubmissionsPerParticipant" className="text-xs text-foreground/70">
+                        Max Submissions Per Participant
+                      </Label>
+                      <div className="relative mt-1">
+                        <Trophy className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          id="maxSubmissionsPerParticipant"
+                          type="number"
+                          min="1"
+                          value={maxSubmissionsPerParticipant}
+                          onChange={(e) => setMaxSubmissionsPerParticipant(e.target.value)}
+                          placeholder="Unlimited"
+                          className="pl-10 text-sm w-full"
+                          data-testid="input-max-submissions"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Points Rules */}
+                  <div>
+                    <Label htmlFor="pointsRules" className="text-xs text-foreground/70">
+                      Points Rules (Optional)
+                    </Label>
+                    <Textarea
+                      id="pointsRules"
+                      value={pointsRules}
+                      onChange={(e) => setPointsRules(e.target.value)}
+                      placeholder="e.g., 10 points for video submission, 5 points for image, bonus 20 points if featured..."
+                      rows={2}
+                      className="mt-1 resize-none text-sm"
+                      data-testid="input-points-rules"
+                    />
                   </div>
 
                   {/* Summary */}
