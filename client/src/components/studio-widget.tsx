@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { ImageProject, VideoProject, UserCredits } from "@shared/schema";
+import type { ImageProject, VideoProject, Credits } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -47,7 +47,7 @@ export default function StudioWidget({ embedded = false, onOpenExternal }: Studi
   const [videoDuration, setVideoDuration] = useState(10); // Duration in seconds (8-15)
   const [selectedProvider, setSelectedProvider] = useState("huggingface"); // Default to HF
 
-  const { data: credits } = useQuery<UserCredits>({
+  const { data: credits } = useQuery<Credits>({
     queryKey: ["/api/studio/credits"],
     staleTime: 30000, // Consider fresh for 30 seconds
   });
