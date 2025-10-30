@@ -565,6 +565,14 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(bounties).orderBy(desc(bounties.createdAt));
   }
 
+  async getCreatorBounties(creatorId: string): Promise<Bounty[]> {
+    return await db
+      .select()
+      .from(bounties)
+      .where(eq(bounties.creatorId, creatorId))
+      .orderBy(desc(bounties.createdAt));
+  }
+
   async createBounty(bountyData: InsertBounty): Promise<Bounty> {
     const [bounty] = await db.insert(bounties).values({
       ...bountyData,

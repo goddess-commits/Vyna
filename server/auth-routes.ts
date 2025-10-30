@@ -150,6 +150,49 @@ router.post("/logout", (req, res, next) => {
   });
 });
 
+// PATCH /api/auth/update-role - Update user role (creator/participant)
+router.patch("/update-role", async (req, res) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ 
+      message: "Not authenticated" 
+    });
+  }
+
+  try {
+    const user = req.user as User;
+    const { role } = req.body;
+
+    // Validate role
+    if (role !== "creator" && role !== "participant") {
+      return res.status(400).json({
+        message: "Invalid role. Must be 'creator' or 'participant'",
+      });
+    }
+
+    // Update user role
+    const updatedUser = await storage.updateUser(user.id, { role });
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    res.json({
+      user: {
+        id: updatedUser.id,
+        email: updatedUser.email,
+        name: updatedUser.name,
+        avatarUrl: updatedUser.avatarUrl,
+        role: updatedUser.role,
+      },
+      message: "Role updated successfully",
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to update role" });
+  }
+});
+
 // GET /api/auth/me - Get current authenticated user with workspace and subscription
 router.get("/me", async (req, res) => {
   if (!req.isAuthenticated()) {

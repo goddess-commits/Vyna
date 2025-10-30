@@ -79,6 +79,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // BOUNTY ROUTES
   
+  // Get creator's bounties
+  app.get("/api/bounties/my-bounties", requireAuth, async (req, res) => {
+    try {
+      const user = req.user as User;
+      const bounties = await storage.getCreatorBounties(user.id);
+      res.json(bounties);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch bounties" });
+    }
+  });
+
+  // Get creator stats
+  app.get("/api/bounties/my-stats", requireAuth, async (req, res) => {
+    try {
+      const user = req.user as User;
+      const bounties = await storage.getCreatorBounties(user.id);
+      
+      const stats = {
+        totalBounties: bounties.length,
+        activeBounties: bounties.filter(b => b.status === 'active').length,
+        totalParticipants: bounties.reduce((sum, b) => sum + b.currentParticipants, 0),
+        totalViews: bounties.reduce((sum, b) => sum + b.views, 0),
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+  
   // Get all bounties
   app.get("/api/bounties", async (req, res) => {
     try {
@@ -116,10 +146,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create new bounty (protected endpoint)
-  app.post("/api/bounties", requireApiKey, async (req, res) => {
+  app.post("/api/bounties", requireAuth, async (req, res) => {
     try {
+      const user = req.user as User;
       const validatedData = insertBountySchema.parse(req.body);
-      const bounty = await storage.createBounty(validatedData as any);
+      const bounty = await storage.createBounty({
+        ...validatedData,
+        creatorId: user.id,
+      } as any);
       res.status(201).json(bounty);
     } catch (error) {
       if (error instanceof z.ZodError) {

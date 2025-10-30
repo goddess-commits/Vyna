@@ -7,6 +7,7 @@ interface User {
   email: string;
   name: string;
   avatarUrl: string | null;
+  role?: string | null;
 }
 
 interface Workspace {
