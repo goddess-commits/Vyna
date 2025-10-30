@@ -386,6 +386,10 @@ export const insertUserNotificationPreferencesSchema = createInsertSchema(userNo
   categoryFilters: true,
 });
 
+export const updateUserNotificationPreferencesSchema = insertUserNotificationPreferencesSchema.omit({
+  userId: true,
+}).partial();
+
 export const insertWorkspaceSchema = createInsertSchema(workspaces).pick({
   name: true,
   ownerId: true,

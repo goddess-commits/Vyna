@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, insertVideoProjectSchema, insertSubmissionSchema, type User, type InsertTemplate } from "@shared/schema";
+import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, insertVideoProjectSchema, insertSubmissionSchema, updateUserNotificationPreferencesSchema, type User, type InsertTemplate } from "@shared/schema";
 import { z } from "zod";
 import { generateImage } from "./services/huggingface";
 import { generateVideo, getVideoStatus, getStockReplicas } from "./services/tavus";
@@ -56,8 +56,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Authentication required" });
       }
       
-      const updates = req.body;
-      const preferences = await storage.updateUserNotificationPreferences(user.id, updates);
+      // Validate request body
+      const validation = updateUserNotificationPreferencesSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: validation.error.errors 
+        });
+      }
+      
+      const preferences = await storage.updateUserNotificationPreferences(user.id, validation.data);
       
       if (!preferences) {
         return res.status(404).json({ message: "Preferences not found" });

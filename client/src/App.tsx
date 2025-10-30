@@ -12,6 +12,7 @@ import Submissions from "@/pages/submissions";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
 import Pricing from "@/pages/Pricing";
+import Settings from "@/pages/settings";
 import UsageDashboard from "@/pages/UsageDashboard";
 import TransactionHistory from "@/pages/TransactionHistory";
 import BiotechDemo from "@/pages/biotech-demo";
@@ -27,6 +28,11 @@ function Router() {
       <Route path="/pricing" component={Pricing} />
       <Route path="/studio" component={Studio} />
       <Route path="/submissions" component={Submissions} />
+      <Route path="/settings">
+        <ProtectedRoute>
+          <Settings />
+        </ProtectedRoute>
+      </Route>
       <Route path="/usage">
         <ProtectedRoute>
           <UsageDashboard />
