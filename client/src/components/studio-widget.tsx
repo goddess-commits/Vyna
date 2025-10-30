@@ -100,6 +100,13 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
     gcTime: 60 * 60 * 1000, // Keep in cache for 1 hour
   });
 
+  // Fetch submission credits for participant mode
+  const { data: submissionCredits } = useQuery<{ credits: number; used: number; remaining: number }>({
+    queryKey: bounty && participantEmail ? [`/api/bounties/${bounty.id}/credits/${participantEmail}`] : ["no-credits"],
+    enabled: !!(bounty && participantEmail),
+    staleTime: 10000, // Refresh credits every 10 seconds
+  });
+
   // Create stable list of processing video IDs using useMemo
   const processingVideoIds = useMemo(() => {
     return videoProjects
@@ -276,17 +283,26 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
         videoProjectId,
       });
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
+      const creditsRemaining = data.creditsRemaining ?? submissionCredits?.remaining;
       toast({
-        title: "Submitted!",
-        description: "Your content has been submitted to the bounty. Check My Submissions to track status.",
+        title: "Submitted! 🎉",
+        description: creditsRemaining !== undefined 
+          ? `Submission successful! ${creditsRemaining} submission credits remaining.`
+          : "Your content has been submitted to the bounty. Check My Submissions to track status.",
       });
-      // Optionally invalidate submissions query if we add it later
+      // Refresh credits count
+      queryClient.invalidateQueries({ queryKey: [`/api/bounties/${bounty?.id}/credits/${participantEmail}`] });
     },
-    onError: (error: Error) => {
+    onError: (error: any) => {
+      const errorMessage = error.message || "Failed to submit content to bounty";
+      const creditsInfo = error.creditsRemaining !== undefined 
+        ? ` (${error.creditsRemaining} credits remaining)`
+        : '';
+      
       toast({
         title: "Submission failed",
-        description: error.message || "Failed to submit content to bounty",
+        description: errorMessage + creditsInfo,
         variant: "destructive",
       });
     },
@@ -478,6 +494,25 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
                         </p>
                       </div>
                     </div>
+
+                    {/* Submission Credits - Only for participants */}
+                    {participantEmail && submissionCredits && (
+                      <div className="flex items-center gap-3 pt-3 border-t border-white/10">
+                        <div className="w-8 h-8 rounded-lg bg-orange-500/20 flex items-center justify-center flex-shrink-0">
+                          <Send className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">Submission Credits</p>
+                          <p className={`text-sm font-bold ${
+                            submissionCredits.remaining <= 2 
+                              ? "text-red-600 dark:text-red-400" 
+                              : "text-slate-900 dark:text-white"
+                          }`}>
+                            {submissionCredits.remaining} / {submissionCredits.credits} remaining
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -650,12 +685,13 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
                                         variant="default"
                                         size="sm"
                                         onClick={() => submitToBountyMutation.mutate({ imageProjectId: project.id })}
-                                        disabled={submitToBountyMutation.isPending}
-                                        className="bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-700 hover:to-cyan-700 text-white"
+                                        disabled={submitToBountyMutation.isPending || (submissionCredits?.remaining ?? 0) <= 0}
+                                        className="bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-700 hover:to-cyan-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                                         data-testid={`button-submit-${project.id}`}
+                                        title={(submissionCredits?.remaining ?? 0) <= 0 ? "No submission credits remaining" : "Submit to bounty"}
                                       >
                                         <Send className="w-4 h-4 mr-1" />
-                                        Submit
+                                        {(submissionCredits?.remaining ?? 0) <= 0 ? "No Credits" : "Submit"}
                                       </Button>
                                     )}
                                     <Button
@@ -1000,12 +1036,13 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
                                         variant="default"
                                         size="sm"
                                         onClick={() => submitToBountyMutation.mutate({ videoProjectId: project.id })}
-                                        disabled={submitToBountyMutation.isPending}
-                                        className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white"
+                                        disabled={submitToBountyMutation.isPending || (submissionCredits?.remaining ?? 0) <= 0}
+                                        className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                                         data-testid={`button-submit-video-${project.id}`}
+                                        title={(submissionCredits?.remaining ?? 0) <= 0 ? "No submission credits remaining" : "Submit to bounty"}
                                       >
                                         <Send className="w-4 h-4 mr-1" />
-                                        Submit
+                                        {(submissionCredits?.remaining ?? 0) <= 0 ? "No Credits" : "Submit"}
                                       </Button>
                                     )}
                                     <Button
