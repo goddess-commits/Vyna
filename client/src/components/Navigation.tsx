@@ -60,6 +60,18 @@ export default function Navigation() {
           Pricing
         </Link>
       </Button>
+      {isAuthenticated && user?.role === 'creator' && (
+        <Button
+          asChild
+          variant={isActive("/creator/dashboard") ? "default" : "ghost"}
+          size="sm"
+          className="transition-all"
+        >
+          <Link href="/creator/dashboard" data-testid="link-creator-dashboard">
+            Dashboard
+          </Link>
+        </Button>
+      )}
       {isAuthenticated && (
         <Button
           asChild
