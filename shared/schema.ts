@@ -23,6 +23,7 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   name: text("name").notNull(),
   avatarUrl: text("avatar_url"),
+  role: text("role"), // "creator", "participant", or null for first-time users
   submissionCredits: integer("submission_credits").notNull().default(10), // Free tier: 10 submissions per month
   submissionsUsed: integer("submissions_used").notNull().default(0),
   creditsLastResetAt: timestamp("credits_last_reset_at").notNull().default(sql`now()`), // Track monthly reset
@@ -133,6 +134,7 @@ export const brandKits = pgTable("brand_kits", {
 // Bounties Table
 export const bounties = pgTable("bounties", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  creatorId: varchar("creator_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   description: text("description").notNull(),
   videoUrl: text("video_url"),
