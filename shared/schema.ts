@@ -140,6 +140,8 @@ export const participants = pgTable("participants", {
   bountyId: varchar("bounty_id").notNull().references(() => bounties.id, { onDelete: "cascade" }),
   username: text("username").notNull(),
   email: text("email").notNull(),
+  submissionCredits: integer("submission_credits").notNull().default(10), // Free tier: 10 submissions per bounty
+  submissionsUsed: integer("submissions_used").notNull().default(0),
   joinedAt: timestamp("joined_at").notNull().default(sql`now()`),
   status: participantStatusEnum("status").notNull().default("active"),
 });

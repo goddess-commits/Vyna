@@ -101,6 +101,7 @@ export interface IStorage {
   leaveBounty(bountyId: string, participantId: string): Promise<boolean>;
   getBountyParticipants(bountyId: string): Promise<Participant[]>;
   getParticipant(participantId: string): Promise<Participant | undefined>;
+  deductSubmissionCredit(participantId: string): Promise<Participant | undefined>;
   
   // Leaderboard operations
   getBountyLeaderboard(bountyId: string): Promise<LeaderboardEntry[]>;
@@ -667,6 +668,18 @@ export class DatabaseStorage implements IStorage {
   async getParticipant(participantId: string): Promise<Participant | undefined> {
     const [participant] = await db.select().from(participants).where(eq(participants.id, participantId));
     return participant || undefined;
+  }
+
+  async deductSubmissionCredit(participantId: string): Promise<Participant | undefined> {
+    const [updatedParticipant] = await db
+      .update(participants)
+      .set({ 
+        submissionsUsed: sql`${participants.submissionsUsed} + 1` 
+      })
+      .where(eq(participants.id, participantId))
+      .returning();
+    
+    return updatedParticipant || undefined;
   }
 
   // Leaderboard operations

@@ -222,6 +222,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // SUBMISSION ROUTES
 
+  // Check submission credits for a participant
+  app.get("/api/bounties/:id/credits/:participantEmail", async (req, res) => {
+    try {
+      const participants = await storage.getBountyParticipants(req.params.id);
+      const participant = participants.find(p => p.email === req.params.participantEmail);
+
+      if (!participant) {
+        return res.status(404).json({ 
+          message: "Participant not found" 
+        });
+      }
+
+      res.json({
+        credits: participant.submissionCredits,
+        used: participant.submissionsUsed,
+        remaining: participant.submissionCredits - participant.submissionsUsed
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch submission credits" });
+    }
+  });
+
   // Submit a project to a bounty
   app.post("/api/bounties/:id/submit", async (req, res) => {
     try {
@@ -248,6 +270,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // Check submission credits
+      const creditsRemaining = participant.submissionCredits - participant.submissionsUsed;
+      if (creditsRemaining <= 0) {
+        return res.status(403).json({ 
+          message: "No submission credits remaining. You've reached the free tier limit of 10 submissions per bounty.",
+          creditsRemaining: 0,
+          creditsUsed: participant.submissionsUsed,
+          creditsTotal: participant.submissionCredits
+        });
+      }
+
       // Validate and create submission
       const submissionData = insertSubmissionSchema.parse({
         bountyId: req.params.id,
@@ -258,6 +291,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const submission = await storage.createSubmission(submissionData);
 
+      // Deduct submission credit
+      await storage.deductSubmissionCredit(participant.id);
+
       // Update participant score (award points for submission)
       await storage.updateParticipantScore(
         req.params.id,
@@ -265,7 +301,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         1 // Increment score by 1 action completed
       );
 
-      res.status(201).json(submission);
+      res.status(201).json({
+        ...submission,
+        creditsRemaining: creditsRemaining - 1
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ 
@@ -683,6 +722,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         duration: validatedDuration,
         resolution: req.body.resolution, // Use validated resolution from checkExportQuality middleware
         withAudio: true,
+        creditCost: providerConfig.creditsPerGeneration,
       } as any);
 
       // Generate video based on provider
@@ -825,6 +865,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         duration: validatedDuration,
         resolution: req.body.resolution, // Use validated resolution from checkExportQuality middleware
         withAudio: true,
+        creditCost: PROVIDER_CONFIGS.tavus.creditsPerGeneration,
       } as any);
 
       // Start async video generation
