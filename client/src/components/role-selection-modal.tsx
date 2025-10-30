@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import { useLocation } from "wouter";
 
 interface RoleSelectionModalProps {
   isOpen: boolean;
@@ -14,17 +15,26 @@ interface RoleSelectionModalProps {
 export default function RoleSelectionModal({ isOpen }: RoleSelectionModalProps) {
   const [selectedRole, setSelectedRole] = useState<"creator" | "participant" | null>(null);
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const updateRoleMutation = useMutation({
     mutationFn: async (role: "creator" | "participant") => {
       return await apiRequest('PATCH', '/api/auth/update-role', { role });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      
       toast({
         title: "Welcome to Vyna!",
         description: `You're all set as a ${selectedRole}. Let's get started!`,
       });
+
+      // Redirect based on role
+      if (selectedRole === 'creator') {
+        setLocation('/creator/dashboard');
+      } else {
+        setLocation('/');
+      }
     },
     onError: () => {
       toast({

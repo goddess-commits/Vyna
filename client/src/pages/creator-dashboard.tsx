@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Card } from "@/components/ui/card";
@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/Navigation";
-import { Plus, Eye, Users, TrendingUp, Award, Clock, DollarSign } from "lucide-react";
+import { Plus, Eye, Users, TrendingUp, Award, Clock, DollarSign, X, CheckCircle2, Sparkles } from "lucide-react";
 import AddCardModal from "@/components/add-card-modal";
 
 interface Bounty {
@@ -25,10 +25,26 @@ interface Bounty {
 export default function CreatorDashboard() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [filter, setFilter] = useState<"all" | "active" | "expired">("all");
+  const [showWelcomeBanner, setShowWelcomeBanner] = useState(false);
 
   const { data: bounties = [], isLoading } = useQuery<Bounty[]>({
     queryKey: ['/api/bounties/my-bounties'],
   });
+
+  // Check if this is first visit (only after data loads)
+  useEffect(() => {
+    if (!isLoading) {
+      const hasSeenWelcome = localStorage.getItem('creator-welcome-seen');
+      if (!hasSeenWelcome && bounties.length === 0) {
+        setShowWelcomeBanner(true);
+      }
+    }
+  }, [bounties.length, isLoading]);
+
+  const dismissWelcome = () => {
+    localStorage.setItem('creator-welcome-seen', 'true');
+    setShowWelcomeBanner(false);
+  };
 
   const { data: stats } = useQuery<{
     totalBounties: number;
@@ -97,6 +113,66 @@ export default function CreatorDashboard() {
               Create Bounty
             </Button>
           </div>
+
+          {/* Welcome Banner */}
+          {showWelcomeBanner && (
+            <Card className="mb-8 p-6 bg-gradient-to-r from-violet-500/10 to-purple-600/10 backdrop-blur-2xl border-violet-500/20">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Sparkles className="w-5 h-5 text-violet-400" />
+                    <h3 className="text-xl font-bold text-white">Welcome to Your Creator Dashboard!</h3>
+                  </div>
+                  <p className="text-slate-300 mb-4">
+                    Get started by creating your first bounty campaign. Here's what you can do:
+                  </p>
+                  <div className="grid md:grid-cols-3 gap-4 mb-4">
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-sm font-semibold text-white">Create Bounties</div>
+                        <div className="text-xs text-slate-400">Launch campaigns to attract creators</div>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-sm font-semibold text-white">Review Submissions</div>
+                        <div className="text-xs text-slate-400">Approve the best AI-generated ads</div>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-sm font-semibold text-white">Track Analytics</div>
+                        <div className="text-xs text-slate-400">Monitor views and engagement</div>
+                      </div>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={() => {
+                      dismissWelcome();
+                      setShowCreateModal(true);
+                    }}
+                    className="bg-gradient-to-r from-violet-500 to-purple-600 hover:opacity-90 text-white"
+                    data-testid="button-create-first-campaign"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create Your First Campaign
+                  </Button>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={dismissWelcome}
+                  className="text-slate-400 hover:text-white"
+                  data-testid="button-dismiss-welcome"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </Card>
+          )}
 
           {/* Stats Cards */}
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

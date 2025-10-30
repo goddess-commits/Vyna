@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star, DollarSign, Heart, Share2, ChevronRight, ChevronDown } from "lucide-react";
+import { Compass, Zap, Sparkles, LayoutGrid, Layers3, Moon, Sun, Microscope, User, X, Trophy, TrendingUp, Eye, Play, Award, Crown, Star, DollarSign, Heart, Share2, ChevronRight, ChevronDown, CheckCircle2, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useBounties } from "@/hooks/use-bounties";
 import { useStats, useTopCreators } from "@/hooks/use-stats";
 import { useTheme } from "@/components/theme-provider";
+import { useAuth } from "@/lib/auth";
 import { Link } from "wouter";
 import Navigation from "@/components/Navigation";
 import FeedCard from "@/components/feed-card";
@@ -53,10 +54,25 @@ export default function Home() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isAllBountiesOpen, setIsAllBountiesOpen] = useState(false);
+  const [showParticipantWelcome, setShowParticipantWelcome] = useState(false);
   const { data: bounties, isLoading } = useBounties();
   const { data: stats } = useStats();
   const { data: topCreators = [] } = useTopCreators(3);
   const { theme, toggleTheme } = useTheme();
+  const { user } = useAuth();
+  
+  // Check if participant should see welcome overlay
+  useEffect(() => {
+    const hasSeenWelcome = localStorage.getItem('participant-welcome-seen');
+    if (!hasSeenWelcome && user?.role === 'participant') {
+      setShowParticipantWelcome(true);
+    }
+  }, [user?.role]);
+
+  const dismissParticipantWelcome = () => {
+    localStorage.setItem('participant-welcome-seen', 'true');
+    setShowParticipantWelcome(false);
+  };
   
   // Split bounties into featured (top 4) and remaining
   const featuredBounties = bounties?.slice(0, 4) || [];
@@ -784,6 +800,83 @@ export default function Home() {
                   <span className="text-2xl font-bold text-emerald-400">$8,500</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Participant Welcome Overlay */}
+      <Dialog open={showParticipantWelcome} onOpenChange={dismissParticipantWelcome}>
+        <DialogContent className="max-w-2xl bg-slate-900/95 backdrop-blur-2xl border-white/10">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-white flex items-center gap-2">
+              <Sparkles className="w-6 h-6 text-cyan-400" />
+              Welcome to Vyna!
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6">
+            <p className="text-slate-300">
+              Start earning rewards by creating AI-powered ad content for bounty campaigns. Here's how to get started:
+            </p>
+            
+            <div className="space-y-4">
+              <div className="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-r from-violet-500/10 to-purple-600/10 border border-violet-500/20">
+                <div className="p-2 rounded-lg bg-violet-500/20">
+                  <Trophy className="w-5 h-5 text-violet-400" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-white mb-1">Browse Bounties</h3>
+                  <p className="text-sm text-slate-400">
+                    Explore active campaigns below and find opportunities that match your creativity
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-r from-cyan-500/10 to-blue-600/10 border border-cyan-500/20">
+                <div className="p-2 rounded-lg bg-cyan-500/20">
+                  <Palette className="w-5 h-5 text-cyan-400" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-white mb-1">Create in Studio</h3>
+                  <p className="text-sm text-slate-400">
+                    Use our AI-powered studio to generate videos and images for your submissions
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-r from-emerald-500/10 to-teal-600/10 border border-emerald-500/20">
+                <div className="p-2 rounded-lg bg-emerald-500/20">
+                  <DollarSign className="w-5 h-5 text-emerald-400" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-white mb-1">Submit & Earn</h3>
+                  <p className="text-sm text-slate-400">
+                    Submit your work and earn rewards when creators approve your content
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <Button
+                onClick={dismissParticipantWelcome}
+                className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-90 text-white"
+                data-testid="button-start-browsing"
+              >
+                Start Browsing Bounties
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="border-white/10 hover:border-white/20"
+                onClick={dismissParticipantWelcome}
+                data-testid="button-go-to-studio"
+              >
+                <Link href="/studio">
+                  <Palette className="w-4 h-4 mr-2" />
+                  Go to Studio
+                </Link>
+              </Button>
             </div>
           </div>
         </DialogContent>
