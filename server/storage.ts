@@ -81,6 +81,7 @@ export interface IStorage {
   getTemplate(id: string): Promise<Template | undefined>;
   createTemplate(templateData: InsertTemplate): Promise<Template>;
   getTemplatesByCategory(category: string): Promise<Template[]>;
+  incrementTemplateUsage(id: string): Promise<Template | undefined>;
   
   // Brand Kit operations
   createBrandKit(brandKitData: InsertBrandKit): Promise<BrandKit>;
@@ -480,6 +481,18 @@ export class DatabaseStorage implements IStorage {
       .from(templates)
       .where(eq(templates.category, category as any))
       .orderBy(desc(templates.usageCount));
+  }
+
+  async incrementTemplateUsage(id: string): Promise<Template | undefined> {
+    const [template] = await db
+      .update(templates)
+      .set({ 
+        usageCount: sql`${templates.usageCount} + 1`,
+        updatedAt: new Date()
+      })
+      .where(eq(templates.id, id))
+      .returning();
+    return template || undefined;
   }
 
   // Brand Kit operations

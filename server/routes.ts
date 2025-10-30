@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, insertVideoProjectSchema, insertSubmissionSchema, type User } from "@shared/schema";
+import { insertBountySchema, insertParticipantSchema, insertImageProjectSchema, insertVideoProjectSchema, insertSubmissionSchema, type User, type InsertTemplate } from "@shared/schema";
 import { z } from "zod";
 import { generateImage } from "./services/huggingface";
 import { generateVideo, getVideoStatus, getStockReplicas } from "./services/tavus";
@@ -596,6 +596,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(templates);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch templates" });
+    }
+  });
+
+  // Increment template usage (when user applies a template)
+  app.post("/api/studio/templates/:id/use", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const template = await storage.incrementTemplateUsage(id);
+      
+      if (!template) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+      
+      res.json(template);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to increment template usage" });
     }
   });
 

@@ -12,7 +12,6 @@ import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Sparkles, Download, Trash2, Star, Image as ImageIcon, Video as VideoIcon, ExternalLink, Lightbulb, Clock, Library, Trophy, DollarSign, Calendar, Send } from "lucide-react";
-import { AD_TEMPLATES, TEMPLATE_CATEGORIES, getTemplatesByCategory } from "@/lib/ad-templates";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -113,6 +112,12 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
     queryKey: ["/api/studio/replicas"],
     staleTime: 60 * 60 * 1000, // Cache for 1 hour (replicas rarely change)
     gcTime: 60 * 60 * 1000, // Keep in cache for 1 hour
+  });
+
+  // Fetch ad formula templates from database
+  const { data: adTemplates = [] } = useQuery<Template[]>({
+    queryKey: ["/api/studio/templates"],
+    staleTime: 60 * 60 * 1000, // Cache for 1 hour (templates rarely change)
   });
 
   // Fetch submission credits for participant mode
@@ -436,15 +441,28 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
     });
   };
 
-  const handleVideoTemplateSelect = (templateId: string) => {
+  const handleVideoTemplateSelect = async (templateId: string) => {
     setSelectedVideoTemplate(templateId);
-    const template = AD_TEMPLATES.find(t => t.id === templateId);
+    const template = adTemplates.find(t => t.id === templateId);
     if (template) {
-      setScript(template.videoScript);
+      setScript(template.prompt);
+      if (template.duration) {
+        setVideoDuration(template.duration);
+      }
+      if (template.provider) {
+        setSelectedProvider(template.provider);
+      }
+      
+      // Track template usage
+      try {
+        await apiRequest("POST", `/api/studio/templates/${templateId}/use`, {});
+      } catch (error) {
+        console.error("Failed to track template usage:", error);
+      }
     }
   };
   
-  const handleTemplateSelect = (template: Template) => {
+  const handleTemplateSelect = async (template: Template) => {
     setScript(template.prompt);
     if (template.duration) {
       setVideoDuration(template.duration);
@@ -457,6 +475,13 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
       title: "Template loaded",
       description: `"${template.name}" is ready to customize`,
     });
+    
+    // Track template usage
+    try {
+      await apiRequest("POST", `/api/studio/templates/${template.id}/use`, {});
+    } catch (error) {
+      console.error("Failed to track template usage:", error);
+    }
   };
 
   const handleGenerateVideo = () => {
@@ -578,6 +603,35 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
       agency: "Agency",
     };
     return tier ? names[tier] : "Free";
+  };
+
+  // Template helpers for API-based templates
+  const templateCategories = [
+    { id: "all", name: "All Templates" },
+    { id: "product_demo", name: "Product Demo" },
+    { id: "testimonial", name: "Testimonial" },
+    { id: "social", name: "Social Proof" },
+    { id: "promo", name: "Promo" },
+    { id: "explainer", name: "Explainer" },
+  ];
+
+  const getFilteredTemplates = () => {
+    if (selectedTemplateCategory === "all") {
+      return adTemplates;
+    }
+    return adTemplates.filter(t => t.category === selectedTemplateCategory);
+  };
+
+  const getTemplateIcon = (category: string) => {
+    const icons: Record<string, string> = {
+      product_demo: "🎬",
+      testimonial: "⭐",
+      social: "👥",
+      promo: "🎉",
+      explainer: "📚",
+      announcement: "📢",
+    };
+    return icons[category] || "🎨";
   };
 
   return (
@@ -1028,24 +1082,27 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
                       <div className="space-y-2">
                       <Label className="text-slate-900 dark:text-white flex items-center gap-2">
                         <Lightbulb className="w-4 h-4 text-yellow-500" />
-                        Use a Template (Optional)
+                        Ad Formula Templates
                       </Label>
                       <Select value={selectedTemplateCategory} onValueChange={setSelectedTemplateCategory}>
                         <SelectTrigger className="bg-white/50 dark:bg-slate-800/50 border-white/20 dark:border-white/10">
                           <SelectValue placeholder="Select category" />
                         </SelectTrigger>
                         <SelectContent>
-                          {TEMPLATE_CATEGORIES.map((cat) => (
+                          {templateCategories.map((cat) => (
                             <SelectItem key={cat.id} value={cat.id}>
                               {cat.name}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Proven ad formulas to boost conversions
+                      </p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
-                      {getTemplatesByCategory(selectedTemplateCategory).map((template) => (
+                      {getFilteredTemplates().map((template) => (
                         <button
                           key={template.id}
                           onClick={() => handleVideoTemplateSelect(template.id)}
@@ -1057,7 +1114,7 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
                           data-testid={`video-template-${template.id}`}
                         >
                           <div className="flex items-start gap-2">
-                            <span className="text-lg">{template.icon}</span>
+                            <span className="text-lg">{getTemplateIcon(template.category)}</span>
                             <div>
                               <p className="text-sm font-medium text-slate-900 dark:text-white line-clamp-1">
                                 {template.name}
