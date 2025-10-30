@@ -17,6 +17,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AUTH ROUTES
   app.use("/api/auth", authRoutes);
   
+  // Update user role (for first-time onboarding)
+  app.patch("/api/auth/update-role", requireAuth, async (req, res) => {
+    try {
+      const user = req.user as User;
+      const { role } = req.body;
+      
+      if (!role || (role !== 'creator' && role !== 'participant')) {
+        return res.status(400).json({ message: "Invalid role. Must be 'creator' or 'participant'" });
+      }
+      
+      const updatedUser = await storage.updateUser(user.id, { role });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      res.json(updatedUser);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update user role" });
+    }
+  });
+  
   // NOTIFICATION PREFERENCES ROUTES
   
   // Get user notification preferences
