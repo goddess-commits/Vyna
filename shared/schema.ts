@@ -23,6 +23,9 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   name: text("name").notNull(),
   avatarUrl: text("avatar_url"),
+  submissionCredits: integer("submission_credits").notNull().default(10), // Free tier: 10 submissions per month
+  submissionsUsed: integer("submissions_used").notNull().default(0),
+  creditsLastResetAt: timestamp("credits_last_reset_at").notNull().default(sql`now()`), // Track monthly reset
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
   updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });
@@ -140,8 +143,6 @@ export const participants = pgTable("participants", {
   bountyId: varchar("bounty_id").notNull().references(() => bounties.id, { onDelete: "cascade" }),
   username: text("username").notNull(),
   email: text("email").notNull(),
-  submissionCredits: integer("submission_credits").notNull().default(10), // Free tier: 10 submissions per bounty
-  submissionsUsed: integer("submissions_used").notNull().default(0),
   joinedAt: timestamp("joined_at").notNull().default(sql`now()`),
   status: participantStatusEnum("status").notNull().default("active"),
 });
@@ -431,6 +432,7 @@ export const insertVideoProjectSchema = createInsertSchema(videoProjects).pick({
   duration: true,
   resolution: true,
   withAudio: true,
+  creditCost: true,
 });
 
 export const insertBountySchema = createInsertSchema(bounties).pick({

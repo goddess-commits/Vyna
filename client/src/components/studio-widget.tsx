@@ -70,6 +70,21 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
   const [videoDuration, setVideoDuration] = useState(10); // Duration in seconds (8-15)
   const [selectedProvider, setSelectedProvider] = useState("huggingface"); // Default to HF
   const [showTemplateGallery, setShowTemplateGallery] = useState(false);
+  
+  // Batch generation state
+  const [batchMode, setBatchMode] = useState(false);
+  const [batchPrompts, setBatchPrompts] = useState<{ id: string; prompt: string }[]>([
+    { id: "1", prompt: "" },
+  ]);
+  
+  // Platform/Aspect Ratio preset state
+  const [selectedPlatform, setSelectedPlatform] = useState<"youtube" | "tiktok" | "square">("youtube");
+  
+  const platformPresets = {
+    youtube: { name: "YouTube", aspectRatio: "16:9", resolution: "1920x1080", icon: "📺" },
+    tiktok: { name: "TikTok/Instagram", aspectRatio: "9:16", resolution: "1080x1920", icon: "📱" },
+    square: { name: "Square", aspectRatio: "1:1", resolution: "1080x1080", icon: "⬜" },
+  };
 
   const { data: credits } = useQuery<Credits>({
     queryKey: ["/api/studio/credits"],
@@ -162,6 +177,80 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
     };
   }, [processingVideoIdsArray]); // Only re-run when processing IDs array changes
 
+  // Track completed videos and show notifications
+  const previousVideoStatuses = useRef<Map<string, string>>(new Map());
+  
+  useEffect(() => {
+    videoProjects.forEach((project) => {
+      const previousStatus = previousVideoStatuses.current.get(project.id);
+      
+      // Check if video just completed
+      if (previousStatus === "processing" && project.status === "completed") {
+        const providerName = providers.find((p: any) => p.id === project.provider)?.displayName || project.provider;
+        toast({
+          title: "Video ready! ✨",
+          description: `Your ${providerName} video has been generated successfully.`,
+        });
+      }
+      
+      // Check if video failed
+      if (previousStatus === "processing" && project.status === "failed") {
+        toast({
+          title: "Video generation failed",
+          description: project.errorMessage || "Something went wrong. Please try again.",
+          variant: "destructive",
+        });
+      }
+      
+      // Update status map
+      previousVideoStatuses.current.set(project.id, project.status);
+    });
+  }, [videoProjects, providers]);
+
+  // Track completed images and show notifications
+  const previousImageStatuses = useRef<Map<string, string>>(new Map());
+  
+  useEffect(() => {
+    imageProjects.forEach((project) => {
+      const previousStatus = previousImageStatuses.current.get(project.id);
+      
+      // Check if image just completed
+      if (previousStatus === "processing" && project.status === "completed") {
+        toast({
+          title: "Image ready! 🎨",
+          description: "Your AI-generated image is ready to download.",
+        });
+      }
+      
+      // Check if image failed
+      if (previousStatus === "processing" && project.status === "failed") {
+        toast({
+          title: "Image generation failed",
+          description: project.errorMessage || "Something went wrong. Please try again.",
+          variant: "destructive",
+        });
+      }
+      
+      // Update status map
+      previousImageStatuses.current.set(project.id, project.status);
+    });
+  }, [imageProjects]);
+
+  // Show warning when submission credits are low
+  useEffect(() => {
+    if (submissionCredits && submissionCredits.remaining <= 2 && submissionCredits.remaining > 0) {
+      const hasShownWarning = sessionStorage.getItem(`credits-warning-${bounty?.id}`);
+      if (!hasShownWarning) {
+        toast({
+          title: "Low submission credits",
+          description: `You have ${submissionCredits.remaining} submission credits remaining. Create quality submissions to maximize your bounty rewards!`,
+          variant: "default",
+        });
+        sessionStorage.setItem(`credits-warning-${bounty?.id}`, "true");
+      }
+    }
+  }, [submissionCredits, bounty]);
+
   const generateMutation = useMutation({
     mutationFn: async (data: { prompt: string; negativePrompt: string; model: string }) => {
       return await apiRequest("POST", "/api/studio/generate", data);
@@ -217,7 +306,7 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
   });
 
   const generateVideoMutation = useMutation({
-    mutationFn: async (data: { provider: string; prompt: string; replicaId?: string; duration: number }) => {
+    mutationFn: async (data: { provider: string; prompt: string; replicaId?: string; duration: number; resolution?: string }) => {
       return await apiRequest("POST", "/api/studio/video/generate-v2", data);
     },
     onSuccess: () => {
@@ -328,8 +417,23 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
   const handleDownload = (imageUrl: string, projectId: string) => {
     const link = document.createElement("a");
     link.href = imageUrl;
-    link.download = `vyna-${projectId}.png`;
+    link.download = `vyna-image-${projectId}.png`;
     link.click();
+    toast({
+      title: "Download started",
+      description: "Your image is being downloaded.",
+    });
+  };
+
+  const handleVideoDownload = (videoUrl: string, projectId: string) => {
+    const link = document.createElement("a");
+    link.href = videoUrl;
+    link.download = `vyna-video-${projectId}.mp4`;
+    link.click();
+    toast({
+      title: "Download started",
+      description: "Your video is being downloaded.",
+    });
   };
 
   const handleVideoTemplateSelect = (templateId: string) => {
@@ -380,7 +484,80 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
       prompt: script.trim(),
       replicaId: selectedReplica || undefined,
       duration: videoDuration,
+      resolution: platformPresets[selectedPlatform].resolution,
     });
+  };
+
+  // Batch mode helper functions
+  const addBatchPrompt = () => {
+    if (batchPrompts.length >= 5) {
+      toast({
+        title: "Maximum reached",
+        description: "You can only generate up to 5 videos at once",
+        variant: "destructive",
+      });
+      return;
+    }
+    const newId = (Math.max(...batchPrompts.map(p => parseInt(p.id)), 0) + 1).toString();
+    setBatchPrompts([...batchPrompts, { id: newId, prompt: "" }]);
+  };
+
+  const removeBatchPrompt = (id: string) => {
+    if (batchPrompts.length <= 1) {
+      toast({
+        title: "Cannot remove",
+        description: "You need at least one prompt",
+        variant: "destructive",
+      });
+      return;
+    }
+    setBatchPrompts(batchPrompts.filter(p => p.id !== id));
+  };
+
+  const updateBatchPrompt = (id: string, prompt: string) => {
+    setBatchPrompts(batchPrompts.map(p => p.id === id ? { ...p, prompt } : p));
+  };
+
+  const handleGenerateBatch = () => {
+    const validPrompts = batchPrompts.filter(p => p.prompt.trim());
+    
+    if (validPrompts.length === 0) {
+      toast({
+        title: "No prompts",
+        description: "Please enter at least one prompt to generate videos",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Tavus requires replica selection
+    if (selectedProvider === "tavus" && !selectedReplica) {
+      toast({
+        title: "Avatar required",
+        description: "Please select an avatar for Tavus videos",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Generate all videos
+    validPrompts.forEach((item) => {
+      generateVideoMutation.mutate({
+        provider: selectedProvider,
+        prompt: item.prompt.trim(),
+        replicaId: selectedReplica || undefined,
+        duration: videoDuration,
+        resolution: platformPresets[selectedPlatform].resolution,
+      });
+    });
+
+    toast({
+      title: `Batch generation started!`,
+      description: `Generating ${validPrompts.length} video${validPrompts.length > 1 ? 's' : ''}. Check below for progress.`,
+    });
+
+    // Reset batch prompts
+    setBatchPrompts([{ id: "1", prompt: "" }]);
   };
 
   const getTierBadgeColor = (tier: SubscriptionTier | null) => {
@@ -894,37 +1071,138 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
                       ))}
                     </div>
 
+                    {/* Platform/Aspect Ratio Presets */}
+                    <div className="space-y-2">
+                      <Label className="text-slate-900 dark:text-white flex items-center gap-2">
+                        <VideoIcon className="w-4 h-4 text-cyan-500" />
+                        Platform / Aspect Ratio
+                      </Label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {(Object.keys(platformPresets) as Array<keyof typeof platformPresets>).map((platform) => {
+                          const preset = platformPresets[platform];
+                          return (
+                            <button
+                              key={platform}
+                              onClick={() => setSelectedPlatform(platform)}
+                              className={`p-3 rounded-xl border-2 transition-all ${
+                                selectedPlatform === platform
+                                  ? "border-cyan-500 bg-cyan-500/10"
+                                  : "border-white/20 dark:border-white/10 bg-white/10 dark:bg-slate-800/10 hover:border-cyan-500/50"
+                              }`}
+                              data-testid={`button-platform-${platform}`}
+                            >
+                              <div className="text-center">
+                                <div className="text-2xl mb-1">{preset.icon}</div>
+                                <p className="text-xs font-medium text-slate-900 dark:text-white">{preset.name}</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">{preset.aspectRatio}</p>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Selected: {platformPresets[selectedPlatform].resolution} ({platformPresets[selectedPlatform].aspectRatio})
+                      </p>
+                    </div>
+
+                    {/* Batch Mode Toggle */}
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-violet-500/10 to-cyan-500/10 border border-violet-500/20 rounded-xl">
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+                        <div>
+                          <p className="text-sm font-medium text-slate-900 dark:text-white">Batch Generation</p>
+                          <p className="text-xs text-slate-600 dark:text-slate-400">Generate up to 5 videos at once</p>
+                        </div>
+                      </div>
+                      <Button
+                        variant={batchMode ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setBatchMode(!batchMode)}
+                        className={batchMode ? "bg-violet-600 hover:bg-violet-700 text-white" : ""}
+                        data-testid="button-toggle-batch"
+                      >
+                        {batchMode ? "Enabled" : "Enable"}
+                      </Button>
+                    </div>
+
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <Label htmlFor="script" className="text-slate-900 dark:text-white">
-                          {selectedProvider === "tavus" ? "Script" : "Prompt"}
+                          {batchMode ? "Video Prompts" : (selectedProvider === "tavus" ? "Script" : "Prompt")}
                         </Label>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setShowTemplateGallery(true)}
-                          className="gap-2 border-violet-500/30 text-violet-600 dark:text-violet-400 hover:bg-violet-500/10"
-                          data-testid="button-browse-templates"
-                        >
-                          <Library className="w-4 h-4" />
-                          Browse Templates
-                        </Button>
+                        {!batchMode && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setShowTemplateGallery(true)}
+                            className="gap-2 border-violet-500/30 text-violet-600 dark:text-violet-400 hover:bg-violet-500/10"
+                            data-testid="button-browse-templates"
+                          >
+                            <Library className="w-4 h-4" />
+                            Browse Templates
+                          </Button>
+                        )}
                       </div>
-                      <Textarea
-                        id="script"
-                        placeholder={selectedProvider === "tavus" 
-                          ? "Hi, I'm excited to share this amazing product with you..." 
-                          : "A professional product demonstration video showing a smartphone with smooth camera movement..."}
-                        value={script}
-                        onChange={(e) => setScript(e.target.value)}
-                        rows={6}
-                        className="bg-white/50 dark:bg-slate-800/50 border-white/20 dark:border-white/10 resize-none"
-                        data-testid="input-script"
-                      />
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {script.length} characters {selectedProvider === "tavus" && `(~${Math.ceil(script.length / 10)} seconds to read)`}
-                      </p>
+                      
+                      {batchMode ? (
+                        <div className="space-y-3">
+                          {batchPrompts.map((item, index) => (
+                            <div key={item.id} className="flex gap-2">
+                              <div className="flex-1">
+                                <Textarea
+                                  placeholder={`Video ${index + 1}: ${selectedProvider === "tavus" 
+                                    ? "Hi, I'm excited to share..." 
+                                    : "A professional product demo..."}`}
+                                  value={item.prompt}
+                                  onChange={(e) => updateBatchPrompt(item.id, e.target.value)}
+                                  rows={2}
+                                  className="bg-white/50 dark:bg-slate-800/50 border-white/20 dark:border-white/10 resize-none"
+                                  data-testid={`input-batch-prompt-${index}`}
+                                />
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => removeBatchPrompt(item.id)}
+                                disabled={batchPrompts.length <= 1}
+                                className="self-start"
+                                data-testid={`button-remove-batch-${index}`}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          ))}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={addBatchPrompt}
+                            disabled={batchPrompts.length >= 5}
+                            className="w-full border-dashed border-violet-500/30 text-violet-600 dark:text-violet-400 hover:bg-violet-500/10"
+                            data-testid="button-add-batch-prompt"
+                          >
+                            <Sparkles className="w-4 h-4 mr-2" />
+                            Add Prompt ({batchPrompts.length}/5)
+                          </Button>
+                        </div>
+                      ) : (
+                        <>
+                          <Textarea
+                            id="script"
+                            placeholder={selectedProvider === "tavus" 
+                              ? "Hi, I'm excited to share this amazing product with you..." 
+                              : "A professional product demonstration video showing a smartphone with smooth camera movement..."}
+                            value={script}
+                            onChange={(e) => setScript(e.target.value)}
+                            rows={6}
+                            className="bg-white/50 dark:bg-slate-800/50 border-white/20 dark:border-white/10 resize-none"
+                            data-testid="input-script"
+                          />
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {script.length} characters {selectedProvider === "tavus" && `(~${Math.ceil(script.length / 10)} seconds to read)`}
+                          </p>
+                        </>
+                      )}
                     </div>
 
                     <div className="space-y-3">
@@ -950,8 +1228,12 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
                     </div>
 
                     <Button
-                      onClick={handleGenerateVideo}
-                      disabled={generateVideoMutation.isPending || !script.trim() || (selectedProvider === "tavus" && !selectedReplica)}
+                      onClick={batchMode ? handleGenerateBatch : handleGenerateVideo}
+                      disabled={
+                        generateVideoMutation.isPending || 
+                        (batchMode ? batchPrompts.every(p => !p.prompt.trim()) : !script.trim()) || 
+                        (selectedProvider === "tavus" && !selectedReplica)
+                      }
                       className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-semibold py-6 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-xl"
                       size="lg"
                       data-testid="button-generate-video"
@@ -960,6 +1242,11 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
                         <>
                           <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                           Starting Generation...
+                        </>
+                      ) : batchMode ? (
+                        <>
+                          <Sparkles className="w-5 h-5 mr-2" />
+                          Generate All ({batchPrompts.filter(p => p.prompt.trim()).length})
                         </>
                       ) : (
                         <>
@@ -970,7 +1257,9 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
                     </Button>
 
                       <p className="text-xs text-center text-slate-500 dark:text-slate-400">
-                        Video generation may take several minutes. Videos appear in history below.
+                        {batchMode 
+                          ? `Generate multiple videos in parallel. ${batchPrompts.filter(p => p.prompt.trim()).length} video${batchPrompts.filter(p => p.prompt.trim()).length !== 1 ? 's' : ''} ready to generate.`
+                          : "Video generation may take several minutes. Videos appear in history below."}
                       </p>
                     </>
                   </CardContent>
@@ -1057,6 +1346,16 @@ export default function StudioWidget({ embedded = false, onOpenExternal, bounty,
                                         }`}
                                       />
                                     </Button>
+                                    {project.videoUrl && (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleVideoDownload(project.videoUrl!, project.id)}
+                                        data-testid={`button-download-video-${project.id}`}
+                                      >
+                                        <Download className="w-4 h-4" />
+                                      </Button>
+                                    )}
                                   </>
                                 )}
                                 <Button

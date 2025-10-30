@@ -101,7 +101,10 @@ export interface IStorage {
   leaveBounty(bountyId: string, participantId: string): Promise<boolean>;
   getBountyParticipants(bountyId: string): Promise<Participant[]>;
   getParticipant(participantId: string): Promise<Participant | undefined>;
-  deductSubmissionCredit(participantId: string): Promise<Participant | undefined>;
+  
+  // User submission credits (global per-user limit)
+  getUserSubmissionCredits(email: string): Promise<{ credits: number; used: number; remaining: number } | undefined>;
+  deductUserSubmissionCredit(email: string): Promise<User | undefined>;
   
   // Leaderboard operations
   getBountyLeaderboard(bountyId: string): Promise<LeaderboardEntry[]>;
@@ -670,16 +673,28 @@ export class DatabaseStorage implements IStorage {
     return participant || undefined;
   }
 
-  async deductSubmissionCredit(participantId: string): Promise<Participant | undefined> {
-    const [updatedParticipant] = await db
-      .update(participants)
+  // User submission credits (global per-user limit, not per-bounty)
+  async getUserSubmissionCredits(email: string): Promise<{ credits: number; used: number; remaining: number } | undefined> {
+    const user = await this.getUserByEmail(email);
+    if (!user) return undefined;
+    
+    return {
+      credits: user.submissionCredits,
+      used: user.submissionsUsed,
+      remaining: user.submissionCredits - user.submissionsUsed,
+    };
+  }
+
+  async deductUserSubmissionCredit(email: string): Promise<User | undefined> {
+    const [updatedUser] = await db
+      .update(users)
       .set({ 
-        submissionsUsed: sql`${participants.submissionsUsed} + 1` 
+        submissionsUsed: sql`${users.submissionsUsed} + 1` 
       })
-      .where(eq(participants.id, participantId))
+      .where(eq(users.email, email))
       .returning();
     
-    return updatedParticipant || undefined;
+    return updatedUser || undefined;
   }
 
   // Leaderboard operations

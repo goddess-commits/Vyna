@@ -222,23 +222,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // SUBMISSION ROUTES
 
-  // Check submission credits for a participant
+  // Check submission credits for a user (global across all bounties)
   app.get("/api/bounties/:id/credits/:participantEmail", async (req, res) => {
     try {
-      const participants = await storage.getBountyParticipants(req.params.id);
-      const participant = participants.find(p => p.email === req.params.participantEmail);
+      const userCredits = await storage.getUserSubmissionCredits(req.params.participantEmail);
 
-      if (!participant) {
+      if (!userCredits) {
         return res.status(404).json({ 
-          message: "Participant not found" 
+          message: "User not found. Please create an account or join the bounty first." 
         });
       }
 
-      res.json({
-        credits: participant.submissionCredits,
-        used: participant.submissionsUsed,
-        remaining: participant.submissionCredits - participant.submissionsUsed
-      });
+      res.json(userCredits);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch submission credits" });
     }
@@ -270,14 +265,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Check submission credits
-      const creditsRemaining = participant.submissionCredits - participant.submissionsUsed;
+      // Check submission credits (global per-user limit)
+      const userCredits = await storage.getUserSubmissionCredits(participantEmail);
+      if (!userCredits) {
+        return res.status(404).json({ 
+          message: "User not found. Please create an account first." 
+        });
+      }
+
+      const creditsRemaining = userCredits.remaining;
       if (creditsRemaining <= 0) {
         return res.status(403).json({ 
-          message: "No submission credits remaining. You've reached the free tier limit of 10 submissions per bounty.",
+          message: "No submission credits remaining. You've reached the free tier limit of 10 submissions per month across all bounties.",
           creditsRemaining: 0,
-          creditsUsed: participant.submissionsUsed,
-          creditsTotal: participant.submissionCredits
+          creditsUsed: userCredits.used,
+          creditsTotal: userCredits.credits
         });
       }
 
@@ -291,8 +293,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const submission = await storage.createSubmission(submissionData);
 
-      // Deduct submission credit
-      await storage.deductSubmissionCredit(participant.id);
+      // Deduct submission credit from user account
+      await storage.deductUserSubmissionCredit(participantEmail);
 
       // Update participant score (award points for submission)
       await storage.updateParticipantScore(
@@ -722,7 +724,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         duration: validatedDuration,
         resolution: req.body.resolution, // Use validated resolution from checkExportQuality middleware
         withAudio: true,
-        creditCost: providerConfig.creditsPerGeneration,
+        creditCost: 0, // Free tier providers
       } as any);
 
       // Generate video based on provider
@@ -865,7 +867,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         duration: validatedDuration,
         resolution: req.body.resolution, // Use validated resolution from checkExportQuality middleware
         withAudio: true,
-        creditCost: PROVIDER_CONFIGS.tavus.creditsPerGeneration,
+        creditCost: 0, // Free tier provider
       } as any);
 
       // Start async video generation
