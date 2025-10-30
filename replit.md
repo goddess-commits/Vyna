@@ -22,6 +22,7 @@ The application features a minimalist modern glass morphism design with ultra-tr
 - **Submission System**: Features a per-user submission credits system (10 free/month globally) enforced across all bounties, with a one-click submission flow and real-time credit tracking.
 - **Data Management**: Transitioned from demo data to live production-ready database with view tracking for bounties, platform-wide stats API (total rewards, active creators, campaigns, views), and global/bounty-specific leaderboards.
 - **Studio Integration**: The AI studio is embedded as a reusable component within the bounty participation flow, accessible via a "Studio" tab on fullscreen bounty cards.
+- **Notification Preferences**: User-level notification management system with email notifications, deadline reminders (1/3/7 days before), submission updates, new bounty alerts, and category-based filtering. Preferences are stored per user and validated with Zod schemas.
 
 ### Feature Specifications
 - **Comprehensive Glass Morphism**: Applied consistently across dashboards, cards, leaderboards, navigation, and modals.
@@ -31,6 +32,7 @@ The application features a minimalist modern glass morphism design with ultra-tr
 - **Batch Generation**: Supports generating up to 5 videos simultaneously with a batch mode toggle, UI for prompt management, and "Generate All" functionality.
 - **Platform Export Presets**: Optimized aspect ratios for social platforms (YouTube 16:9, TikTok/Instagram 9:16, Square 1:1) with a visual platform selector.
 - **Toast Notification System**: Provides comprehensive notifications for video/image completion, failures, low credits, and download confirmations.
+- **Settings Page**: Dedicated settings interface at `/settings` route (protected) with notification preferences management, error handling, loading states, and glass morphism design system consistency.
 
 ## External Dependencies
 
