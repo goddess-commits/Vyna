@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Check, X, Zap, Crown, Sparkles, Star, ArrowRight, Mail } from "lucide-react";
+import { Check, Zap, Crown, Sparkles, Star, ArrowRight, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -103,20 +103,6 @@ const tiers = [
     popular: false,
     bestValue: false,
   },
-];
-
-const comparisonFeatures = [
-  { name: "Monthly Credits", free: "250", creator: "2,000", pro: "8,000", agency: "25,000" },
-  { name: "Max Resolution", free: "720p", creator: "1080p", pro: "4K", agency: "4K" },
-  { name: "No Watermark", free: false, creator: true, pro: true, agency: true },
-  { name: "Active Projects", free: "3", creator: "Unlimited", pro: "Unlimited", agency: "Unlimited" },
-  { name: "Storage", free: "5GB", creator: "50GB", pro: "200GB", agency: "500GB" },
-  { name: "Team Seats", free: "1", creator: "1", pro: "3", agency: "Unlimited" },
-  { name: "Premium Templates", free: false, creator: true, pro: true, agency: true },
-  { name: "Commercial Use", free: "Basic", creator: "Full", pro: "Full", agency: "Full" },
-  { name: "API Access", free: false, creator: false, pro: "500/day", agency: "Unlimited" },
-  { name: "Custom Integrations", free: false, creator: false, pro: false, agency: true },
-  { name: "White-label", free: false, creator: false, pro: false, agency: true },
 ];
 
 const faqs = [
@@ -354,82 +340,6 @@ export default function Pricing() {
                 </motion.div>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* Feature Comparison Table */}
-      <section className="relative z-10 pb-20 px-4">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl font-bold text-center mb-12">
-            <span className="gradient-text">Compare Plans</span>
-          </h2>
-          
-          <div className="glass rounded-2xl overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full" data-testid="comparison-table">
-                <thead>
-                  <tr className="border-b border-border/50">
-                    <th className="text-left p-4 font-semibold">Feature</th>
-                    <th className="text-center p-4 font-semibold">Free</th>
-                    <th className="text-center p-4 font-semibold bg-cyan-500/5">Creator</th>
-                    <th className="text-center p-4 font-semibold bg-pink-500/5">Pro</th>
-                    <th className="text-center p-4 font-semibold">Agency</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {comparisonFeatures.map((feature, index) => (
-                    <tr key={index} className="border-b border-border/50 last:border-0">
-                      <td className="p-4 font-medium">{feature.name}</td>
-                      <td className="p-4 text-center">
-                        {typeof feature.free === "boolean" ? (
-                          feature.free ? (
-                            <Check className="w-5 h-5 text-green-500 mx-auto" data-testid={`check-free-${index}`} />
-                          ) : (
-                            <X className="w-5 h-5 text-red-400 mx-auto" data-testid={`x-free-${index}`} />
-                          )
-                        ) : (
-                          <span data-testid={`value-free-${index}`}>{feature.free}</span>
-                        )}
-                      </td>
-                      <td className="p-4 text-center bg-cyan-500/5">
-                        {typeof feature.creator === "boolean" ? (
-                          feature.creator ? (
-                            <Check className="w-5 h-5 text-green-500 mx-auto" data-testid={`check-creator-${index}`} />
-                          ) : (
-                            <X className="w-5 h-5 text-red-400 mx-auto" data-testid={`x-creator-${index}`} />
-                          )
-                        ) : (
-                          <span data-testid={`value-creator-${index}`}>{feature.creator}</span>
-                        )}
-                      </td>
-                      <td className="p-4 text-center bg-pink-500/5">
-                        {typeof feature.pro === "boolean" ? (
-                          feature.pro ? (
-                            <Check className="w-5 h-5 text-green-500 mx-auto" data-testid={`check-pro-${index}`} />
-                          ) : (
-                            <X className="w-5 h-5 text-red-400 mx-auto" data-testid={`x-pro-${index}`} />
-                          )
-                        ) : (
-                          <span data-testid={`value-pro-${index}`}>{feature.pro}</span>
-                        )}
-                      </td>
-                      <td className="p-4 text-center">
-                        {typeof feature.agency === "boolean" ? (
-                          feature.agency ? (
-                            <Check className="w-5 h-5 text-green-500 mx-auto" data-testid={`check-agency-${index}`} />
-                          ) : (
-                            <X className="w-5 h-5 text-red-400 mx-auto" data-testid={`x-agency-${index}`} />
-                          )
-                        ) : (
-                          <span data-testid={`value-agency-${index}`}>{feature.agency}</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </div>
         </div>
       </section>
