@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Users, Sparkles, Check } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 interface RoleSelectionModalProps {
   isOpen: boolean;
@@ -16,7 +17,7 @@ export default function RoleSelectionModal({ isOpen }: RoleSelectionModalProps) 
 
   const updateRoleMutation = useMutation({
     mutationFn: async (role: "creator" | "participant") => {
-      return await apiRequest('/api/auth/update-role', 'PATCH', { role });
+      return await apiRequest('PATCH', '/api/auth/update-role', { role });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
@@ -76,10 +77,16 @@ export default function RoleSelectionModal({ isOpen }: RoleSelectionModalProps) 
   return (
     <Dialog open={isOpen}>
       <DialogContent 
-        className="max-w-4xl p-0 gap-0 bg-slate-900/95 backdrop-blur-2xl border-white/10"
+        className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 gap-0 bg-slate-900/95 backdrop-blur-2xl border-white/10"
         onInteractOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
+        <VisuallyHidden>
+          <DialogTitle>Select Your Role</DialogTitle>
+          <DialogDescription>
+            Choose whether you want to be a creator or participant
+          </DialogDescription>
+        </VisuallyHidden>
         <div className="relative p-8 md:p-12">
           {/* Header */}
           <div className="text-center mb-8">
