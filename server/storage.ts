@@ -13,6 +13,8 @@ import {
   type InsertSubmission,
   type User,
   type InsertUser,
+  type UserNotificationPreferences,
+  type InsertUserNotificationPreferences,
   type Workspace,
   type InsertWorkspace,
   type WorkspaceMember,
@@ -34,6 +36,7 @@ import {
   videoProjects,
   submissions,
   users,
+  userNotificationPreferences,
   workspaces,
   workspaceMembers,
   subscriptions,
@@ -51,6 +54,11 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserById(id: string): Promise<User | undefined>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
+  
+  // User notification preferences
+  getUserNotificationPreferences(userId: string): Promise<UserNotificationPreferences | undefined>;
+  createUserNotificationPreferences(preferencesData: InsertUserNotificationPreferences): Promise<UserNotificationPreferences>;
+  updateUserNotificationPreferences(userId: string, updates: Partial<UserNotificationPreferences>): Promise<UserNotificationPreferences | undefined>;
   
   // Workspace operations
   createWorkspace(workspaceData: InsertWorkspace): Promise<Workspace>;
@@ -237,6 +245,32 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return user || undefined;
+  }
+
+  // User notification preferences operations
+  async getUserNotificationPreferences(userId: string): Promise<UserNotificationPreferences | undefined> {
+    const [preferences] = await db
+      .select()
+      .from(userNotificationPreferences)
+      .where(eq(userNotificationPreferences.userId, userId));
+    return preferences || undefined;
+  }
+
+  async createUserNotificationPreferences(preferencesData: InsertUserNotificationPreferences): Promise<UserNotificationPreferences> {
+    const [preferences] = await db
+      .insert(userNotificationPreferences)
+      .values(preferencesData)
+      .returning();
+    return preferences;
+  }
+
+  async updateUserNotificationPreferences(userId: string, updates: Partial<UserNotificationPreferences>): Promise<UserNotificationPreferences | undefined> {
+    const [preferences] = await db
+      .update(userNotificationPreferences)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(userNotificationPreferences.userId, userId))
+      .returning();
+    return preferences || undefined;
   }
 
   // Workspace operations

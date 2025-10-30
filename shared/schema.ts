@@ -30,6 +30,20 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });
 
+// User Notification Preferences Table
+export const userNotificationPreferences = pgTable("user_notification_preferences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }).unique(),
+  emailNotifications: boolean("email_notifications").notNull().default(true),
+  deadlineReminders: boolean("deadline_reminders").notNull().default(true),
+  daysBeforeDeadline: integer("days_before_deadline").notNull().default(3), // 3, 7, or 14 days
+  submissionUpdates: boolean("submission_updates").notNull().default(true),
+  newBountyAlerts: boolean("new_bounty_alerts").notNull().default(true),
+  categoryFilters: text("category_filters").array().notNull().default(sql`ARRAY[]::text[]`), // Empty = all categories
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+  updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
+});
+
 // Workspaces Table (for team collaboration)
 export const workspaces = pgTable("workspaces", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -362,6 +376,16 @@ export const insertUserSchema = createInsertSchema(users).pick({
   avatarUrl: true,
 });
 
+export const insertUserNotificationPreferencesSchema = createInsertSchema(userNotificationPreferences).pick({
+  userId: true,
+  emailNotifications: true,
+  deadlineReminders: true,
+  daysBeforeDeadline: true,
+  submissionUpdates: true,
+  newBountyAlerts: true,
+  categoryFilters: true,
+});
+
 export const insertWorkspaceSchema = createInsertSchema(workspaces).pick({
   name: true,
   ownerId: true,
@@ -481,6 +505,8 @@ export const insertCardSchema = createInsertSchema(cards).pick({
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type InsertUserNotificationPreferences = z.infer<typeof insertUserNotificationPreferencesSchema>;
+export type UserNotificationPreferences = typeof userNotificationPreferences.$inferSelect;
 export type InsertWorkspace = z.infer<typeof insertWorkspaceSchema>;
 export type Workspace = typeof workspaces.$inferSelect;
 export type InsertWorkspaceMember = z.infer<typeof insertWorkspaceMemberSchema>;

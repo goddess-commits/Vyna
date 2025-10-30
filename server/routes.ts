@@ -17,6 +17,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AUTH ROUTES
   app.use("/api/auth", authRoutes);
   
+  // NOTIFICATION PREFERENCES ROUTES
+  
+  // Get user notification preferences
+  app.get("/api/notifications/preferences", requireAuth, async (req, res) => {
+    try {
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      let preferences = await storage.getUserNotificationPreferences(user.id);
+      
+      // Create default preferences if they don't exist
+      if (!preferences) {
+        preferences = await storage.createUserNotificationPreferences({
+          userId: user.id,
+          emailNotifications: true,
+          deadlineReminders: true,
+          daysBeforeDeadline: 3,
+          submissionUpdates: true,
+          newBountyAlerts: true,
+          categoryFilters: [],
+        });
+      }
+      
+      res.json(preferences);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch notification preferences" });
+    }
+  });
+  
+  // Update user notification preferences
+  app.patch("/api/notifications/preferences", requireAuth, async (req, res) => {
+    try {
+      const user = req.user as User;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      const updates = req.body;
+      const preferences = await storage.updateUserNotificationPreferences(user.id, updates);
+      
+      if (!preferences) {
+        return res.status(404).json({ message: "Preferences not found" });
+      }
+      
+      res.json(preferences);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update notification preferences" });
+    }
+  });
+  
   // BOUNTY ROUTES
   
   // Get all bounties
